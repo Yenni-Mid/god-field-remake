@@ -1,0 +1,56 @@
+[
+  {
+    "id": "custom_guard_fenix",
+    "name": "Guardião da Fênix",
+    "originalName": "Phoenix Guardian",
+    "element": "fire",
+    "effect": "heal_and_burn",
+    "value": 3,
+    "description": "Cura 3 HP do portador e causa 3 de dano de Fogo ao oponente."
+  },
+  {
+    "id": "custom_guard_aurora",
+    "name": "Guardião da Aurora",
+    "originalName": "Aurora Guardian",
+    "element": "light",
+    "effect": "grant_adrenaline",
+    "value": 3,
+    "description": "Concede Adrenalina e restaura 3 HP ao seu portador."
+  },
+  {
+    "id": "custom_guard_glaciar",
+    "name": "Guardião do Glaciar",
+    "originalName": "Glacier Guardian",
+    "element": "water",
+    "effect": "inflict_fog_and_mp",
+    "value": 3,
+    "description": "Aplica Névoa no oponente e restaura 3 MP do portador."
+  },
+  {
+    "id": "custom_guard_gaia",
+    "name": "Guardião de Gaia",
+    "originalName": "Gaia Guardian",
+    "element": "earth",
+    "effect": "heal_owner_hp_yen",
+    "value": 4,
+    "description": "Recupera 4 HP e concede ¥6 ao seu portador."
+  },
+  {
+    "id": "custom_guard_silva",
+    "name": "Guardião da Floresta",
+    "originalName": "Forest Guardian",
+    "element": "wood",
+    "effect": "drain_opponent_hp",
+    "value": 4,
+    "description": "Drena 4 HP do oponente que agiu para o seu portador."
+  },
+  {
+    "id": "custom_guard_eclipse",
+    "name": "Guardião do Eclipse",
+    "originalName": "Eclipse Guardian",
+    "element": "dark",
+    "effect": "inflict_silence_opponent",
+    "value": 1,
+    "description": "Silencia os milagres do oponente que acabou de agir."
+  }
+]

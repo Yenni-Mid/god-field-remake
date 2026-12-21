@@ -1,0 +1,334 @@
+[
+  {
+    "id": "off_milagre_chama",
+    "name": "Chama Divina",
+    "originalName": "Fire Miracle",
+    "namespace": "official",
+    "type": "miracle",
+    "element": "fire",
+    "mpCost": 3,
+    "power": 10,
+    "accuracy": 100,
+    "target": "single_enemy",
+    "price": 14,
+    "weight": 5,
+    "tags": ["miracle", "offensive"],
+    "triggers": [],
+    "description": "Dano de Fogo em um inimigo."
+  },
+  {
+    "id": "off_milagre_onda",
+    "name": "Onda Celestial",
+    "originalName": "Water Miracle",
+    "namespace": "official",
+    "type": "miracle",
+    "element": "water",
+    "mpCost": 3,
+    "power": 10,
+    "accuracy": 100,
+    "target": "single_enemy",
+    "price": 14,
+    "weight": 5,
+    "tags": ["miracle", "offensive"],
+    "triggers": [],
+    "description": "Dano de Água em um inimigo."
+  },
+  {
+    "id": "off_milagre_raio_luz",
+    "name": "Raio de Luz",
+    "originalName": "Light Beam",
+    "namespace": "official",
+    "type": "miracle",
+    "element": "light",
+    "mpCost": 5,
+    "power": 8,
+    "accuracy": 100,
+    "target": "single_enemy",
+    "price": 20,
+    "weight": 3,
+    "tags": ["miracle", "offensive", "holy"],
+    "triggers": [],
+    "description": "Luz. Só Super Espelho reflete."
+  },
+  {
+    "id": "off_milagre_nevoa_trevas",
+    "name": "Névoa das Trevas",
+    "originalName": "Dark Mist",
+    "namespace": "official",
+    "type": "miracle",
+    "element": "dark",
+    "mpCost": 5,
+    "power": 4,
+    "accuracy": 50,
+    "target": "all_enemies",
+    "price": 22,
+    "weight": 2,
+    "tags": ["miracle", "offensive", "aoe", "instant_kill"],
+    "triggers": [],
+    "description": "Todos os inimigos (50%). 1+ dano é KO."
+  },
+  {
+    "id": "off_milagre_cura",
+    "name": "Cura Sagrada",
+    "originalName": "Holy Heal",
+    "namespace": "official",
+    "type": "miracle",
+    "element": "light",
+    "mpCost": 3,
+    "power": 0,
+    "target": "self",
+    "price": 12,
+    "weight": 5,
+    "tags": ["miracle", "heal"],
+    "triggers": [
+      {
+        "event": "on_play",
+        "effect": "heal_hp",
+        "value": 12
+      }
+    ],
+    "description": "Recupera 12 HP."
+  },
+  {
+    "id": "off_milagre_purificacao",
+    "name": "Purificação",
+    "originalName": "Purify",
+    "namespace": "official",
+    "type": "miracle",
+    "element": "light",
+    "mpCost": 2,
+    "power": 0,
+    "target": "self",
+    "price": 10,
+    "weight": 4,
+    "tags": ["miracle", "cleanse"],
+    "triggers": [
+      {
+        "event": "on_play",
+        "effect": "cure_all"
+      },
+      {
+        "event": "on_play",
+        "effect": "heal_hp",
+        "value": 4
+      }
+    ],
+    "description": "Cura doenças/status e recupera 4 HP."
+  },
+  {
+    "id": "off_milagre_clarao",
+    "name": "Clarão",
+    "originalName": "Flash",
+    "namespace": "official",
+    "type": "miracle",
+    "element": "light",
+    "mpCost": 3,
+    "power": 0,
+    "target": "single_enemy",
+    "price": 12,
+    "weight": 4,
+    "tags": ["miracle", "status"],
+    "triggers": [
+      {
+        "event": "on_play",
+        "effect": "inflict_status",
+        "status": "flash"
+      }
+    ],
+    "description": "Clarão: alvo só usa 1 defesa."
+  },
+  {
+    "id": "off_milagre_silencio",
+    "name": "Silêncio",
+    "originalName": "Silence",
+    "namespace": "official",
+    "type": "miracle",
+    "element": "dark",
+    "mpCost": 3,
+    "power": 0,
+    "target": "single_enemy",
+    "price": 12,
+    "weight": 4,
+    "tags": ["miracle", "status"],
+    "triggers": [
+      {
+        "event": "on_play",
+        "effect": "inflict_status",
+        "status": "silence"
+      }
+    ],
+    "description": "Silêncio: bloqueia milagres do alvo."
+  },
+  {
+    "id": "off_milagre_fumaca",
+    "name": "Cortina de Fumaça",
+    "originalName": "Smoke Screen",
+    "namespace": "official",
+    "type": "miracle",
+    "element": "none",
+    "mpCost": 3,
+    "power": 0,
+    "target": "all_enemies",
+    "price": 12,
+    "weight": 4,
+    "tags": ["miracle", "status", "aoe"],
+    "triggers": [
+      {
+        "event": "on_play",
+        "effect": "inflict_status",
+        "status": "fog"
+      }
+    ],
+    "description": "Névoa em todos (-25% precisão)."
+  },
+  {
+    "id": "off_milagre_avalanche",
+    "name": "Avalanche",
+    "originalName": "Avalanche",
+    "namespace": "official",
+    "type": "miracle",
+    "element": "water",
+    "mpCost": 5,
+    "power": 7,
+    "accuracy": 75,
+    "target": "all_enemies",
+    "price": 18,
+    "weight": 3,
+    "tags": ["miracle", "offensive", "aoe"],
+    "triggers": [],
+    "description": "Água em todos (75% precisão)."
+  },
+  {
+    "id": "off_milagre_trovao",
+    "name": "Trovão Celeste",
+    "originalName": "Sky Thunder",
+    "namespace": "official",
+    "type": "miracle",
+    "element": "light",
+    "mpCost": 6,
+    "power": 11,
+    "accuracy": 75,
+    "target": "single_enemy",
+    "price": 22,
+    "weight": 2,
+    "tags": ["miracle", "offensive", "holy"],
+    "triggers": [],
+    "description": "Luz (75%). Só Super Espelho reflete."
+  },
+  {
+    "id": "off_milagre_terremoto",
+    "name": "Terremoto",
+    "originalName": "Earthquake",
+    "namespace": "official",
+    "type": "miracle",
+    "element": "earth",
+    "mpCost": 4,
+    "power": 8,
+    "accuracy": 100,
+    "target": "all_enemies",
+    "price": 18,
+    "weight": 3,
+    "tags": ["miracle", "offensive", "aoe"],
+    "triggers": [],
+    "description": "Terra em todos os inimigos."
+  },
+  {
+    "id": "off_milagre_espinhos",
+    "name": "Jardim de Espinhos",
+    "originalName": "Thorn Garden",
+    "namespace": "official",
+    "type": "miracle",
+    "element": "wood",
+    "mpCost": 4,
+    "power": 9,
+    "accuracy": 100,
+    "target": "single_enemy",
+    "price": 16,
+    "weight": 3,
+    "tags": ["miracle", "offensive"],
+    "triggers": [
+      {
+        "event": "on_hit",
+        "effect": "inflict_disease",
+        "status": "cold"
+      }
+    ],
+    "description": "Madeira. Se ferir, aplica doença."
+  },
+  {
+    "id": "off_milagre_praga",
+    "name": "Praga Antiga",
+    "originalName": "Ancient Plague",
+    "namespace": "official",
+    "type": "miracle",
+    "element": "dark",
+    "mpCost": 3,
+    "power": 0,
+    "target": "single_enemy",
+    "price": 13,
+    "weight": 4,
+    "tags": ["miracle", "status"],
+    "triggers": [
+      {
+        "event": "on_play",
+        "effect": "inflict_disease",
+        "status": "cold"
+      }
+    ],
+    "description": "Aplica ou agrava doença no alvo."
+  },
+  {
+    "id": "off_milagre_sonho",
+    "name": "Feitiço do Sonho",
+    "originalName": "Dream Spell",
+    "namespace": "official",
+    "type": "miracle",
+    "element": "none",
+    "mpCost": 2,
+    "power": 0,
+    "target": "single_enemy",
+    "price": 10,
+    "weight": 4,
+    "tags": ["miracle", "status"],
+    "triggers": [
+      {
+        "event": "on_play",
+        "effect": "inflict_status",
+        "status": "dream"
+      }
+    ],
+    "description": "Sonho: 50% das compras mudam."
+  },
+  {
+    "id": "off_milagre_desejo",
+    "name": "Estrela dos Desejos",
+    "originalName": "Wish Star",
+    "namespace": "official",
+    "type": "miracle",
+    "element": "light",
+    "mpCost": 4,
+    "power": 0,
+    "target": "self",
+    "price": 18,
+    "weight": 2,
+    "tags": ["miracle", "heal", "economy"],
+    "triggers": [
+      {
+        "event": "on_play",
+        "effect": "heal_hp",
+        "value": 10
+      },
+      {
+        "event": "on_play",
+        "effect": "gain_yen",
+        "value": 12
+      },
+      {
+        "event": "on_play",
+        "effect": "draw_cards",
+        "value": 1
+      }
+    ],
+    "description": "+10 HP, +¥12 e compra 1 carta."
+  }
+]

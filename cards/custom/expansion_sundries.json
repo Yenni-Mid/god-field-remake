@@ -1,0 +1,805 @@
+[
+  {
+    "id": "custom_sun_maca",
+    "name": "Maçã Vermelha",
+    "namespace": "custom",
+    "type": "sundry",
+    "element": "none",
+    "mpCost": 0,
+    "power": 0,
+    "target": "any_player",
+    "price": 5,
+    "weight": 6,
+    "tags": [
+      "sundry",
+      "heal"
+    ],
+    "triggers": [
+      {
+        "event": "on_play",
+        "effect": "heal_hp",
+        "value": 5
+      }
+    ],
+    "description": "Recupera 5 HP do alvo."
+  },
+  {
+    "id": "custom_sun_pao",
+    "name": "Pão do Viajante",
+    "namespace": "custom",
+    "type": "sundry",
+    "element": "none",
+    "mpCost": 0,
+    "power": 0,
+    "target": "any_player",
+    "price": 6,
+    "weight": 6,
+    "tags": [
+      "sundry",
+      "heal"
+    ],
+    "triggers": [
+      {
+        "event": "on_play",
+        "effect": "heal_hp",
+        "value": 7
+      }
+    ],
+    "description": "Recupera 7 HP do alvo."
+  },
+  {
+    "id": "custom_sun_mel",
+    "name": "Mel Dourado",
+    "namespace": "custom",
+    "type": "sundry",
+    "element": "none",
+    "mpCost": 0,
+    "power": 0,
+    "target": "any_player",
+    "price": 9,
+    "weight": 5,
+    "tags": [
+      "sundry",
+      "heal"
+    ],
+    "triggers": [
+      {
+        "event": "on_play",
+        "effect": "heal_hp",
+        "value": 10
+      }
+    ],
+    "description": "Recupera 10 HP do alvo."
+  },
+  {
+    "id": "custom_sun_torta",
+    "name": "Torta Real",
+    "namespace": "custom",
+    "type": "sundry",
+    "element": "none",
+    "mpCost": 0,
+    "power": 0,
+    "target": "self",
+    "price": 11,
+    "weight": 5,
+    "tags": [
+      "sundry",
+      "heal"
+    ],
+    "triggers": [
+      {
+        "event": "on_play",
+        "effect": "heal_hp",
+        "value": 12
+      }
+    ],
+    "description": "Recupera 12 HP."
+  },
+  {
+    "id": "custom_sun_nectar",
+    "name": "Néctar Solar",
+    "namespace": "custom",
+    "type": "sundry",
+    "element": "light",
+    "mpCost": 0,
+    "power": 0,
+    "target": "any_player",
+    "price": 14,
+    "weight": 3,
+    "tags": [
+      "sundry",
+      "heal"
+    ],
+    "triggers": [
+      {
+        "event": "on_play",
+        "effect": "heal_hp",
+        "value": 15
+      }
+    ],
+    "description": "Recupera 15 HP do alvo."
+  },
+  {
+    "id": "custom_sun_sopa",
+    "name": "Caldo Quente",
+    "namespace": "custom",
+    "type": "sundry",
+    "element": "none",
+    "mpCost": 0,
+    "power": 0,
+    "target": "self",
+    "price": 8,
+    "weight": 5,
+    "tags": [
+      "sundry",
+      "heal",
+      "cleanse"
+    ],
+    "triggers": [
+      {
+        "event": "on_play",
+        "effect": "heal_hp",
+        "value": 6
+      },
+      {
+        "event": "on_play",
+        "effect": "cure_all"
+      }
+    ],
+    "description": "Cura 6 HP e remove doenças/status."
+  },
+  {
+    "id": "custom_sun_cha",
+    "name": "Chá de Ervas",
+    "namespace": "custom",
+    "type": "sundry",
+    "element": "wood",
+    "mpCost": 0,
+    "power": 0,
+    "target": "any_player",
+    "price": 7,
+    "weight": 4,
+    "tags": [
+      "sundry",
+      "heal",
+      "cleanse"
+    ],
+    "triggers": [
+      {
+        "event": "on_play",
+        "effect": "heal_hp",
+        "value": 5
+      },
+      {
+        "event": "on_play",
+        "effect": "cure_all"
+      }
+    ],
+    "description": "Cura 5 HP e purifica o alvo."
+  },
+  {
+    "id": "custom_sun_banquete",
+    "name": "Banquete Divino",
+    "namespace": "custom",
+    "type": "sundry",
+    "element": "none",
+    "mpCost": 0,
+    "power": 0,
+    "target": "self",
+    "price": 16,
+    "weight": 3,
+    "tags": [
+      "sundry",
+      "heal"
+    ],
+    "triggers": [
+      {
+        "event": "on_play",
+        "effect": "heal_hp",
+        "value": 16
+      },
+      {
+        "event": "on_play",
+        "effect": "heal_mp",
+        "value": 3
+      }
+    ],
+    "description": "Recupera 16 HP e 3 MP."
+  },
+  {
+    "id": "custom_sun_fruto_vida",
+    "name": "Fruto da Vida",
+    "namespace": "custom",
+    "type": "sundry",
+    "element": "wood",
+    "mpCost": 0,
+    "power": 0,
+    "target": "any_player",
+    "price": 12,
+    "weight": 3,
+    "tags": [
+      "sundry",
+      "heal"
+    ],
+    "triggers": [
+      {
+        "event": "on_play",
+        "effect": "heal_hp",
+        "value": 14
+      }
+    ],
+    "description": "Recupera 14 HP do alvo."
+  },
+  {
+    "id": "custom_sun_bandagem",
+    "name": "Bandagem Rápida",
+    "namespace": "custom",
+    "type": "sundry",
+    "element": "none",
+    "mpCost": 0,
+    "power": 0,
+    "target": "any_player",
+    "price": 5,
+    "weight": 6,
+    "tags": [
+      "sundry",
+      "heal"
+    ],
+    "triggers": [
+      {
+        "event": "on_play",
+        "effect": "heal_hp",
+        "value": 6
+      }
+    ],
+    "description": "Recupera 6 HP do alvo."
+  },
+  {
+    "id": "custom_sun_gota_azul",
+    "name": "Gota de Mana",
+    "namespace": "custom",
+    "type": "sundry",
+    "element": "water",
+    "mpCost": 0,
+    "power": 0,
+    "target": "self",
+    "price": 6,
+    "weight": 4,
+    "tags": [
+      "sundry",
+      "mp"
+    ],
+    "triggers": [
+      {
+        "event": "on_play",
+        "effect": "heal_mp",
+        "value": 4
+      }
+    ],
+    "description": "Recupera 4 MP."
+  },
+  {
+    "id": "custom_sun_frasco_azul",
+    "name": "Frasco Astral",
+    "namespace": "custom",
+    "type": "sundry",
+    "element": "water",
+    "mpCost": 0,
+    "power": 0,
+    "target": "self",
+    "price": 9,
+    "weight": 3,
+    "tags": [
+      "sundry",
+      "mp"
+    ],
+    "triggers": [
+      {
+        "event": "on_play",
+        "effect": "heal_mp",
+        "value": 7
+      }
+    ],
+    "description": "Recupera 7 MP."
+  },
+  {
+    "id": "custom_sun_orvalho_lua",
+    "name": "Orvalho da Lua",
+    "namespace": "custom",
+    "type": "sundry",
+    "element": "light",
+    "mpCost": 0,
+    "power": 0,
+    "target": "self",
+    "price": 13,
+    "weight": 2,
+    "tags": [
+      "sundry",
+      "mp"
+    ],
+    "triggers": [
+      {
+        "event": "on_play",
+        "effect": "heal_mp",
+        "value": 12
+      }
+    ],
+    "description": "Recupera 12 MP."
+  },
+  {
+    "id": "custom_sun_tonico",
+    "name": "Tônico Equilibrado",
+    "namespace": "custom",
+    "type": "sundry",
+    "element": "none",
+    "mpCost": 0,
+    "power": 0,
+    "target": "self",
+    "price": 10,
+    "weight": 5,
+    "tags": [
+      "sundry",
+      "heal",
+      "mp"
+    ],
+    "triggers": [
+      {
+        "event": "on_play",
+        "effect": "heal_hp",
+        "value": 6
+      },
+      {
+        "event": "on_play",
+        "effect": "heal_mp",
+        "value": 4
+      }
+    ],
+    "description": "Recupera 6 HP e 4 MP."
+  },
+  {
+    "id": "custom_sun_essencia",
+    "name": "Essência Etérea",
+    "namespace": "custom",
+    "type": "sundry",
+    "element": "none",
+    "mpCost": 0,
+    "power": 0,
+    "target": "self",
+    "price": 11,
+    "weight": 4,
+    "tags": [
+      "sundry",
+      "mp",
+      "draw"
+    ],
+    "triggers": [
+      {
+        "event": "on_play",
+        "effect": "heal_mp",
+        "value": 5
+      },
+      {
+        "event": "on_play",
+        "effect": "draw_cards",
+        "value": 1
+      }
+    ],
+    "description": "Recupera 5 MP e compra 1 carta."
+  },
+  {
+    "id": "custom_sun_elixir_fogo",
+    "name": "Elixir Rubro",
+    "namespace": "custom",
+    "type": "sundry",
+    "element": "fire",
+    "mpCost": 0,
+    "power": 0,
+    "target": "self",
+    "price": 10,
+    "weight": 3,
+    "tags": [
+      "sundry",
+      "mp",
+      "buff"
+    ],
+    "triggers": [
+      {
+        "event": "on_play",
+        "effect": "heal_mp",
+        "value": 4
+      },
+      {
+        "event": "on_play",
+        "effect": "grant_adrenaline"
+      }
+    ],
+    "description": "+4 MP e Adrenalina neste turno."
+  },
+  {
+    "id": "custom_sun_bolsa_ouro",
+    "name": "Bolsa de Ouro",
+    "namespace": "custom",
+    "type": "sundry",
+    "element": "earth",
+    "mpCost": 0,
+    "power": 0,
+    "target": "self",
+    "price": 9,
+    "weight": 4,
+    "tags": [
+      "sundry",
+      "economy"
+    ],
+    "triggers": [
+      {
+        "event": "on_play",
+        "effect": "gain_yen",
+        "value": 12
+      }
+    ],
+    "description": "Concede ¥12 imediatamente."
+  },
+  {
+    "id": "custom_sun_lingote",
+    "name": "Lingote Dourado",
+    "namespace": "custom",
+    "type": "sundry",
+    "element": "earth",
+    "mpCost": 0,
+    "power": 0,
+    "target": "self",
+    "price": 14,
+    "weight": 3,
+    "tags": [
+      "sundry",
+      "economy"
+    ],
+    "triggers": [
+      {
+        "event": "on_play",
+        "effect": "gain_yen",
+        "value": 20
+      }
+    ],
+    "description": "Concede ¥20 imediatamente."
+  },
+  {
+    "id": "custom_sun_pergaminho",
+    "name": "Pergaminho Antigo",
+    "namespace": "custom",
+    "type": "sundry",
+    "element": "none",
+    "mpCost": 0,
+    "power": 0,
+    "target": "self",
+    "price": 9,
+    "weight": 5,
+    "tags": [
+      "sundry",
+      "draw"
+    ],
+    "triggers": [
+      {
+        "event": "on_play",
+        "effect": "draw_cards",
+        "value": 2
+      }
+    ],
+    "description": "Compra 2 cartas extras."
+  },
+  {
+    "id": "custom_sun_cesta_itens",
+    "name": "Cesta da Fortuna",
+    "namespace": "custom",
+    "type": "sundry",
+    "element": "none",
+    "mpCost": 0,
+    "power": 0,
+    "target": "self",
+    "price": 12,
+    "weight": 4,
+    "tags": [
+      "sundry",
+      "economy",
+      "draw"
+    ],
+    "triggers": [
+      {
+        "event": "on_play",
+        "effect": "gain_yen",
+        "value": 8
+      },
+      {
+        "event": "on_play",
+        "effect": "draw_cards",
+        "value": 1
+      }
+    ],
+    "description": "Ganha ¥8 e compra 1 carta."
+  },
+  {
+    "id": "custom_sun_taxa_sombra",
+    "name": "Cobrança Rápida",
+    "namespace": "custom",
+    "type": "sundry",
+    "element": "earth",
+    "mpCost": 0,
+    "power": 0,
+    "target": "single_enemy",
+    "price": 11,
+    "weight": 3,
+    "tags": [
+      "sundry",
+      "economy"
+    ],
+    "triggers": [
+      {
+        "event": "on_play",
+        "effect": "drain_all_enemies_yen",
+        "value": 5
+      }
+    ],
+    "description": "Rouba até ¥5 de cada inimigo vivo."
+  },
+  {
+    "id": "custom_sun_carta_mercen",
+    "name": "Selo Mercenário",
+    "namespace": "custom",
+    "type": "sundry",
+    "element": "none",
+    "mpCost": 0,
+    "power": 0,
+    "target": "self",
+    "price": 12,
+    "weight": 3,
+    "tags": [
+      "sundry",
+      "guardian",
+      "economy"
+    ],
+    "triggers": [
+      {
+        "event": "on_play",
+        "effect": "mercenary_guardian",
+        "value": 10
+      }
+    ],
+    "description": "Paga ¥10 para invocar um Guardião."
+  },
+  {
+    "id": "custom_sun_bomba_fumaca",
+    "name": "Bomba de Fumaça",
+    "namespace": "custom",
+    "type": "sundry",
+    "element": "none",
+    "mpCost": 0,
+    "power": 0,
+    "target": "single_enemy",
+    "price": 8,
+    "weight": 5,
+    "tags": [
+      "sundry",
+      "status"
+    ],
+    "triggers": [
+      {
+        "event": "on_play",
+        "effect": "inflict_status",
+        "status": "fog"
+      }
+    ],
+    "description": "Aplica Névoa no inimigo."
+  },
+  {
+    "id": "custom_sun_granada_luz",
+    "name": "Granada de Clarão",
+    "namespace": "custom",
+    "type": "sundry",
+    "element": "light",
+    "mpCost": 0,
+    "power": 0,
+    "target": "single_enemy",
+    "price": 9,
+    "weight": 3,
+    "tags": [
+      "sundry",
+      "status"
+    ],
+    "triggers": [
+      {
+        "event": "on_play",
+        "effect": "inflict_status",
+        "status": "flash"
+      }
+    ],
+    "description": "Aplica Clarão (máx 1 defesa)."
+  },
+  {
+    "id": "custom_sun_po_sonifero",
+    "name": "Pó Sonífero",
+    "namespace": "custom",
+    "type": "sundry",
+    "element": "wood",
+    "mpCost": 0,
+    "power": 0,
+    "target": "single_enemy",
+    "price": 8,
+    "weight": 4,
+    "tags": [
+      "sundry",
+      "status"
+    ],
+    "triggers": [
+      {
+        "event": "on_play",
+        "effect": "inflict_status",
+        "status": "dream"
+      }
+    ],
+    "description": "Aplica Sonho no inimigo."
+  },
+  {
+    "id": "custom_sun_selo_mudo",
+    "name": "Talismã Silencioso",
+    "namespace": "custom",
+    "type": "sundry",
+    "element": "dark",
+    "mpCost": 0,
+    "power": 0,
+    "target": "single_enemy",
+    "price": 10,
+    "weight": 2,
+    "tags": [
+      "sundry",
+      "status"
+    ],
+    "triggers": [
+      {
+        "event": "on_play",
+        "effect": "inflict_status",
+        "status": "silence"
+      }
+    ],
+    "description": "Silencia os milagres do alvo."
+  },
+  {
+    "id": "custom_sun_frasco_gelo",
+    "name": "Frasco de Frio",
+    "namespace": "custom",
+    "type": "sundry",
+    "element": "water",
+    "mpCost": 0,
+    "power": 0,
+    "target": "single_enemy",
+    "price": 9,
+    "weight": 2,
+    "tags": [
+      "sundry",
+      "disease"
+    ],
+    "triggers": [
+      {
+        "event": "on_play",
+        "effect": "inflict_disease",
+        "status": "cold"
+      }
+    ],
+    "description": "Aplica Frio no inimigo."
+  },
+  {
+    "id": "custom_sun_bateria_adr",
+    "name": "Soros de Adrenalina",
+    "namespace": "custom",
+    "type": "sundry",
+    "element": "fire",
+    "mpCost": 0,
+    "power": 0,
+    "target": "self",
+    "price": 10,
+    "weight": 3,
+    "tags": [
+      "sundry",
+      "buff"
+    ],
+    "triggers": [
+      {
+        "event": "on_play",
+        "effect": "grant_adrenaline"
+      }
+    ],
+    "description": "Permite combinar 2 armas principais."
+  },
+  {
+    "id": "custom_sun_lotus_puro",
+    "name": "Lótus Purificador",
+    "namespace": "custom",
+    "type": "sundry",
+    "element": "light",
+    "mpCost": 0,
+    "power": 0,
+    "target": "any_player",
+    "price": 8,
+    "weight": 4,
+    "tags": [
+      "sundry",
+      "cleanse"
+    ],
+    "triggers": [
+      {
+        "event": "on_play",
+        "effect": "cure_all"
+      }
+    ],
+    "description": "Remove doenças e status do alvo."
+  },
+  {
+    "id": "custom_sun_talism_guard",
+    "name": "Amuleto Estelar",
+    "namespace": "custom",
+    "type": "sundry",
+    "element": "light",
+    "mpCost": 0,
+    "power": 0,
+    "target": "self",
+    "price": 14,
+    "weight": 2,
+    "tags": [
+      "sundry",
+      "guardian"
+    ],
+    "triggers": [
+      {
+        "event": "on_play",
+        "effect": "summon_guardian"
+      }
+    ],
+    "description": "Invoca um Guardião aleatório."
+  },
+  {
+    "id": "custom_sun_dados_caos",
+    "name": "Ampulheta do Caos",
+    "namespace": "custom",
+    "type": "sundry",
+    "element": "none",
+    "mpCost": 0,
+    "power": 0,
+    "target": "all_players",
+    "price": 14,
+    "weight": 3,
+    "tags": [
+      "sundry",
+      "phenomenon"
+    ],
+    "triggers": [
+      {
+        "event": "on_play",
+        "effect": "trigger_phenomenon"
+      }
+    ],
+    "description": "Ativa um Fenômeno Global imediato."
+  },
+  {
+    "id": "custom_sun_garra_ladino",
+    "name": "Luva Batedora",
+    "namespace": "custom",
+    "type": "sundry",
+    "element": "none",
+    "mpCost": 0,
+    "power": 0,
+    "target": "single_enemy",
+    "price": 10,
+    "weight": 4,
+    "tags": [
+      "sundry",
+      "control"
+    ],
+    "triggers": [
+      {
+        "event": "on_play",
+        "effect": "discard_enemy_card",
+        "value": 1
+      }
+    ],
+    "description": "Faz o inimigo descartar 1 carta."
+  }
+]

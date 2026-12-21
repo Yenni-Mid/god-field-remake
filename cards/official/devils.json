@@ -1,0 +1,42 @@
+[
+  {
+    "id": "devil_fome",
+    "name": "Demônio da Fome",
+    "originalName": "Famine Devil",
+    "effect": "drain_hp",
+    "value": 6,
+    "description": "Causa 6 de dano direto no HP do jogador que comprou a carta."
+  },
+  {
+    "id": "devil_ganancia",
+    "name": "Demônio da Ganância",
+    "originalName": "Greed Devil",
+    "effect": "drain_yen",
+    "value": 8,
+    "description": "Rouba até ¥8 do jogador que comprou a carta."
+  },
+  {
+    "id": "devil_praga",
+    "name": "Demônio da Praga",
+    "originalName": "Plague Devil",
+    "effect": "inflict_disease",
+    "value": 1,
+    "description": "Aplica ou agrava doença (Frio → Febre → Inferno → Céu → Convulsão)."
+  },
+  {
+    "id": "devil_vazio",
+    "name": "Demônio do Vazio",
+    "originalName": "Void Devil",
+    "effect": "drain_mp",
+    "value": 5,
+    "description": "Drena até 5 MP do jogador que comprou a carta."
+  },
+  {
+    "id": "devil_caos",
+    "name": "Demônio do Caos",
+    "originalName": "Chaos Devil",
+    "effect": "discard_random",
+    "value": 2,
+    "description": "Destrói até 2 cartas aleatórias da mão do jogador."
+  }
+]

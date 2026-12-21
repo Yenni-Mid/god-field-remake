@@ -1,0 +1,1466 @@
+[
+  {
+    "id": "custom_broquel_madeira",
+    "name": "Broquel Leve",
+    "namespace": "custom",
+    "type": "armor",
+    "element": "none",
+    "mpCost": 0,
+    "power": 2,
+    "target": "self",
+    "price": 3,
+    "weight": 7,
+    "tags": [
+      "defense"
+    ],
+    "triggers": [],
+    "description": "Defesa rápida sem elemento."
+  },
+  {
+    "id": "custom_luvas_couro",
+    "name": "Luvas Reforçadas",
+    "namespace": "custom",
+    "type": "armor",
+    "element": "none",
+    "mpCost": 0,
+    "power": 3,
+    "target": "self",
+    "price": 4,
+    "weight": 8,
+    "tags": [
+      "defense"
+    ],
+    "triggers": [],
+    "description": "Proteção básica de couro."
+  },
+  {
+    "id": "custom_colete_malha",
+    "name": "Colete de Malha",
+    "namespace": "custom",
+    "type": "armor",
+    "element": "none",
+    "mpCost": 0,
+    "power": 5,
+    "target": "self",
+    "price": 7,
+    "weight": 8,
+    "tags": [
+      "defense"
+    ],
+    "triggers": [],
+    "description": "Bloqueia ataques físicos neutros."
+  },
+  {
+    "id": "custom_escudo_torre",
+    "name": "Escudo Torre",
+    "namespace": "custom",
+    "type": "armor",
+    "element": "none",
+    "mpCost": 0,
+    "power": 7,
+    "target": "self",
+    "price": 10,
+    "weight": 7,
+    "tags": [
+      "defense"
+    ],
+    "triggers": [],
+    "description": "Escudo largo de aço."
+  },
+  {
+    "id": "custom_peitoral_cavaleiro",
+    "name": "Peitoral Real",
+    "namespace": "custom",
+    "type": "armor",
+    "element": "none",
+    "mpCost": 0,
+    "power": 8,
+    "target": "self",
+    "price": 12,
+    "weight": 7,
+    "tags": [
+      "defense"
+    ],
+    "triggers": [],
+    "description": "Armadura pesada de elite."
+  },
+  {
+    "id": "custom_escudo_gladiador",
+    "name": "Escudo Gladiador",
+    "namespace": "custom",
+    "type": "armor",
+    "element": "none",
+    "mpCost": 0,
+    "power": 6,
+    "target": "self",
+    "price": 9,
+    "weight": 7,
+    "tags": [
+      "defense"
+    ],
+    "triggers": [],
+    "description": "Defesa sólida de arena."
+  },
+  {
+    "id": "custom_armadura_prata",
+    "name": "Armadura de Prata",
+    "namespace": "custom",
+    "type": "armor",
+    "element": "none",
+    "mpCost": 0,
+    "power": 9,
+    "target": "self",
+    "price": 14,
+    "weight": 6,
+    "tags": [
+      "defense"
+    ],
+    "triggers": [],
+    "description": "Proteção brilhante sem elemento."
+  },
+  {
+    "id": "custom_cota_guardiao",
+    "name": "Cota do Guardião",
+    "namespace": "custom",
+    "type": "armor",
+    "element": "none",
+    "mpCost": 0,
+    "power": 10,
+    "target": "self",
+    "price": 16,
+    "weight": 6,
+    "tags": [
+      "defense"
+    ],
+    "triggers": [],
+    "description": "Bloqueia golpes neutros muito fortes."
+  },
+  {
+    "id": "custom_muralha_aco",
+    "name": "Muralha de Aço",
+    "namespace": "custom",
+    "type": "armor",
+    "element": "none",
+    "mpCost": 0,
+    "power": 13,
+    "target": "self",
+    "price": 20,
+    "weight": 4,
+    "tags": [
+      "defense"
+    ],
+    "triggers": [],
+    "description": "Defesa colossal sem elemento."
+  },
+  {
+    "id": "custom_escudo_adamante",
+    "name": "Escudo de Adamante",
+    "namespace": "custom",
+    "type": "armor",
+    "element": "none",
+    "mpCost": 0,
+    "power": 14,
+    "target": "self",
+    "price": 22,
+    "weight": 4,
+    "tags": [
+      "defense"
+    ],
+    "triggers": [],
+    "description": "Uma das maiores defesas neutras."
+  },
+  {
+    "id": "custom_capa_seda",
+    "name": "Capa de Seda",
+    "namespace": "custom",
+    "type": "armor",
+    "element": "none",
+    "mpCost": 0,
+    "power": 2,
+    "target": "self",
+    "price": 6,
+    "weight": 6,
+    "tags": [
+      "defense"
+    ],
+    "triggers": [
+      {
+        "event": "on_defend",
+        "effect": "heal_defender_mp",
+        "value": 2
+      }
+    ],
+    "description": "Recupera 2 MP ao defender."
+  },
+  {
+    "id": "custom_botas_vento",
+    "name": "Botas do Vento",
+    "namespace": "custom",
+    "type": "armor",
+    "element": "none",
+    "mpCost": 0,
+    "power": 3,
+    "target": "self",
+    "price": 7,
+    "weight": 6,
+    "tags": [
+      "defense"
+    ],
+    "triggers": [
+      {
+        "event": "on_defend",
+        "effect": "gain_defender_yen",
+        "value": 4
+      }
+    ],
+    "description": "Ganha ¥4 ao defender."
+  },
+  {
+    "id": "custom_elmo_sereno",
+    "name": "Elmo Sereno",
+    "namespace": "custom",
+    "type": "armor",
+    "element": "none",
+    "mpCost": 0,
+    "power": 4,
+    "target": "self",
+    "price": 9,
+    "weight": 6,
+    "tags": [
+      "defense"
+    ],
+    "triggers": [
+      {
+        "event": "on_defend",
+        "effect": "cure_all"
+      }
+    ],
+    "description": "Purifica doenças e status ao defender."
+  },
+  {
+    "id": "custom_manto_medico",
+    "name": "Manto do Curandeiro",
+    "namespace": "custom",
+    "type": "armor",
+    "element": "none",
+    "mpCost": 0,
+    "power": 4,
+    "target": "self",
+    "price": 10,
+    "weight": 6,
+    "tags": [
+      "defense"
+    ],
+    "triggers": [
+      {
+        "event": "on_defend",
+        "effect": "heal_defender_hp",
+        "value": 3
+      }
+    ],
+    "description": "Recupera 3 HP ao defender."
+  },
+  {
+    "id": "custom_escudo_dourado",
+    "name": "Escudo Dourado",
+    "namespace": "custom",
+    "type": "armor",
+    "element": "none",
+    "mpCost": 0,
+    "power": 5,
+    "target": "self",
+    "price": 11,
+    "weight": 6,
+    "tags": [
+      "defense"
+    ],
+    "triggers": [
+      {
+        "event": "on_defend",
+        "effect": "gain_defender_yen",
+        "value": 6
+      }
+    ],
+    "description": "Ganha ¥6 ao defender."
+  },
+  {
+    "id": "custom_escudo_astral_m",
+    "name": "Escudo Etéreo",
+    "namespace": "custom",
+    "type": "armor",
+    "element": "none",
+    "mpCost": 0,
+    "power": 6,
+    "target": "self",
+    "price": 12,
+    "weight": 5,
+    "tags": [
+      "defense"
+    ],
+    "triggers": [
+      {
+        "event": "on_defend",
+        "effect": "heal_defender_mp",
+        "value": 3
+      }
+    ],
+    "description": "Recupera 3 MP ao defender."
+  },
+  {
+    "id": "custom_manto_neblina_d",
+    "name": "Manto de Fumaça Leve",
+    "namespace": "custom",
+    "type": "armor",
+    "element": "none",
+    "mpCost": 0,
+    "power": 0,
+    "target": "self",
+    "price": 12,
+    "weight": 5,
+    "tags": [
+      "defense",
+      "halve_damage_redraw"
+    ],
+    "triggers": [],
+    "description": "Corta dano pela metade e reembaralha a mão."
+  },
+  {
+    "id": "custom_couraca_espinho",
+    "name": "Couraça de Vidro",
+    "namespace": "custom",
+    "type": "armor",
+    "element": "none",
+    "mpCost": 0,
+    "power": 9,
+    "target": "self",
+    "price": 15,
+    "weight": 5,
+    "tags": [
+      "defense",
+      "glass_thorns"
+    ],
+    "triggers": [],
+    "description": "Se DEF > ATK, devolve a diferença."
+  },
+  {
+    "id": "custom_elmo_guerra",
+    "name": "Elmo de Guerra",
+    "namespace": "custom",
+    "type": "armor",
+    "element": "none",
+    "mpCost": 0,
+    "power": 6,
+    "target": "self",
+    "price": 8,
+    "weight": 7,
+    "tags": [
+      "defense"
+    ],
+    "triggers": [],
+    "description": "Proteção craniana confiável."
+  },
+  {
+    "id": "custom_grevas_ferro",
+    "name": "Grevas de Ferro",
+    "namespace": "custom",
+    "type": "armor",
+    "element": "none",
+    "mpCost": 0,
+    "power": 4,
+    "target": "self",
+    "price": 6,
+    "weight": 8,
+    "tags": [
+      "defense"
+    ],
+    "triggers": [],
+    "description": "Defesa leve para combos."
+  },
+  {
+    "id": "custom_bracelete_aco",
+    "name": "Bracelete de Aço",
+    "namespace": "custom",
+    "type": "armor",
+    "element": "none",
+    "mpCost": 0,
+    "power": 3,
+    "target": "self",
+    "price": 5,
+    "weight": 7,
+    "tags": [
+      "defense"
+    ],
+    "triggers": [],
+    "description": "Somável com outras armaduras."
+  },
+  {
+    "id": "custom_escudo_bordo",
+    "name": "Escudo Redondo",
+    "namespace": "custom",
+    "type": "armor",
+    "element": "none",
+    "mpCost": 0,
+    "power": 5,
+    "target": "self",
+    "price": 7,
+    "weight": 7,
+    "tags": [
+      "defense"
+    ],
+    "triggers": [],
+    "description": "Equilibrado contra golpes comuns."
+  },
+  {
+    "id": "custom_cota_tatica",
+    "name": "Cota Tática",
+    "namespace": "custom",
+    "type": "armor",
+    "element": "none",
+    "mpCost": 0,
+    "power": 7,
+    "target": "self",
+    "price": 12,
+    "weight": 6,
+    "tags": [
+      "defense"
+    ],
+    "triggers": [
+      {
+        "event": "on_defend",
+        "effect": "heal_defender_hp",
+        "value": 2
+      }
+    ],
+    "description": "DEF 7 e recupera 2 HP ao usar."
+  },
+  {
+    "id": "custom_bastiao_supremo",
+    "name": "Bastião da Fé",
+    "namespace": "custom",
+    "type": "armor",
+    "element": "none",
+    "mpCost": 0,
+    "power": 11,
+    "target": "self",
+    "price": 18,
+    "weight": 5,
+    "tags": [
+      "defense"
+    ],
+    "triggers": [],
+    "description": "Alta defesa neutra e contra Trevas."
+  },
+  {
+    "id": "custom_elmo_fogo",
+    "name": "Elmo das Chamas",
+    "namespace": "custom",
+    "type": "armor",
+    "element": "fire",
+    "mpCost": 0,
+    "power": 4,
+    "target": "self",
+    "price": 7,
+    "weight": 4,
+    "tags": [
+      "defense",
+      "elemental"
+    ],
+    "triggers": [],
+    "description": "Fogo. Bloqueia Água, NE e Trevas."
+  },
+  {
+    "id": "custom_manto_brasa",
+    "name": "Manto de Brasa",
+    "namespace": "custom",
+    "type": "armor",
+    "element": "fire",
+    "mpCost": 0,
+    "power": 6,
+    "target": "self",
+    "price": 10,
+    "weight": 4,
+    "tags": [
+      "defense",
+      "elemental"
+    ],
+    "triggers": [],
+    "description": "Fogo. Defende contra ataques de Água."
+  },
+  {
+    "id": "custom_peitoral_lava",
+    "name": "Peitoral de Lava",
+    "namespace": "custom",
+    "type": "armor",
+    "element": "fire",
+    "mpCost": 0,
+    "power": 8,
+    "target": "self",
+    "price": 13,
+    "weight": 3,
+    "tags": [
+      "defense",
+      "elemental"
+    ],
+    "triggers": [],
+    "description": "Fogo pesado contra Água e NE."
+  },
+  {
+    "id": "custom_escudo_rubi",
+    "name": "Escudo Rubi",
+    "namespace": "custom",
+    "type": "armor",
+    "element": "fire",
+    "mpCost": 0,
+    "power": 10,
+    "target": "self",
+    "price": 16,
+    "weight": 3,
+    "tags": [
+      "defense",
+      "elemental"
+    ],
+    "triggers": [],
+    "description": "Fogo de elite contra Água."
+  },
+  {
+    "id": "custom_capa_cinza",
+    "name": "Capa de Cinzas",
+    "namespace": "custom",
+    "type": "armor",
+    "element": "fire",
+    "mpCost": 0,
+    "power": 5,
+    "target": "self",
+    "price": 10,
+    "weight": 3,
+    "tags": [
+      "defense",
+      "elemental"
+    ],
+    "triggers": [
+      {
+        "event": "on_defend_damaged",
+        "effect": "counter_damage",
+        "value": 2
+      }
+    ],
+    "description": "Fogo. Devolve 2 dano se ainda ferido."
+  },
+  {
+    "id": "custom_grevas_magma",
+    "name": "Grevas de Magma",
+    "namespace": "custom",
+    "type": "armor",
+    "element": "fire",
+    "mpCost": 0,
+    "power": 3,
+    "target": "self",
+    "price": 6,
+    "weight": 4,
+    "tags": [
+      "defense",
+      "elemental"
+    ],
+    "triggers": [],
+    "description": "Fogo leve para somar defesa."
+  },
+  {
+    "id": "custom_bracelete_sol",
+    "name": "Bracelete Ígneo",
+    "namespace": "custom",
+    "type": "armor",
+    "element": "fire",
+    "mpCost": 0,
+    "power": 5,
+    "target": "self",
+    "price": 9,
+    "weight": 3,
+    "tags": [
+      "defense",
+      "elemental"
+    ],
+    "triggers": [
+      {
+        "event": "on_defend",
+        "effect": "heal_defender_mp",
+        "value": 1
+      }
+    ],
+    "description": "Fogo. +1 MP ao defender."
+  },
+  {
+    "id": "custom_cota_vulcanica",
+    "name": "Cota Vulcânica",
+    "namespace": "custom",
+    "type": "armor",
+    "element": "fire",
+    "mpCost": 0,
+    "power": 9,
+    "target": "self",
+    "price": 15,
+    "weight": 3,
+    "tags": [
+      "defense",
+      "elemental"
+    ],
+    "triggers": [],
+    "description": "Fogo resistente contra Água."
+  },
+  {
+    "id": "custom_tiara_fenix",
+    "name": "Tiara da Fênix",
+    "namespace": "custom",
+    "type": "armor",
+    "element": "fire",
+    "mpCost": 0,
+    "power": 7,
+    "target": "self",
+    "price": 13,
+    "weight": 3,
+    "tags": [
+      "defense",
+      "elemental"
+    ],
+    "triggers": [
+      {
+        "event": "on_defend",
+        "effect": "heal_defender_hp",
+        "value": 2
+      }
+    ],
+    "description": "Fogo. Recupera 2 HP ao defender."
+  },
+  {
+    "id": "custom_elmo_aqua",
+    "name": "Elmo das Marés",
+    "namespace": "custom",
+    "type": "armor",
+    "element": "water",
+    "mpCost": 0,
+    "power": 4,
+    "target": "self",
+    "price": 7,
+    "weight": 4,
+    "tags": [
+      "defense",
+      "elemental"
+    ],
+    "triggers": [],
+    "description": "Água. Bloqueia Fogo, NE e Trevas."
+  },
+  {
+    "id": "custom_manto_gelo",
+    "name": "Manto Glacial",
+    "namespace": "custom",
+    "type": "armor",
+    "element": "water",
+    "mpCost": 0,
+    "power": 6,
+    "target": "self",
+    "price": 10,
+    "weight": 4,
+    "tags": [
+      "defense",
+      "elemental"
+    ],
+    "triggers": [],
+    "description": "Água. Defende contra ataques de Fogo."
+  },
+  {
+    "id": "custom_peitoral_coral",
+    "name": "Peitoral de Coral",
+    "namespace": "custom",
+    "type": "armor",
+    "element": "water",
+    "mpCost": 0,
+    "power": 8,
+    "target": "self",
+    "price": 13,
+    "weight": 3,
+    "tags": [
+      "defense",
+      "elemental"
+    ],
+    "triggers": [],
+    "description": "Água pesada contra Fogo e NE."
+  },
+  {
+    "id": "custom_escudo_safira",
+    "name": "Escudo Safira",
+    "namespace": "custom",
+    "type": "armor",
+    "element": "water",
+    "mpCost": 0,
+    "power": 10,
+    "target": "self",
+    "price": 16,
+    "weight": 2,
+    "tags": [
+      "defense",
+      "elemental"
+    ],
+    "triggers": [],
+    "description": "Água de elite contra Fogo."
+  },
+  {
+    "id": "custom_capa_nevoa_a",
+    "name": "Capa de Espuma",
+    "namespace": "custom",
+    "type": "armor",
+    "element": "water",
+    "mpCost": 0,
+    "power": 5,
+    "target": "self",
+    "price": 10,
+    "weight": 3,
+    "tags": [
+      "defense",
+      "elemental"
+    ],
+    "triggers": [
+      {
+        "event": "on_defend_damaged",
+        "effect": "inflict_status",
+        "status": "fog"
+      }
+    ],
+    "description": "Água. Aplica Névoa se ainda ferido."
+  },
+  {
+    "id": "custom_grevas_chuva",
+    "name": "Grevas de Chuva",
+    "namespace": "custom",
+    "type": "armor",
+    "element": "water",
+    "mpCost": 0,
+    "power": 3,
+    "target": "self",
+    "price": 6,
+    "weight": 4,
+    "tags": [
+      "defense",
+      "elemental"
+    ],
+    "triggers": [],
+    "description": "Água leve para somar defesa."
+  },
+  {
+    "id": "custom_bracelete_mar",
+    "name": "Bracelete das Ondas",
+    "namespace": "custom",
+    "type": "armor",
+    "element": "water",
+    "mpCost": 0,
+    "power": 5,
+    "target": "self",
+    "price": 9,
+    "weight": 3,
+    "tags": [
+      "defense",
+      "elemental"
+    ],
+    "triggers": [
+      {
+        "event": "on_defend",
+        "effect": "heal_defender_mp",
+        "value": 2
+      }
+    ],
+    "description": "Água. +2 MP ao defender."
+  },
+  {
+    "id": "custom_cota_abissal",
+    "name": "Cota da Fonte",
+    "namespace": "custom",
+    "type": "armor",
+    "element": "water",
+    "mpCost": 0,
+    "power": 9,
+    "target": "self",
+    "price": 15,
+    "weight": 2,
+    "tags": [
+      "defense",
+      "elemental"
+    ],
+    "triggers": [],
+    "description": "Água resistente contra Fogo."
+  },
+  {
+    "id": "custom_tiara_lago",
+    "name": "Tiara da Nascente",
+    "namespace": "custom",
+    "type": "armor",
+    "element": "water",
+    "mpCost": 0,
+    "power": 7,
+    "target": "self",
+    "price": 13,
+    "weight": 2,
+    "tags": [
+      "defense",
+      "elemental"
+    ],
+    "triggers": [
+      {
+        "event": "on_defend",
+        "effect": "cure_all"
+      }
+    ],
+    "description": "Água. Cura status ao defender."
+  },
+  {
+    "id": "custom_elmo_folha",
+    "name": "Elmo de Folhas",
+    "namespace": "custom",
+    "type": "armor",
+    "element": "wood",
+    "mpCost": 0,
+    "power": 4,
+    "target": "self",
+    "price": 7,
+    "weight": 4,
+    "tags": [
+      "defense",
+      "elemental"
+    ],
+    "triggers": [],
+    "description": "Madeira. Bloqueia Terra, NE e Trevas."
+  },
+  {
+    "id": "custom_manto_musgo",
+    "name": "Manto de Musgo",
+    "namespace": "custom",
+    "type": "armor",
+    "element": "wood",
+    "mpCost": 0,
+    "power": 6,
+    "target": "self",
+    "price": 10,
+    "weight": 4,
+    "tags": [
+      "defense",
+      "elemental"
+    ],
+    "triggers": [],
+    "description": "Madeira. Defende contra Terra."
+  },
+  {
+    "id": "custom_peitoral_carvalho",
+    "name": "Peitoral de Carvalho",
+    "namespace": "custom",
+    "type": "armor",
+    "element": "wood",
+    "mpCost": 0,
+    "power": 8,
+    "target": "self",
+    "price": 13,
+    "weight": 3,
+    "tags": [
+      "defense",
+      "elemental"
+    ],
+    "triggers": [],
+    "description": "Madeira pesada contra Terra e NE."
+  },
+  {
+    "id": "custom_escudo_esmeralda",
+    "name": "Escudo Esmeralda",
+    "namespace": "custom",
+    "type": "armor",
+    "element": "wood",
+    "mpCost": 0,
+    "power": 10,
+    "target": "self",
+    "price": 16,
+    "weight": 3,
+    "tags": [
+      "defense",
+      "elemental"
+    ],
+    "triggers": [],
+    "description": "Madeira de elite contra Terra."
+  },
+  {
+    "id": "custom_capa_cipo",
+    "name": "Capa de Cipós",
+    "namespace": "custom",
+    "type": "armor",
+    "element": "wood",
+    "mpCost": 0,
+    "power": 5,
+    "target": "self",
+    "price": 10,
+    "weight": 3,
+    "tags": [
+      "defense",
+      "elemental"
+    ],
+    "triggers": [
+      {
+        "event": "on_defend",
+        "effect": "heal_defender_hp",
+        "value": 3
+      }
+    ],
+    "description": "Madeira. Cura 3 HP ao defender."
+  },
+  {
+    "id": "custom_grevas_casca",
+    "name": "Grevas de Casca",
+    "namespace": "custom",
+    "type": "armor",
+    "element": "wood",
+    "mpCost": 0,
+    "power": 3,
+    "target": "self",
+    "price": 6,
+    "weight": 4,
+    "tags": [
+      "defense",
+      "elemental"
+    ],
+    "triggers": [],
+    "description": "Madeira leve para somar defesa."
+  },
+  {
+    "id": "custom_bracelete_flora",
+    "name": "Bracelete da Flora",
+    "namespace": "custom",
+    "type": "armor",
+    "element": "wood",
+    "mpCost": 0,
+    "power": 5,
+    "target": "self",
+    "price": 9,
+    "weight": 3,
+    "tags": [
+      "defense",
+      "elemental"
+    ],
+    "triggers": [
+      {
+        "event": "on_defend",
+        "effect": "gain_defender_yen",
+        "value": 4
+      }
+    ],
+    "description": "Madeira. +¥4 ao defender."
+  },
+  {
+    "id": "custom_cota_druida",
+    "name": "Cota Druídica",
+    "namespace": "custom",
+    "type": "armor",
+    "element": "wood",
+    "mpCost": 0,
+    "power": 9,
+    "target": "self",
+    "price": 15,
+    "weight": 3,
+    "tags": [
+      "defense",
+      "elemental"
+    ],
+    "triggers": [],
+    "description": "Madeira resistente contra Terra."
+  },
+  {
+    "id": "custom_tiara_sylvana",
+    "name": "Tiara Silvestre",
+    "namespace": "custom",
+    "type": "armor",
+    "element": "wood",
+    "mpCost": 0,
+    "power": 7,
+    "target": "self",
+    "price": 13,
+    "weight": 3,
+    "tags": [
+      "defense",
+      "elemental"
+    ],
+    "triggers": [
+      {
+        "event": "on_defend_damaged",
+        "effect": "inflict_disease",
+        "status": "cold"
+      }
+    ],
+    "description": "Madeira. Aplica Frio se ferido."
+  },
+  {
+    "id": "custom_elmo_pedra",
+    "name": "Elmo de Pedra",
+    "namespace": "custom",
+    "type": "armor",
+    "element": "earth",
+    "mpCost": 0,
+    "power": 4,
+    "target": "self",
+    "price": 7,
+    "weight": 4,
+    "tags": [
+      "defense",
+      "elemental"
+    ],
+    "triggers": [],
+    "description": "Terra. Bloqueia Madeira, NE e Trevas."
+  },
+  {
+    "id": "custom_manto_arenito",
+    "name": "Manto de Arenito",
+    "namespace": "custom",
+    "type": "armor",
+    "element": "earth",
+    "mpCost": 0,
+    "power": 6,
+    "target": "self",
+    "price": 10,
+    "weight": 4,
+    "tags": [
+      "defense",
+      "elemental"
+    ],
+    "triggers": [],
+    "description": "Terra. Defende contra Madeira."
+  },
+  {
+    "id": "custom_peitoral_granito",
+    "name": "Peitoral de Granito",
+    "namespace": "custom",
+    "type": "armor",
+    "element": "earth",
+    "mpCost": 0,
+    "power": 8,
+    "target": "self",
+    "price": 13,
+    "weight": 3,
+    "tags": [
+      "defense",
+      "elemental"
+    ],
+    "triggers": [],
+    "description": "Terra pesada contra Madeira e NE."
+  },
+  {
+    "id": "custom_escudo_topazio",
+    "name": "Escudo Topázio",
+    "namespace": "custom",
+    "type": "armor",
+    "element": "earth",
+    "mpCost": 0,
+    "power": 10,
+    "target": "self",
+    "price": 16,
+    "weight": 3,
+    "tags": [
+      "defense",
+      "elemental"
+    ],
+    "triggers": [],
+    "description": "Terra de elite contra Madeira."
+  },
+  {
+    "id": "custom_capa_quartzo",
+    "name": "Capa de Quartzo",
+    "namespace": "custom",
+    "type": "armor",
+    "element": "earth",
+    "mpCost": 0,
+    "power": 5,
+    "target": "self",
+    "price": 10,
+    "weight": 3,
+    "tags": [
+      "defense",
+      "elemental"
+    ],
+    "triggers": [
+      {
+        "event": "on_defend",
+        "effect": "gain_defender_yen",
+        "value": 5
+      }
+    ],
+    "description": "Terra. +¥5 ao defender."
+  },
+  {
+    "id": "custom_grevas_marmore",
+    "name": "Grevas de Mármore",
+    "namespace": "custom",
+    "type": "armor",
+    "element": "earth",
+    "mpCost": 0,
+    "power": 3,
+    "target": "self",
+    "price": 6,
+    "weight": 4,
+    "tags": [
+      "defense",
+      "elemental"
+    ],
+    "triggers": [],
+    "description": "Terra leve para somar defesa."
+  },
+  {
+    "id": "custom_bracelete_ferro_e",
+    "name": "Bracelete de Rocha",
+    "namespace": "custom",
+    "type": "armor",
+    "element": "earth",
+    "mpCost": 0,
+    "power": 5,
+    "target": "self",
+    "price": 9,
+    "weight": 3,
+    "tags": [
+      "defense",
+      "elemental"
+    ],
+    "triggers": [
+      {
+        "event": "on_defend_damaged",
+        "effect": "counter_damage",
+        "value": 2
+      }
+    ],
+    "description": "Terra. Devolve 2 dano se ferido."
+  },
+  {
+    "id": "custom_cota_tectonica",
+    "name": "Cota Tectônica",
+    "namespace": "custom",
+    "type": "armor",
+    "element": "earth",
+    "mpCost": 0,
+    "power": 9,
+    "target": "self",
+    "price": 15,
+    "weight": 3,
+    "tags": [
+      "defense",
+      "elemental"
+    ],
+    "triggers": [],
+    "description": "Terra resistente contra Madeira."
+  },
+  {
+    "id": "custom_tiara_gema",
+    "name": "Tiara das Gemas",
+    "namespace": "custom",
+    "type": "armor",
+    "element": "earth",
+    "mpCost": 0,
+    "power": 7,
+    "target": "self",
+    "price": 13,
+    "weight": 3,
+    "tags": [
+      "defense",
+      "elemental"
+    ],
+    "triggers": [
+      {
+        "event": "on_defend",
+        "effect": "heal_defender_mp",
+        "value": 2
+      }
+    ],
+    "description": "Terra. +2 MP ao defender."
+  },
+  {
+    "id": "custom_veu_aurora",
+    "name": "Véu da Aurora",
+    "namespace": "custom",
+    "type": "armor",
+    "element": "light",
+    "mpCost": 0,
+    "power": 3,
+    "target": "self",
+    "price": 12,
+    "weight": 2,
+    "tags": [
+      "defense",
+      "blocks_any_element"
+    ],
+    "triggers": [],
+    "description": "Bloqueia qualquer elemento básico."
+  },
+  {
+    "id": "custom_cortina_cristal",
+    "name": "Cortina de Cristal",
+    "namespace": "custom",
+    "type": "armor",
+    "element": "light",
+    "mpCost": 0,
+    "power": 5,
+    "target": "self",
+    "price": 15,
+    "weight": 2,
+    "tags": [
+      "defense",
+      "blocks_any_element"
+    ],
+    "triggers": [],
+    "description": "Bloqueia os 4 elementos básicos."
+  },
+  {
+    "id": "custom_manto_opala",
+    "name": "Manto de Opala",
+    "namespace": "custom",
+    "type": "armor",
+    "element": "light",
+    "mpCost": 0,
+    "power": 6,
+    "target": "self",
+    "price": 17,
+    "weight": 2,
+    "tags": [
+      "defense",
+      "blocks_any_element"
+    ],
+    "triggers": [],
+    "description": "Alta proteção contra 4 elementos."
+  },
+  {
+    "id": "custom_barreira_prisma",
+    "name": "Barreira Prismática",
+    "namespace": "custom",
+    "type": "armor",
+    "element": "light",
+    "mpCost": 0,
+    "power": 7,
+    "target": "self",
+    "price": 19,
+    "weight": 1,
+    "tags": [
+      "defense",
+      "blocks_any_element"
+    ],
+    "triggers": [],
+    "description": "Bloqueia qualquer elemento básico."
+  },
+  {
+    "id": "custom_broquel_reflexo",
+    "name": "Broquel Reflexivo",
+    "namespace": "custom",
+    "type": "armor",
+    "element": "light",
+    "mpCost": 0,
+    "power": 0,
+    "target": "self",
+    "price": 16,
+    "weight": 2,
+    "tags": [
+      "defense",
+      "bounce_attack"
+    ],
+    "triggers": [],
+    "description": "Reflete ataques de arma."
+  },
+  {
+    "id": "custom_espelho_fissura",
+    "name": "Espelho Fissurado",
+    "namespace": "custom",
+    "type": "armor",
+    "element": "light",
+    "mpCost": 0,
+    "power": 0,
+    "target": "self",
+    "price": 15,
+    "weight": 2,
+    "tags": [
+      "defense",
+      "reflect_elemental_double_physical"
+    ],
+    "triggers": [],
+    "description": "Reflete elemental/milagre; dobra físico."
+  },
+  {
+    "id": "custom_espelho_celeste",
+    "name": "Espelho Celeste",
+    "namespace": "custom",
+    "type": "armor",
+    "element": "light",
+    "mpCost": 0,
+    "power": 0,
+    "target": "self",
+    "price": 26,
+    "weight": 1,
+    "tags": [
+      "defense",
+      "reflect_all"
+    ],
+    "triggers": [],
+    "description": "Raro. Reflete tudo, até Luz e Venda!"
+  },
+  {
+    "id": "custom_anel_furia",
+    "name": "Anel da Fúria",
+    "namespace": "custom",
+    "type": "armor",
+    "element": "none",
+    "mpCost": 0,
+    "power": 2,
+    "target": "self",
+    "price": 11,
+    "weight": 5,
+    "tags": [
+      "defense",
+      "ring"
+    ],
+    "triggers": [
+      {
+        "event": "on_defend_damaged",
+        "effect": "counter_damage",
+        "value": 5
+      }
+    ],
+    "description": "Anel. Se ferido, devolve 5 dano."
+  },
+  {
+    "id": "custom_anel_neblina",
+    "name": "Anel da Neblina",
+    "namespace": "custom",
+    "type": "armor",
+    "element": "water",
+    "mpCost": 0,
+    "power": 2,
+    "target": "self",
+    "price": 10,
+    "weight": 2,
+    "tags": [
+      "defense",
+      "ring"
+    ],
+    "triggers": [
+      {
+        "event": "on_defend_damaged",
+        "effect": "inflict_status",
+        "status": "fog"
+      }
+    ],
+    "description": "Anel Água. Aplica Névoa ao atacante."
+  },
+  {
+    "id": "custom_anel_trovao",
+    "name": "Anel do Relâmpago",
+    "namespace": "custom",
+    "type": "armor",
+    "element": "light",
+    "mpCost": 0,
+    "power": 2,
+    "target": "self",
+    "price": 12,
+    "weight": 2,
+    "tags": [
+      "defense",
+      "ring"
+    ],
+    "triggers": [
+      {
+        "event": "on_defend_damaged",
+        "effect": "inflict_status",
+        "status": "flash"
+      }
+    ],
+    "description": "Anel Luz. Aplica Clarão ao atacante."
+  },
+  {
+    "id": "custom_anel_sanguessuga",
+    "name": "Anel de Seda MP",
+    "namespace": "custom",
+    "type": "armor",
+    "element": "none",
+    "mpCost": 0,
+    "power": 1,
+    "target": "self",
+    "price": 11,
+    "weight": 5,
+    "tags": [
+      "defense",
+      "ring"
+    ],
+    "triggers": [
+      {
+        "event": "on_defend_damaged",
+        "effect": "steal_mp_from_damage",
+        "value": 1
+      }
+    ],
+    "description": "Anel. Se ferido, drena MP do atacante."
+  },
+  {
+    "id": "custom_anel_fortuna",
+    "name": "Anel da Fortuna",
+    "namespace": "custom",
+    "type": "armor",
+    "element": "earth",
+    "mpCost": 0,
+    "power": 2,
+    "target": "self",
+    "price": 10,
+    "weight": 3,
+    "tags": [
+      "defense",
+      "ring"
+    ],
+    "triggers": [
+      {
+        "event": "on_defend_damaged",
+        "effect": "gain_defender_yen",
+        "value": 6
+      }
+    ],
+    "description": "Anel Terra. Ganha ¥6 se ferido."
+  },
+  {
+    "id": "custom_anel_vital",
+    "name": "Anel Vital",
+    "namespace": "custom",
+    "type": "armor",
+    "element": "wood",
+    "mpCost": 0,
+    "power": 2,
+    "target": "self",
+    "price": 11,
+    "weight": 3,
+    "tags": [
+      "defense",
+      "ring"
+    ],
+    "triggers": [
+      {
+        "event": "on_defend_damaged",
+        "effect": "heal_defender_hp",
+        "value": 4
+      }
+    ],
+    "description": "Anel Madeira. Recupera 4 HP se ferido."
+  },
+  {
+    "id": "custom_anel_peste",
+    "name": "Anel da Praga",
+    "namespace": "custom",
+    "type": "armor",
+    "element": "none",
+    "mpCost": 0,
+    "power": 1,
+    "target": "self",
+    "price": 12,
+    "weight": 4,
+    "tags": [
+      "defense",
+      "ring"
+    ],
+    "triggers": [
+      {
+        "event": "on_defend_damaged",
+        "effect": "inflict_disease",
+        "status": "fever"
+      }
+    ],
+    "description": "Anel. Aplica Febre se ainda ferido."
+  }
+]

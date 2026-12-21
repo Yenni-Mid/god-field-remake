@@ -1,0 +1,372 @@
+[
+  {
+    "id": "off_pocao_cura",
+    "name": "Poção de Cura",
+    "originalName": "Healing Potion",
+    "namespace": "official",
+    "type": "sundry",
+    "element": "none",
+    "mpCost": 0,
+    "power": 0,
+    "target": "any_player",
+    "price": 8,
+    "weight": 7,
+    "tags": ["sundry", "heal"],
+    "triggers": [
+      {
+        "event": "on_play",
+        "effect": "heal_hp",
+        "value": 8
+      }
+    ],
+    "description": "Recupera 8 HP do alvo."
+  },
+  {
+    "id": "off_elixir_mana",
+    "name": "Elixir de Mana",
+    "originalName": "Mana Elixir",
+    "namespace": "official",
+    "type": "sundry",
+    "element": "none",
+    "mpCost": 0,
+    "power": 0,
+    "target": "self",
+    "price": 8,
+    "weight": 7,
+    "tags": ["sundry", "mp"],
+    "triggers": [
+      {
+        "event": "on_play",
+        "effect": "heal_mp",
+        "value": 6
+      }
+    ],
+    "description": "Recupera 6 MP."
+  },
+  {
+    "id": "off_saco_moedas",
+    "name": "Saco de Moedas",
+    "originalName": "Bag of Yen",
+    "namespace": "official",
+    "type": "sundry",
+    "element": "none",
+    "mpCost": 0,
+    "power": 0,
+    "target": "self",
+    "price": 10,
+    "weight": 6,
+    "tags": ["sundry", "economy"],
+    "triggers": [
+      {
+        "event": "on_play",
+        "effect": "gain_yen",
+        "value": 15
+      }
+    ],
+    "description": "Ganha ¥15."
+  },
+  {
+    "id": "off_erva_medicinal",
+    "name": "Erva Medicinal",
+    "originalName": "Medical Herb",
+    "namespace": "official",
+    "type": "sundry",
+    "element": "none",
+    "mpCost": 0,
+    "power": 0,
+    "target": "self",
+    "price": 7,
+    "weight": 5,
+    "tags": ["sundry", "cleanse"],
+    "triggers": [
+      {
+        "event": "on_play",
+        "effect": "cure_all"
+      }
+    ],
+    "description": "Cura doenças e status."
+  },
+  {
+    "id": "off_agua_benta",
+    "name": "Água Benta",
+    "originalName": "Holy Water",
+    "namespace": "official",
+    "type": "sundry",
+    "element": "light",
+    "mpCost": 0,
+    "power": 0,
+    "target": "self",
+    "price": 12,
+    "weight": 4,
+    "tags": ["sundry", "heal", "cleanse"],
+    "triggers": [
+      {
+        "event": "on_play",
+        "effect": "heal_hp",
+        "value": 5
+      },
+      {
+        "event": "on_play",
+        "effect": "cure_all"
+      }
+    ],
+    "description": "+5 HP e cura doenças/status."
+  },
+  {
+    "id": "off_amuleto_guardiao",
+    "name": "Amuleto do Guardião",
+    "originalName": "Guardian Charm",
+    "namespace": "official",
+    "type": "sundry",
+    "element": "none",
+    "mpCost": 0,
+    "power": 0,
+    "target": "self",
+    "price": 15,
+    "weight": 5,
+    "tags": ["sundry", "guardian"],
+    "triggers": [
+      {
+        "event": "on_play",
+        "effect": "summon_guardian"
+      }
+    ],
+    "description": "Invoca um Guardião aleatório (25%/turno)."
+  },
+  {
+    "id": "off_fio_destino",
+    "name": "Fio do Destino",
+    "originalName": "String of Fate",
+    "namespace": "official",
+    "type": "sundry",
+    "element": "none",
+    "mpCost": 0,
+    "power": 0,
+    "target": "all_players",
+    "price": 16,
+    "weight": 4,
+    "tags": ["sundry", "phenomenon"],
+    "triggers": [
+      {
+        "event": "on_play",
+        "effect": "trigger_phenomenon"
+      }
+    ],
+    "description": "Ativa um Fenômeno Global aleatório."
+  },
+  {
+    "id": "off_fruta_nevoa",
+    "name": "Fruta da Névoa",
+    "originalName": "Fog Fruit",
+    "namespace": "official",
+    "type": "sundry",
+    "element": "none",
+    "mpCost": 0,
+    "power": 0,
+    "target": "single_enemy",
+    "price": 8,
+    "weight": 4,
+    "tags": ["sundry", "status"],
+    "triggers": [
+      {
+        "event": "on_play",
+        "effect": "inflict_status",
+        "status": "fog"
+      }
+    ],
+    "description": "Névoa no alvo (-25% precisão)."
+  },
+  {
+    "id": "off_orvalho_coracao",
+    "name": "Orvalho do Coração",
+    "originalName": "Heart Dew",
+    "namespace": "official",
+    "type": "sundry",
+    "element": "none",
+    "mpCost": 0,
+    "power": 0,
+    "target": "self",
+    "price": 14,
+    "weight": 4,
+    "tags": ["sundry", "heal"],
+    "triggers": [
+      {
+        "event": "on_play",
+        "effect": "heal_hp",
+        "value": 15
+      }
+    ],
+    "description": "Recupera 15 HP."
+  },
+  {
+    "id": "off_elixir_supremo",
+    "name": "Elixir Supremo",
+    "originalName": "Supreme Elixir",
+    "namespace": "official",
+    "type": "sundry",
+    "element": "light",
+    "mpCost": 0,
+    "power": 0,
+    "target": "self",
+    "price": 18,
+    "weight": 3,
+    "tags": ["sundry", "heal", "mp", "cleanse"],
+    "triggers": [
+      {
+        "event": "on_play",
+        "effect": "heal_hp",
+        "value": 10
+      },
+      {
+        "event": "on_play",
+        "effect": "heal_mp",
+        "value": 8
+      },
+      {
+        "event": "on_play",
+        "effect": "cure_all"
+      }
+    ],
+    "description": "+10 HP, +8 MP e cura status."
+  },
+  {
+    "id": "off_bau_tesouro",
+    "name": "Baú do Tesouro",
+    "originalName": "Treasure Chest",
+    "namespace": "official",
+    "type": "sundry",
+    "element": "none",
+    "mpCost": 0,
+    "power": 0,
+    "target": "self",
+    "price": 16,
+    "weight": 3,
+    "tags": ["sundry", "economy"],
+    "triggers": [
+      {
+        "event": "on_play",
+        "effect": "gain_yen",
+        "value": 25
+      }
+    ],
+    "description": "Concede ¥25."
+  },
+  {
+    "id": "off_trombeta_guardiao",
+    "name": "Trombeta do Guardião",
+    "originalName": "Guardian Trumpet",
+    "namespace": "official",
+    "type": "sundry",
+    "element": "light",
+    "mpCost": 0,
+    "power": 0,
+    "target": "self",
+    "price": 18,
+    "weight": 3,
+    "tags": ["sundry", "guardian", "mp"],
+    "triggers": [
+      {
+        "event": "on_play",
+        "effect": "summon_guardian"
+      },
+      {
+        "event": "on_play",
+        "effect": "heal_mp",
+        "value": 3
+      }
+    ],
+    "description": "Invoca um Guardião e recupera 3 MP."
+  },
+  {
+    "id": "off_espelho_bolso",
+    "name": "Espelho de Bolso",
+    "originalName": "Pocket Mirror",
+    "namespace": "official",
+    "type": "sundry",
+    "element": "none",
+    "mpCost": 0,
+    "power": 0,
+    "target": "self",
+    "price": 10,
+    "weight": 4,
+    "tags": ["sundry", "cleanse"],
+    "triggers": [
+      {
+        "event": "on_play",
+        "effect": "cure_all"
+      },
+      {
+        "event": "on_play",
+        "effect": "draw_cards",
+        "value": 1
+      }
+    ],
+    "description": "Cura status e compra 1 carta."
+  },
+  {
+    "id": "off_fruta_frio",
+    "name": "Fruta do Frio",
+    "originalName": "Cold Fruit",
+    "namespace": "official",
+    "type": "sundry",
+    "element": "water",
+    "mpCost": 0,
+    "power": 0,
+    "target": "single_enemy",
+    "price": 9,
+    "weight": 4,
+    "tags": ["sundry", "status"],
+    "triggers": [
+      {
+        "event": "on_play",
+        "effect": "inflict_disease",
+        "status": "cold"
+      }
+    ],
+    "description": "Aplica ou agrava doença no alvo."
+  },
+  {
+    "id": "off_po_clarao",
+    "name": "Pó de Clarão",
+    "originalName": "Flash Powder",
+    "namespace": "official",
+    "type": "sundry",
+    "element": "light",
+    "mpCost": 0,
+    "power": 0,
+    "target": "single_enemy",
+    "price": 9,
+    "weight": 4,
+    "tags": ["sundry", "status"],
+    "triggers": [
+      {
+        "event": "on_play",
+        "effect": "inflict_status",
+        "status": "flash"
+      }
+    ],
+    "description": "Clarão: alvo só usa 1 defesa."
+  },
+  {
+    "id": "off_incenso_sonho",
+    "name": "Incenso do Sonho",
+    "originalName": "Dream Incense",
+    "namespace": "official",
+    "type": "sundry",
+    "element": "none",
+    "mpCost": 0,
+    "power": 0,
+    "target": "single_enemy",
+    "price": 9,
+    "weight": 4,
+    "tags": ["sundry", "status"],
+    "triggers": [
+      {
+        "event": "on_play",
+        "effect": "inflict_status",
+        "status": "dream"
+      }
+    ],
+    "description": "Sonho: 50% das compras mudam."
+  }
+]

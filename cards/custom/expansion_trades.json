@@ -1,0 +1,59 @@
+[
+  {
+    "id": "custom_trade_buy_contrato",
+    "name": "Contrato de Compra",
+    "namespace": "custom",
+    "type": "trade",
+    "tradeKind": "buy",
+    "element": "none",
+    "mpCost": 0,
+    "power": 0,
+    "target": "single_enemy",
+    "price": 5,
+    "weight": 12,
+    "tags": [
+      "trade",
+      "buy"
+    ],
+    "triggers": [],
+    "description": "Revela 1 carta do alvo; você decide comprar."
+  },
+  {
+    "id": "custom_trade_sell_leilao",
+    "name": "Leilão Forçado",
+    "namespace": "custom",
+    "type": "trade",
+    "tradeKind": "sell",
+    "element": "none",
+    "mpCost": 0,
+    "power": 0,
+    "target": "single_enemy",
+    "price": 5,
+    "weight": 12,
+    "tags": [
+      "trade",
+      "sell"
+    ],
+    "triggers": [],
+    "description": "Força venda por ¥ (depois MP e HP)."
+  },
+  {
+    "id": "custom_trade_exchange_balanca",
+    "name": "Balança do Destino",
+    "namespace": "custom",
+    "type": "trade",
+    "tradeKind": "exchange",
+    "element": "none",
+    "mpCost": 0,
+    "power": 0,
+    "target": "self",
+    "price": 5,
+    "weight": 12,
+    "tags": [
+      "trade",
+      "exchange"
+    ],
+    "triggers": [],
+    "description": "Redistribui seu HP, MP e ¥ (HP ≥ 1)."
+  }
+]

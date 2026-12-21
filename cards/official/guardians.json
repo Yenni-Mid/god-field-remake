@@ -1,0 +1,92 @@
+[
+  {
+    "id": "guard_fogo",
+    "name": "Guardião de Marte",
+    "originalName": "Mars Guardian",
+    "element": "fire",
+    "effect": "damage_opponent",
+    "value": 5,
+    "description": "Causa 5 de dano de Fogo ao oponente que acabou de agir."
+  },
+  {
+    "id": "guard_agua",
+    "name": "Guardião de Mercúrio",
+    "originalName": "Mercury Guardian",
+    "element": "water",
+    "effect": "heal_owner_hp",
+    "value": 5,
+    "description": "Recupera 5 HP do seu portador."
+  },
+  {
+    "id": "guard_madeira",
+    "name": "Guardião de Júpiter",
+    "originalName": "Jupiter Guardian",
+    "element": "wood",
+    "effect": "heal_owner_mp",
+    "value": 4,
+    "description": "Recupera 4 MP do seu portador."
+  },
+  {
+    "id": "guard_terra",
+    "name": "Guardião de Saturno",
+    "originalName": "Saturn Guardian",
+    "element": "earth",
+    "effect": "steal_yen",
+    "value": 8,
+    "description": "Concede ¥8 ao portador e rouba até ¥4 do oponente que agiu."
+  },
+  {
+    "id": "guard_luz",
+    "name": "Guardião de Vênus",
+    "originalName": "Venus Guardian",
+    "element": "light",
+    "effect": "cleanse_or_heal",
+    "value": 4,
+    "description": "Cura doenças e status do portador, ou restaura 4 HP se ele estiver limpo."
+  },
+  {
+    "id": "guard_trevas",
+    "name": "Guardião de Plutão",
+    "originalName": "Pluto Guardian",
+    "element": "dark",
+    "effect": "inflict_disease",
+    "value": 1,
+    "description": "Aplica ou agrava uma doença no oponente que acabou de agir."
+  },
+  {
+    "id": "guard_sol",
+    "name": "Guardião do Sol",
+    "originalName": "Sun Guardian",
+    "element": "light",
+    "effect": "heal_owner_hp_mp",
+    "value": 6,
+    "description": "Restaura 6 HP e 3 MP do seu portador."
+  },
+  {
+    "id": "guard_lua",
+    "name": "Guardião da Lua",
+    "originalName": "Moon Guardian",
+    "element": "dark",
+    "effect": "inflict_dream",
+    "value": 1,
+    "description": "Envolve o oponente que agiu em Sonho."
+  },
+  {
+    "id": "guard_urano",
+    "name": "Guardião de Urano",
+    "originalName": "Uranus Guardian",
+    "element": "wood",
+    "effect": "draw_owner_card",
+    "value": 1,
+    "description": "Presenteia o portador com 1 carta aleatória."
+  },
+  {
+    "id": "guard_netuno",
+    "name": "Guardião de Netuno",
+    "originalName": "Neptune Guardian",
+    "element": "water",
+    "effect": "damage_all_opponents",
+    "value": 4,
+    "description": "Causa 4 de dano de Água em todos os oponentes."
+  }
+]

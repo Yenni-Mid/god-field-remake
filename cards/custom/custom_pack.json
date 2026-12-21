@@ -1,0 +1,266 @@
+[
+  {
+    "id": "custom_espada_eco",
+    "name": "Espada do Eco",
+    "namespace": "custom",
+    "type": "weapon",
+    "element": "fire",
+    "mpCost": 2,
+    "power": 7,
+    "accuracy": 100,
+    "target": "single_enemy",
+    "price": 14,
+    "weight": 4,
+    "tags": ["elemental", "echo"],
+    "triggers": [
+      {
+        "event": "on_blocked",
+        "effect": "refund_mp_half"
+      }
+    ],
+    "description": "Custa 2 MP. Se bloqueado, recupera 50% do MP."
+  },
+  {
+    "id": "custom_lanca_vacuo",
+    "name": "Lança de Vácuo",
+    "namespace": "custom",
+    "type": "weapon",
+    "element": "none",
+    "mpCost": 0,
+    "power": 9,
+    "accuracy": 100,
+    "target": "single_enemy",
+    "price": 15,
+    "weight": 4,
+    "tags": ["physical", "ignore_element_bonus"],
+    "triggers": [
+      {
+        "event": "on_play",
+        "effect": "chance_discard_self",
+        "value": 1,
+        "chance": 0.35
+      }
+    ],
+    "description": "Ignora defesa elemental; 35% descarta 1 carta."
+  },
+  {
+    "id": "custom_martelo_divida",
+    "name": "Martelo da Dívida",
+    "namespace": "custom",
+    "type": "weapon",
+    "element": "earth",
+    "mpCost": 3,
+    "power": 10,
+    "accuracy": 100,
+    "target": "single_enemy",
+    "price": 18,
+    "weight": 3,
+    "tags": ["physical", "economy_damage"],
+    "triggers": [
+      {
+        "event": "on_hit",
+        "effect": "drain_gold_or_hp",
+        "value": "final_damage"
+      }
+    ],
+    "description": "Custa 3 MP. Dano vira perda de ¥ (resto no HP)."
+  },
+  {
+    "id": "custom_escudo_rachado",
+    "name": "Escudo Espelho Rachado",
+    "namespace": "custom",
+    "type": "armor",
+    "element": "light",
+    "mpCost": 0,
+    "power": 0,
+    "target": "self",
+    "price": 16,
+    "weight": 3,
+    "tags": ["defense", "reflect_elemental_double_physical"],
+    "triggers": [],
+    "description": "Reflete elemental/milagre; DOBRA físico neutro."
+  },
+  {
+    "id": "custom_manto_fumaca",
+    "name": "Manto de Fumaça",
+    "namespace": "custom",
+    "type": "armor",
+    "element": "none",
+    "mpCost": 0,
+    "power": 0,
+    "target": "self",
+    "price": 13,
+    "weight": 4,
+    "tags": ["defense", "halve_damage_redraw"],
+    "triggers": [],
+    "description": "Corta dano pela metade e reembaralha a mão."
+  },
+  {
+    "id": "custom_espinhos_vidro",
+    "name": "Espinhos de Vidro",
+    "namespace": "custom",
+    "type": "armor",
+    "element": "none",
+    "mpCost": 0,
+    "power": 12,
+    "target": "self",
+    "price": 18,
+    "weight": 3,
+    "tags": ["defense", "glass_thorns"],
+    "triggers": [],
+    "description": "Se DEF > ATK, devolve diferença como dano."
+  },
+  {
+    "id": "custom_imposto_guerra",
+    "name": "Imposto de Guerra",
+    "namespace": "custom",
+    "type": "miracle",
+    "element": "earth",
+    "mpCost": 4,
+    "power": 0,
+    "target": "all_players",
+    "price": 16,
+    "weight": 3,
+    "tags": ["miracle", "economy", "aoe"],
+    "triggers": [
+      {
+        "event": "on_play",
+        "effect": "war_tax",
+        "value": 6
+      }
+    ],
+    "description": "Todos pagam ¥6 ou cedem 1 carta ao mais pobre."
+  },
+  {
+    "id": "custom_troca_equivalente",
+    "name": "Troca Equivalente",
+    "namespace": "custom",
+    "type": "miracle",
+    "element": "dark",
+    "mpCost": 6,
+    "power": 0,
+    "target": "single_enemy",
+    "price": 22,
+    "weight": 2,
+    "tags": ["miracle", "swap"],
+    "triggers": [
+      {
+        "event": "on_play",
+        "effect": "swap_hp_mp"
+      }
+    ],
+    "description": "Troca seu HP e MP atuais com o alvo."
+  },
+  {
+    "id": "custom_dado_destino",
+    "name": "Dado do Destino",
+    "namespace": "custom",
+    "type": "miracle",
+    "element": "none",
+    "mpCost": 2,
+    "power": 0,
+    "target": "all_players",
+    "price": 10,
+    "weight": 4,
+    "tags": ["miracle", "status", "aoe"],
+    "triggers": [
+      {
+        "event": "on_play",
+        "effect": "random_status_all"
+      }
+    ],
+    "description": "Aplica status ou doença aleatória em todos."
+  },
+  {
+    "id": "custom_selo_silencio",
+    "name": "Selo de Silêncio",
+    "namespace": "custom",
+    "type": "miracle",
+    "element": "dark",
+    "mpCost": 3,
+    "power": 0,
+    "target": "single_enemy",
+    "price": 13,
+    "weight": 4,
+    "tags": ["miracle", "status"],
+    "triggers": [
+      {
+        "event": "on_play",
+        "effect": "inflict_status",
+        "status": "silence"
+      }
+    ],
+    "description": "Silêncio: bloqueia milagres do alvo."
+  },
+  {
+    "id": "custom_bolsa_furada",
+    "name": "Bolsa Furada",
+    "namespace": "custom",
+    "type": "sundry",
+    "element": "none",
+    "mpCost": 0,
+    "power": 0,
+    "target": "any_player",
+    "price": 8,
+    "weight": 4,
+    "tags": ["sundry", "leaky_pouch", "curse"],
+    "triggers": [
+      {
+        "event": "on_play",
+        "effect": "leaky_pouch"
+      },
+      {
+        "event": "on_turn_start",
+        "effect": "lose_yen",
+        "value": 1
+      }
+    ],
+    "description": "Em si: compra 2. No rival: -¥1/turno na mão."
+  },
+  {
+    "id": "custom_pocao_adrenalina",
+    "name": "Poção de Adrenalina",
+    "namespace": "custom",
+    "type": "sundry",
+    "element": "none",
+    "mpCost": 0,
+    "power": 0,
+    "target": "self",
+    "price": 12,
+    "weight": 4,
+    "tags": ["sundry", "heal", "buff"],
+    "triggers": [
+      {
+        "event": "on_play",
+        "effect": "heal_hp",
+        "value": 3
+      },
+      {
+        "event": "on_play",
+        "effect": "grant_adrenaline"
+      }
+    ],
+    "description": "+3 HP e combina 2 armas principais no turno."
+  },
+  {
+    "id": "custom_contrato_mercenario",
+    "name": "Contrato de Mercenário",
+    "namespace": "custom",
+    "type": "sundry",
+    "element": "none",
+    "mpCost": 0,
+    "power": 0,
+    "target": "self",
+    "price": 14,
+    "weight": 4,
+    "tags": ["sundry", "guardian", "economy"],
+    "triggers": [
+      {
+        "event": "on_play",
+        "effect": "mercenary_guardian",
+        "value": 10
+      }
+    ],
+    "description": "Gasta ¥10 para invocar 1 Guardião aleatório."
+  }
+]

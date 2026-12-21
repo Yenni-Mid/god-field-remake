@@ -1,0 +1,965 @@
+[
+  {
+    "id": "custom_mil_bola_fogo",
+    "name": "Bola de Fogo",
+    "namespace": "custom",
+    "type": "miracle",
+    "element": "fire",
+    "mpCost": 3,
+    "power": 7,
+    "target": "single_enemy",
+    "price": 11,
+    "weight": 4,
+    "tags": [
+      "miracle",
+      "attack"
+    ],
+    "triggers": [],
+    "description": "3 MP. Ataque de Fogo (7) em 1 alvo."
+  },
+  {
+    "id": "custom_mil_erupcao",
+    "name": "Erupção Solar",
+    "namespace": "custom",
+    "type": "miracle",
+    "element": "fire",
+    "mpCost": 6,
+    "power": 9,
+    "target": "all_enemies",
+    "price": 18,
+    "weight": 2,
+    "tags": [
+      "miracle",
+      "attack",
+      "aoe"
+    ],
+    "triggers": [],
+    "description": "6 MP. Fogo (9) em todos os inimigos."
+  },
+  {
+    "id": "custom_mil_labareda",
+    "name": "Labareda Viva",
+    "namespace": "custom",
+    "type": "miracle",
+    "element": "fire",
+    "mpCost": 4,
+    "power": 8,
+    "target": "single_enemy",
+    "price": 14,
+    "weight": 3,
+    "tags": [
+      "miracle",
+      "attack"
+    ],
+    "triggers": [
+      {
+        "event": "on_hit",
+        "effect": "inflict_disease",
+        "status": "fever",
+        "chance": 0.35
+      }
+    ],
+    "description": "4 MP. Fogo (8); 35% de Febre."
+  },
+  {
+    "id": "custom_mil_jato_agua",
+    "name": "Jato Torrencial",
+    "namespace": "custom",
+    "type": "miracle",
+    "element": "water",
+    "mpCost": 3,
+    "power": 7,
+    "target": "single_enemy",
+    "price": 11,
+    "weight": 3,
+    "tags": [
+      "miracle",
+      "attack"
+    ],
+    "triggers": [],
+    "description": "3 MP. Ataque de Água (7) em 1 alvo."
+  },
+  {
+    "id": "custom_mil_mare_alta",
+    "name": "Maré Alta",
+    "namespace": "custom",
+    "type": "miracle",
+    "element": "water",
+    "mpCost": 6,
+    "power": 9,
+    "target": "all_enemies",
+    "price": 18,
+    "weight": 2,
+    "tags": [
+      "miracle",
+      "attack",
+      "aoe"
+    ],
+    "triggers": [],
+    "description": "6 MP. Água (9) em todos os inimigos."
+  },
+  {
+    "id": "custom_mil_nevasca",
+    "name": "Nevasca Ártica",
+    "namespace": "custom",
+    "type": "miracle",
+    "element": "water",
+    "mpCost": 4,
+    "power": 8,
+    "target": "single_enemy",
+    "price": 14,
+    "weight": 2,
+    "tags": [
+      "miracle",
+      "attack"
+    ],
+    "triggers": [
+      {
+        "event": "on_hit",
+        "effect": "inflict_disease",
+        "status": "cold",
+        "chance": 0.45
+      }
+    ],
+    "description": "4 MP. Água (8); 45% de Frio."
+  },
+  {
+    "id": "custom_mil_dardo_flora",
+    "name": "Dardo de Cipó",
+    "namespace": "custom",
+    "type": "miracle",
+    "element": "wood",
+    "mpCost": 3,
+    "power": 7,
+    "target": "single_enemy",
+    "price": 11,
+    "weight": 4,
+    "tags": [
+      "miracle",
+      "attack"
+    ],
+    "triggers": [],
+    "description": "3 MP. Ataque de Madeira (7) em 1 alvo."
+  },
+  {
+    "id": "custom_mil_temp_folhas",
+    "name": "Tempestade Verde",
+    "namespace": "custom",
+    "type": "miracle",
+    "element": "wood",
+    "mpCost": 6,
+    "power": 9,
+    "target": "all_enemies",
+    "price": 18,
+    "weight": 2,
+    "tags": [
+      "miracle",
+      "attack",
+      "aoe"
+    ],
+    "triggers": [],
+    "description": "6 MP. Madeira (9) em todos."
+  },
+  {
+    "id": "custom_mil_raiz_vamp",
+    "name": "Raiz Sanguessuga",
+    "namespace": "custom",
+    "type": "miracle",
+    "element": "wood",
+    "mpCost": 4,
+    "power": 7,
+    "target": "single_enemy",
+    "price": 15,
+    "weight": 3,
+    "tags": [
+      "miracle",
+      "attack"
+    ],
+    "triggers": [
+      {
+        "event": "on_hit",
+        "effect": "drain_hp",
+        "value": "final_damage"
+      }
+    ],
+    "description": "4 MP. Madeira (7) e drena o dano em HP."
+  },
+  {
+    "id": "custom_mil_pedregulho",
+    "name": "Impacto Rochoso",
+    "namespace": "custom",
+    "type": "miracle",
+    "element": "earth",
+    "mpCost": 3,
+    "power": 7,
+    "target": "single_enemy",
+    "price": 11,
+    "weight": 4,
+    "tags": [
+      "miracle",
+      "attack"
+    ],
+    "triggers": [],
+    "description": "3 MP. Ataque de Terra (7) em 1 alvo."
+  },
+  {
+    "id": "custom_mil_deslizamento",
+    "name": "Deslizamento",
+    "namespace": "custom",
+    "type": "miracle",
+    "element": "earth",
+    "mpCost": 6,
+    "power": 9,
+    "target": "all_enemies",
+    "price": 18,
+    "weight": 2,
+    "tags": [
+      "miracle",
+      "attack",
+      "aoe"
+    ],
+    "triggers": [],
+    "description": "6 MP. Terra (9) em todos os inimigos."
+  },
+  {
+    "id": "custom_mil_areia_oro",
+    "name": "Chuva de Estilhaços",
+    "namespace": "custom",
+    "type": "miracle",
+    "element": "earth",
+    "mpCost": 4,
+    "power": 8,
+    "target": "single_enemy",
+    "price": 14,
+    "weight": 3,
+    "tags": [
+      "miracle",
+      "attack"
+    ],
+    "triggers": [
+      {
+        "event": "on_hit",
+        "effect": "discard_enemy_card",
+        "value": 1,
+        "chance": 0.4
+      }
+    ],
+    "description": "4 MP. Terra (8); 40% descarta 1 carta."
+  },
+  {
+    "id": "custom_mil_seta_luz",
+    "name": "Seta Celestial",
+    "namespace": "custom",
+    "type": "miracle",
+    "element": "light",
+    "mpCost": 4,
+    "power": 7,
+    "target": "single_enemy",
+    "price": 15,
+    "weight": 2,
+    "tags": [
+      "miracle",
+      "attack"
+    ],
+    "triggers": [],
+    "description": "4 MP. Luz (7). Só Super Espelho para."
+  },
+  {
+    "id": "custom_mil_juizo_final",
+    "name": "Juízo Final",
+    "namespace": "custom",
+    "type": "miracle",
+    "element": "light",
+    "mpCost": 8,
+    "power": 12,
+    "accuracy": 80,
+    "target": "all_enemies",
+    "price": 24,
+    "weight": 1,
+    "tags": [
+      "miracle",
+      "attack",
+      "aoe"
+    ],
+    "triggers": [],
+    "description": "8 MP, 80%. Luz (12) em todos."
+  },
+  {
+    "id": "custom_mil_chama_divina",
+    "name": "Clarão Divino",
+    "namespace": "custom",
+    "type": "miracle",
+    "element": "light",
+    "mpCost": 5,
+    "power": 8,
+    "target": "single_enemy",
+    "price": 17,
+    "weight": 2,
+    "tags": [
+      "miracle",
+      "attack"
+    ],
+    "triggers": [
+      {
+        "event": "on_hit",
+        "effect": "inflict_status",
+        "status": "flash"
+      }
+    ],
+    "description": "5 MP. Luz (8) + Clarão se ferir."
+  },
+  {
+    "id": "custom_mil_impacto_puro",
+    "name": "Onda de Choque",
+    "namespace": "custom",
+    "type": "miracle",
+    "element": "none",
+    "mpCost": 3,
+    "power": 8,
+    "target": "single_enemy",
+    "price": 12,
+    "weight": 4,
+    "tags": [
+      "miracle",
+      "attack"
+    ],
+    "triggers": [],
+    "description": "3 MP. Golpe mágico neutro (8)."
+  },
+  {
+    "id": "custom_mil_meteoro_ne",
+    "name": "Chuva de Meteoros",
+    "namespace": "custom",
+    "type": "miracle",
+    "element": "none",
+    "mpCost": 7,
+    "power": 11,
+    "accuracy": 85,
+    "target": "all_enemies",
+    "price": 21,
+    "weight": 2,
+    "tags": [
+      "miracle",
+      "attack",
+      "aoe"
+    ],
+    "triggers": [],
+    "description": "7 MP, 85%. Neutro (11) em todos."
+  },
+  {
+    "id": "custom_mil_sentenca_treva",
+    "name": "Sentença Sombria",
+    "namespace": "custom",
+    "type": "miracle",
+    "element": "dark",
+    "mpCost": 5,
+    "power": 5,
+    "accuracy": 75,
+    "target": "single_enemy",
+    "price": 22,
+    "weight": 1,
+    "tags": [
+      "miracle",
+      "attack"
+    ],
+    "triggers": [],
+    "description": "5 MP, 75%. Trevas: 1+ dano = KO!"
+  },
+  {
+    "id": "custom_mil_graca_menor",
+    "name": "Graça Menor",
+    "namespace": "custom",
+    "type": "miracle",
+    "element": "light",
+    "mpCost": 2,
+    "power": 0,
+    "target": "self",
+    "price": 8,
+    "weight": 4,
+    "tags": [
+      "miracle",
+      "heal"
+    ],
+    "triggers": [
+      {
+        "event": "on_play",
+        "effect": "heal_hp",
+        "value": 9
+      }
+    ],
+    "description": "2 MP. Recupera 9 HP."
+  },
+  {
+    "id": "custom_mil_milagre_vida",
+    "name": "Renovação Total",
+    "namespace": "custom",
+    "type": "miracle",
+    "element": "light",
+    "mpCost": 6,
+    "power": 0,
+    "target": "self",
+    "price": 18,
+    "weight": 2,
+    "tags": [
+      "miracle",
+      "heal",
+      "cleanse"
+    ],
+    "triggers": [
+      {
+        "event": "on_play",
+        "effect": "heal_hp",
+        "value": 20
+      },
+      {
+        "event": "on_play",
+        "effect": "cure_all"
+      }
+    ],
+    "description": "6 MP. Cura 20 HP e remove status."
+  },
+  {
+    "id": "custom_mil_orvalho_grupo",
+    "name": "Chuva Restauradora",
+    "namespace": "custom",
+    "type": "miracle",
+    "element": "water",
+    "mpCost": 4,
+    "power": 0,
+    "target": "all_players",
+    "price": 14,
+    "weight": 2,
+    "tags": [
+      "miracle",
+      "heal",
+      "aoe"
+    ],
+    "triggers": [
+      {
+        "event": "on_play",
+        "effect": "heal_hp",
+        "value": 10
+      }
+    ],
+    "description": "4 MP. Todos recuperam 10 HP."
+  },
+  {
+    "id": "custom_mil_bencao_clara",
+    "name": "Bênção Pura",
+    "namespace": "custom",
+    "type": "miracle",
+    "element": "light",
+    "mpCost": 3,
+    "power": 0,
+    "target": "self",
+    "price": 11,
+    "weight": 3,
+    "tags": [
+      "miracle",
+      "cleanse"
+    ],
+    "triggers": [
+      {
+        "event": "on_play",
+        "effect": "cure_all"
+      },
+      {
+        "event": "on_play",
+        "effect": "heal_hp",
+        "value": 6
+      }
+    ],
+    "description": "3 MP. Purifica status e cura 6 HP."
+  },
+  {
+    "id": "custom_mil_sabedoria",
+    "name": "Visão Profética",
+    "namespace": "custom",
+    "type": "miracle",
+    "element": "light",
+    "mpCost": 3,
+    "power": 0,
+    "target": "self",
+    "price": 12,
+    "weight": 3,
+    "tags": [
+      "miracle",
+      "draw"
+    ],
+    "triggers": [
+      {
+        "event": "on_play",
+        "effect": "draw_cards",
+        "value": 2
+      }
+    ],
+    "description": "3 MP. Compra 2 cartas extras."
+  },
+  {
+    "id": "custom_mil_oraculo_m",
+    "name": "Revelação Magna",
+    "namespace": "custom",
+    "type": "miracle",
+    "element": "none",
+    "mpCost": 5,
+    "power": 0,
+    "target": "self",
+    "price": 16,
+    "weight": 2,
+    "tags": [
+      "miracle",
+      "draw"
+    ],
+    "triggers": [
+      {
+        "event": "on_play",
+        "effect": "draw_cards",
+        "value": 3
+      }
+    ],
+    "description": "5 MP. Compra 3 cartas extras."
+  },
+  {
+    "id": "custom_mil_furia_sagrada",
+    "name": "Fúria Sagrada",
+    "namespace": "custom",
+    "type": "miracle",
+    "element": "fire",
+    "mpCost": 3,
+    "power": 0,
+    "target": "self",
+    "price": 13,
+    "weight": 3,
+    "tags": [
+      "miracle",
+      "buff"
+    ],
+    "triggers": [
+      {
+        "event": "on_play",
+        "effect": "grant_adrenaline"
+      },
+      {
+        "event": "on_play",
+        "effect": "heal_hp",
+        "value": 4
+      }
+    ],
+    "description": "3 MP. Adrenalina + cura 4 HP."
+  },
+  {
+    "id": "custom_mil_chamado_guard",
+    "name": "Chamado Astral",
+    "namespace": "custom",
+    "type": "miracle",
+    "element": "light",
+    "mpCost": 5,
+    "power": 0,
+    "target": "self",
+    "price": 17,
+    "weight": 2,
+    "tags": [
+      "miracle",
+      "guardian"
+    ],
+    "triggers": [
+      {
+        "event": "on_play",
+        "effect": "summon_guardian"
+      }
+    ],
+    "description": "5 MP. Invoca um Guardião aleatório."
+  },
+  {
+    "id": "custom_mil_meditacao",
+    "name": "Meditação Divina",
+    "namespace": "custom",
+    "type": "miracle",
+    "element": "water",
+    "mpCost": 1,
+    "power": 0,
+    "target": "self",
+    "price": 9,
+    "weight": 2,
+    "tags": [
+      "miracle",
+      "mp"
+    ],
+    "triggers": [
+      {
+        "event": "on_play",
+        "effect": "heal_mp",
+        "value": 6
+      }
+    ],
+    "description": "1 MP. Canaliza e recupera 6 MP."
+  },
+  {
+    "id": "custom_mil_vigor_terra",
+    "name": "Vigor da Terra",
+    "namespace": "custom",
+    "type": "miracle",
+    "element": "earth",
+    "mpCost": 3,
+    "power": 0,
+    "target": "self",
+    "price": 12,
+    "weight": 3,
+    "tags": [
+      "miracle",
+      "heal",
+      "economy"
+    ],
+    "triggers": [
+      {
+        "event": "on_play",
+        "effect": "heal_hp",
+        "value": 6
+      },
+      {
+        "event": "on_play",
+        "effect": "gain_yen",
+        "value": 10
+      }
+    ],
+    "description": "3 MP. Cura 6 HP e ganha ¥10."
+  },
+  {
+    "id": "custom_mil_gripe_tatica",
+    "name": "Sopro Gélido",
+    "namespace": "custom",
+    "type": "miracle",
+    "element": "water",
+    "mpCost": 2,
+    "power": 0,
+    "target": "single_enemy",
+    "price": 9,
+    "weight": 3,
+    "tags": [
+      "miracle",
+      "disease"
+    ],
+    "triggers": [
+      {
+        "event": "on_play",
+        "effect": "inflict_disease",
+        "status": "cold"
+      }
+    ],
+    "description": "2 MP. Aplica Frio no alvo."
+  },
+  {
+    "id": "custom_mil_febre_alta",
+    "name": "Febre Ardente",
+    "namespace": "custom",
+    "type": "miracle",
+    "element": "fire",
+    "mpCost": 4,
+    "power": 0,
+    "target": "single_enemy",
+    "price": 13,
+    "weight": 3,
+    "tags": [
+      "miracle",
+      "disease"
+    ],
+    "triggers": [
+      {
+        "event": "on_play",
+        "effect": "inflict_disease",
+        "status": "fever"
+      }
+    ],
+    "description": "4 MP. Aplica Febre no alvo."
+  },
+  {
+    "id": "custom_mil_nevoa_esp",
+    "name": "Bruma Espessa",
+    "namespace": "custom",
+    "type": "miracle",
+    "element": "water",
+    "mpCost": 2,
+    "power": 0,
+    "target": "all_enemies",
+    "price": 11,
+    "weight": 2,
+    "tags": [
+      "miracle",
+      "status",
+      "aoe"
+    ],
+    "triggers": [
+      {
+        "event": "on_play",
+        "effect": "inflict_status",
+        "status": "fog"
+      }
+    ],
+    "description": "2 MP. Aplica Névoa em inimigos."
+  },
+  {
+    "id": "custom_mil_relampago_c",
+    "name": "Clarão Ofuscante",
+    "namespace": "custom",
+    "type": "miracle",
+    "element": "light",
+    "mpCost": 3,
+    "power": 0,
+    "target": "single_enemy",
+    "price": 11,
+    "weight": 3,
+    "tags": [
+      "miracle",
+      "status"
+    ],
+    "triggers": [
+      {
+        "event": "on_play",
+        "effect": "inflict_status",
+        "status": "flash"
+      }
+    ],
+    "description": "3 MP. Clarão (máx 1 defesa)."
+  },
+  {
+    "id": "custom_mil_sono_profundo",
+    "name": "Cantiga de Sonho",
+    "namespace": "custom",
+    "type": "miracle",
+    "element": "wood",
+    "mpCost": 2,
+    "power": 0,
+    "target": "single_enemy",
+    "price": 9,
+    "weight": 3,
+    "tags": [
+      "miracle",
+      "status"
+    ],
+    "triggers": [
+      {
+        "event": "on_play",
+        "effect": "inflict_status",
+        "status": "dream"
+      }
+    ],
+    "description": "2 MP. Aplica Sonho no alvo."
+  },
+  {
+    "id": "custom_mil_mordaca",
+    "name": "Selo da Mudez",
+    "namespace": "custom",
+    "type": "miracle",
+    "element": "dark",
+    "mpCost": 3,
+    "power": 0,
+    "target": "single_enemy",
+    "price": 12,
+    "weight": 2,
+    "tags": [
+      "miracle",
+      "status"
+    ],
+    "triggers": [
+      {
+        "event": "on_play",
+        "effect": "inflict_status",
+        "status": "silence"
+      }
+    ],
+    "description": "3 MP. Silencia o alvo."
+  },
+  {
+    "id": "custom_mil_desarme",
+    "name": "Rajada Desarmante",
+    "namespace": "custom",
+    "type": "miracle",
+    "element": "none",
+    "mpCost": 3,
+    "power": 0,
+    "target": "single_enemy",
+    "price": 13,
+    "weight": 3,
+    "tags": [
+      "miracle",
+      "control"
+    ],
+    "triggers": [
+      {
+        "event": "on_play",
+        "effect": "discard_enemy_card",
+        "value": 2
+      }
+    ],
+    "description": "3 MP. Descarta 2 cartas do alvo."
+  },
+  {
+    "id": "custom_mil_dreno_alma",
+    "name": "Dreno de Alma",
+    "namespace": "custom",
+    "type": "miracle",
+    "element": "dark",
+    "mpCost": 2,
+    "power": 0,
+    "target": "single_enemy",
+    "price": 12,
+    "weight": 2,
+    "tags": [
+      "miracle",
+      "mp"
+    ],
+    "triggers": [
+      {
+        "event": "on_play",
+        "effect": "steal_mp_on_hit",
+        "value": 5
+      }
+    ],
+    "description": "2 MP. Rouba até 5 MP do alvo."
+  },
+  {
+    "id": "custom_mil_epidemia",
+    "name": "Vento Caótico",
+    "namespace": "custom",
+    "type": "miracle",
+    "element": "none",
+    "mpCost": 3,
+    "power": 0,
+    "target": "all_players",
+    "price": 12,
+    "weight": 2,
+    "tags": [
+      "miracle",
+      "status",
+      "aoe"
+    ],
+    "triggers": [
+      {
+        "event": "on_play",
+        "effect": "random_status_all"
+      }
+    ],
+    "description": "3 MP. Status aleatório em todos."
+  },
+  {
+    "id": "custom_mil_pesadelo_aoe",
+    "name": "Pesadelo Coletivo",
+    "namespace": "custom",
+    "type": "miracle",
+    "element": "wood",
+    "mpCost": 4,
+    "power": 0,
+    "target": "all_enemies",
+    "price": 14,
+    "weight": 2,
+    "tags": [
+      "miracle",
+      "status",
+      "aoe"
+    ],
+    "triggers": [
+      {
+        "event": "on_play",
+        "effect": "inflict_status",
+        "status": "dream"
+      }
+    ],
+    "description": "4 MP. Sonho em todos os inimigos."
+  },
+  {
+    "id": "custom_mil_tributo_real",
+    "name": "Tributo Real",
+    "namespace": "custom",
+    "type": "miracle",
+    "element": "earth",
+    "mpCost": 3,
+    "power": 0,
+    "target": "all_enemies",
+    "price": 14,
+    "weight": 3,
+    "tags": [
+      "miracle",
+      "economy",
+      "aoe"
+    ],
+    "triggers": [
+      {
+        "event": "on_play",
+        "effect": "drain_all_enemies_yen",
+        "value": 6
+      }
+    ],
+    "description": "3 MP. Rouba até ¥6 de cada inimigo."
+  },
+  {
+    "id": "custom_mil_dizimo",
+    "name": "Dízimo da Arena",
+    "namespace": "custom",
+    "type": "miracle",
+    "element": "earth",
+    "mpCost": 5,
+    "power": 0,
+    "target": "all_players",
+    "price": 16,
+    "weight": 2,
+    "tags": [
+      "miracle",
+      "economy",
+      "aoe"
+    ],
+    "triggers": [
+      {
+        "event": "on_play",
+        "effect": "war_tax",
+        "value": 8
+      }
+    ],
+    "description": "5 MP. Todos pagam ¥8 ou cedem carta."
+  },
+  {
+    "id": "custom_mil_espelho_vida",
+    "name": "Pacto dos Iguais",
+    "namespace": "custom",
+    "type": "miracle",
+    "element": "dark",
+    "mpCost": 7,
+    "power": 0,
+    "target": "single_enemy",
+    "price": 22,
+    "weight": 1,
+    "tags": [
+      "miracle",
+      "swap"
+    ],
+    "triggers": [
+      {
+        "event": "on_play",
+        "effect": "swap_hp_mp"
+      }
+    ],
+    "description": "7 MP. Troca HP e MP atuais com alvo."
+  },
+  {
+    "id": "custom_mil_eclipse_fate",
+    "name": "Fio do Caos",
+    "namespace": "custom",
+    "type": "miracle",
+    "element": "none",
+    "mpCost": 4,
+    "power": 0,
+    "target": "all_players",
+    "price": 15,
+    "weight": 2,
+    "tags": [
+      "miracle",
+      "phenomenon"
+    ],
+    "triggers": [
+      {
+        "event": "on_play",
+        "effect": "trigger_phenomenon"
+      }
+    ],
+    "description": "4 MP. Dispara um Fenômeno Global!"
+  }
+]

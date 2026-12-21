@@ -1,0 +1,1944 @@
+[
+  {
+    "id": "custom_lanca_ferro",
+    "name": "Lança de Ferro",
+    "namespace": "custom",
+    "type": "weapon",
+    "element": "none",
+    "mpCost": 0,
+    "power": 5,
+    "accuracy": 100,
+    "target": "single_enemy",
+    "price": 7,
+    "weight": 8,
+    "tags": [
+      "physical"
+    ],
+    "triggers": [],
+    "description": "Lança ágil e confiável sem elemento."
+  },
+  {
+    "id": "custom_katana_vento",
+    "name": "Katana do Vento",
+    "namespace": "custom",
+    "type": "weapon",
+    "element": "none",
+    "mpCost": 0,
+    "power": 7,
+    "accuracy": 100,
+    "target": "single_enemy",
+    "price": 11,
+    "weight": 8,
+    "tags": [
+      "physical"
+    ],
+    "triggers": [],
+    "description": "Corte preciso de aço leve."
+  },
+  {
+    "id": "custom_funda_caca",
+    "name": "Funda de Caça",
+    "namespace": "custom",
+    "type": "weapon",
+    "element": "none",
+    "mpCost": 0,
+    "power": 4,
+    "accuracy": 100,
+    "target": "single_enemy",
+    "price": 6,
+    "weight": 7,
+    "tags": [
+      "physical",
+      "ranged"
+    ],
+    "triggers": [
+      {
+        "event": "on_hit",
+        "effect": "steal_yen_from_damage",
+        "value": 1
+      }
+    ],
+    "description": "Saqueia ¥ equivalente ao dano causado."
+  },
+  {
+    "id": "custom_alabarda_real",
+    "name": "Alabarda Real",
+    "namespace": "custom",
+    "type": "weapon",
+    "element": "none",
+    "mpCost": 0,
+    "power": 9,
+    "accuracy": 100,
+    "target": "single_enemy",
+    "price": 14,
+    "weight": 7,
+    "tags": [
+      "physical"
+    ],
+    "triggers": [],
+    "description": "Arma longa pesada sem elemento."
+  },
+  {
+    "id": "custom_montante_guerra",
+    "name": "Montante de Guerra",
+    "namespace": "custom",
+    "type": "weapon",
+    "element": "none",
+    "mpCost": 0,
+    "power": 11,
+    "accuracy": 85,
+    "target": "single_enemy",
+    "price": 17,
+    "weight": 6,
+    "tags": [
+      "physical"
+    ],
+    "triggers": [],
+    "description": "Golpe brutal com 85% de precisão."
+  },
+  {
+    "id": "custom_martelo_colosso",
+    "name": "Martelo do Colosso",
+    "namespace": "custom",
+    "type": "weapon",
+    "element": "none",
+    "mpCost": 0,
+    "power": 13,
+    "accuracy": 75,
+    "target": "single_enemy",
+    "price": 20,
+    "weight": 5,
+    "tags": [
+      "physical"
+    ],
+    "triggers": [],
+    "description": "Esmaga tudo se acertar (75%)."
+  },
+  {
+    "id": "custom_sabre_mercenario",
+    "name": "Sabre Mercenário",
+    "namespace": "custom",
+    "type": "weapon",
+    "element": "none",
+    "mpCost": 0,
+    "power": 6,
+    "accuracy": 100,
+    "target": "single_enemy",
+    "price": 10,
+    "weight": 7,
+    "tags": [
+      "physical"
+    ],
+    "triggers": [
+      {
+        "event": "on_hit",
+        "effect": "steal_yen_from_damage",
+        "value": 2
+      }
+    ],
+    "description": "Rouba o dobro do dano em ¥."
+  },
+  {
+    "id": "custom_adaga_ladino",
+    "name": "Adaga do Ladino",
+    "namespace": "custom",
+    "type": "weapon",
+    "element": "none",
+    "mpCost": 0,
+    "power": 4,
+    "accuracy": 100,
+    "target": "single_enemy",
+    "price": 9,
+    "weight": 7,
+    "tags": [
+      "physical"
+    ],
+    "triggers": [
+      {
+        "event": "on_hit",
+        "effect": "discard_enemy_card",
+        "value": 1,
+        "chance": 0.45
+      }
+    ],
+    "description": "45% de chance de descartar 1 carta do alvo."
+  },
+  {
+    "id": "custom_lamina_sangrenta",
+    "name": "Lâmina Sangrenta",
+    "namespace": "custom",
+    "type": "weapon",
+    "element": "none",
+    "mpCost": 0,
+    "power": 10,
+    "accuracy": 100,
+    "target": "single_enemy",
+    "price": 16,
+    "weight": 6,
+    "tags": [
+      "physical"
+    ],
+    "triggers": [
+      {
+        "event": "on_play",
+        "effect": "self_damage",
+        "value": 3
+      }
+    ],
+    "description": "Causa 3 de recuo no usuário (mín. 1 HP)."
+  },
+  {
+    "id": "custom_cimitarra_sanguessuga",
+    "name": "Cimitarra Voraz",
+    "namespace": "custom",
+    "type": "weapon",
+    "element": "none",
+    "mpCost": 1,
+    "power": 6,
+    "accuracy": 100,
+    "target": "single_enemy",
+    "price": 14,
+    "weight": 6,
+    "tags": [
+      "physical"
+    ],
+    "triggers": [
+      {
+        "event": "on_hit",
+        "effect": "drain_hp",
+        "value": "final_damage"
+      }
+    ],
+    "description": "1 MP. Cura HP igual ao dano causado."
+  },
+  {
+    "id": "custom_bordao_monge",
+    "name": "Bordão do Monge",
+    "namespace": "custom",
+    "type": "weapon",
+    "element": "none",
+    "mpCost": 0,
+    "power": 5,
+    "accuracy": 100,
+    "target": "single_enemy",
+    "price": 9,
+    "weight": 7,
+    "tags": [
+      "physical"
+    ],
+    "triggers": [
+      {
+        "event": "on_hit",
+        "effect": "steal_mp_on_hit",
+        "value": 2
+      }
+    ],
+    "description": "Drena até 2 MP do alvo ao acertar."
+  },
+  {
+    "id": "custom_besta_pesada",
+    "name": "Besta Pesada",
+    "namespace": "custom",
+    "type": "weapon",
+    "element": "none",
+    "mpCost": 0,
+    "power": 8,
+    "accuracy": 80,
+    "target": "single_enemy",
+    "price": 13,
+    "weight": 7,
+    "tags": [
+      "physical",
+      "ranged"
+    ],
+    "triggers": [],
+    "description": "Disparo forte com 80% de precisão."
+  },
+  {
+    "id": "custom_chicote_corrente",
+    "name": "Chicote de Corrente",
+    "namespace": "custom",
+    "type": "weapon",
+    "element": "none",
+    "mpCost": 2,
+    "power": 6,
+    "accuracy": 85,
+    "target": "all_enemies",
+    "price": 15,
+    "weight": 6,
+    "tags": [
+      "physical",
+      "aoe"
+    ],
+    "triggers": [],
+    "description": "2 MP. Atinge todos os inimigos (85%)."
+  },
+  {
+    "id": "custom_foice_ceifadora",
+    "name": "Foice de Aço",
+    "namespace": "custom",
+    "type": "weapon",
+    "element": "none",
+    "mpCost": 0,
+    "power": 8,
+    "accuracy": 100,
+    "target": "single_enemy",
+    "price": 13,
+    "weight": 7,
+    "tags": [
+      "physical"
+    ],
+    "triggers": [
+      {
+        "event": "on_hit",
+        "effect": "inflict_disease",
+        "status": "cold",
+        "chance": 0.35
+      }
+    ],
+    "description": "35% de aplicar Frio se ferir."
+  },
+  {
+    "id": "custom_manopla_bruta",
+    "name": "Manopla Bruta",
+    "namespace": "custom",
+    "type": "weapon",
+    "element": "none",
+    "mpCost": 0,
+    "power": 7,
+    "accuracy": 100,
+    "target": "single_enemy",
+    "price": 12,
+    "weight": 7,
+    "tags": [
+      "physical",
+      "ignore_element_bonus"
+    ],
+    "triggers": [],
+    "description": "Ignora a defesa de armaduras elementais."
+  },
+  {
+    "id": "custom_macete_cobranca",
+    "name": "Macete do Cobrador",
+    "namespace": "custom",
+    "type": "weapon",
+    "element": "none",
+    "mpCost": 2,
+    "power": 7,
+    "accuracy": 100,
+    "target": "single_enemy",
+    "price": 14,
+    "weight": 6,
+    "tags": [
+      "physical",
+      "economy_damage"
+    ],
+    "triggers": [
+      {
+        "event": "on_hit",
+        "effect": "drain_gold_or_hp",
+        "value": "final_damage"
+      }
+    ],
+    "description": "2 MP. Dano vira perda de ¥ (resto no HP)."
+  },
+  {
+    "id": "custom_espada_bersek",
+    "name": "Espada Furiosa",
+    "namespace": "custom",
+    "type": "weapon",
+    "element": "none",
+    "mpCost": 2,
+    "power": 14,
+    "accuracy": 70,
+    "target": "single_enemy",
+    "price": 21,
+    "weight": 5,
+    "tags": [
+      "physical"
+    ],
+    "triggers": [
+      {
+        "event": "on_play",
+        "effect": "self_damage",
+        "value": 4
+      }
+    ],
+    "description": "2 MP, 70%. Recuo de 4 HP (mín. 1 HP)."
+  },
+  {
+    "id": "custom_arco_triplo",
+    "name": "Arco Triplo",
+    "namespace": "custom",
+    "type": "weapon",
+    "element": "none",
+    "mpCost": 0,
+    "power": 5,
+    "accuracy": 100,
+    "target": "all_enemies",
+    "price": 14,
+    "weight": 6,
+    "tags": [
+      "physical",
+      "ranged",
+      "aoe"
+    ],
+    "triggers": [],
+    "description": "Chuva leve: atinge todos os inimigos."
+  },
+  {
+    "id": "custom_florete_duelista",
+    "name": "Florete do Duelista",
+    "namespace": "custom",
+    "type": "weapon",
+    "element": "none",
+    "mpCost": 0,
+    "power": 6,
+    "accuracy": 100,
+    "target": "single_enemy",
+    "price": 11,
+    "weight": 8,
+    "tags": [
+      "physical"
+    ],
+    "triggers": [
+      {
+        "event": "on_hit",
+        "effect": "inflict_status",
+        "status": "flash",
+        "chance": 0.3
+      }
+    ],
+    "description": "30% de causar Clarão se ferir."
+  },
+  {
+    "id": "custom_tranca_pesada",
+    "name": "Porrete de Carvalho",
+    "namespace": "custom",
+    "type": "weapon",
+    "element": "none",
+    "mpCost": 0,
+    "power": 4,
+    "accuracy": 100,
+    "target": "single_enemy",
+    "price": 5,
+    "weight": 8,
+    "tags": [
+      "physical"
+    ],
+    "triggers": [],
+    "description": "Porrete leve confiável sem elemento."
+  },
+  {
+    "id": "custom_sabre_brasa",
+    "name": "Sabre de Brasa",
+    "namespace": "custom",
+    "type": "weapon",
+    "element": "fire",
+    "mpCost": 0,
+    "power": 6,
+    "accuracy": 100,
+    "target": "single_enemy",
+    "price": 10,
+    "weight": 4,
+    "tags": [
+      "elemental"
+    ],
+    "triggers": [],
+    "description": "Fogo. Bloqueável por Água ou Espelho."
+  },
+  {
+    "id": "custom_lanca_magma",
+    "name": "Lança de Magma",
+    "namespace": "custom",
+    "type": "weapon",
+    "element": "fire",
+    "mpCost": 0,
+    "power": 9,
+    "accuracy": 100,
+    "target": "single_enemy",
+    "price": 14,
+    "weight": 3,
+    "tags": [
+      "elemental"
+    ],
+    "triggers": [],
+    "description": "Fogo intenso sem custo de MP."
+  },
+  {
+    "id": "custom_machado_ignis",
+    "name": "Machado Ígneo",
+    "namespace": "custom",
+    "type": "weapon",
+    "element": "fire",
+    "mpCost": 0,
+    "power": 11,
+    "accuracy": 80,
+    "target": "single_enemy",
+    "price": 17,
+    "weight": 3,
+    "tags": [
+      "elemental"
+    ],
+    "triggers": [],
+    "description": "Fogo (80%). Alto impacto vulcânico."
+  },
+  {
+    "id": "custom_arco_fogo",
+    "name": "Arco de Chamas",
+    "namespace": "custom",
+    "type": "weapon",
+    "element": "fire",
+    "mpCost": 0,
+    "power": 7,
+    "accuracy": 90,
+    "target": "single_enemy",
+    "price": 12,
+    "weight": 3,
+    "tags": [
+      "elemental",
+      "ranged"
+    ],
+    "triggers": [
+      {
+        "event": "on_hit",
+        "effect": "inflict_disease",
+        "status": "fever",
+        "chance": 0.25
+      }
+    ],
+    "description": "Fogo (90%). 25% de causar Febre."
+  },
+  {
+    "id": "custom_adaga_cinzas",
+    "name": "Adaga de Cinzas",
+    "namespace": "custom",
+    "type": "weapon",
+    "element": "fire",
+    "mpCost": 0,
+    "power": 5,
+    "accuracy": 100,
+    "target": "single_enemy",
+    "price": 9,
+    "weight": 4,
+    "tags": [
+      "elemental"
+    ],
+    "triggers": [
+      {
+        "event": "on_hit",
+        "effect": "inflict_status",
+        "status": "fog",
+        "chance": 0.4
+      }
+    ],
+    "description": "Fogo. 40% de soltar Névoa ao ferir."
+  },
+  {
+    "id": "custom_cajado_infernal",
+    "name": "Cajado Infernal",
+    "namespace": "custom",
+    "type": "weapon",
+    "element": "fire",
+    "mpCost": 2,
+    "power": 8,
+    "accuracy": 85,
+    "target": "all_enemies",
+    "price": 18,
+    "weight": 3,
+    "tags": [
+      "elemental",
+      "aoe"
+    ],
+    "triggers": [],
+    "description": "2 MP. Fogo em todos os inimigos (85%)."
+  },
+  {
+    "id": "custom_lamina_fenix",
+    "name": "Lâmina da Fênix",
+    "namespace": "custom",
+    "type": "weapon",
+    "element": "fire",
+    "mpCost": 2,
+    "power": 7,
+    "accuracy": 100,
+    "target": "single_enemy",
+    "price": 16,
+    "weight": 3,
+    "tags": [
+      "elemental"
+    ],
+    "triggers": [
+      {
+        "event": "on_hit",
+        "effect": "drain_hp",
+        "value": 3
+      }
+    ],
+    "description": "2 MP. Fogo que restaura 3 HP ao acertar."
+  },
+  {
+    "id": "custom_marreta_fornalha",
+    "name": "Marreta da Fornalha",
+    "namespace": "custom",
+    "type": "weapon",
+    "element": "fire",
+    "mpCost": 2,
+    "power": 12,
+    "accuracy": 100,
+    "target": "single_enemy",
+    "price": 19,
+    "weight": 3,
+    "tags": [
+      "elemental"
+    ],
+    "triggers": [
+      {
+        "event": "on_play",
+        "effect": "self_damage",
+        "value": 2
+      }
+    ],
+    "description": "2 MP. Fogo brutal; 2 HP de recuo."
+  },
+  {
+    "id": "custom_leque_vulcao",
+    "name": "Leque do Vulcão",
+    "namespace": "custom",
+    "type": "weapon",
+    "element": "fire",
+    "mpCost": 0,
+    "power": 5,
+    "accuracy": 100,
+    "target": "all_enemies",
+    "price": 14,
+    "weight": 3,
+    "tags": [
+      "elemental",
+      "aoe"
+    ],
+    "triggers": [],
+    "description": "Fogo em todos os inimigos."
+  },
+  {
+    "id": "custom_espada_salamandra",
+    "name": "Espada Salamandra",
+    "namespace": "custom",
+    "type": "weapon",
+    "element": "fire",
+    "mpCost": 1,
+    "power": 8,
+    "accuracy": 100,
+    "target": "single_enemy",
+    "price": 14,
+    "weight": 3,
+    "tags": [
+      "elemental"
+    ],
+    "triggers": [
+      {
+        "event": "on_blocked",
+        "effect": "refund_mp_half"
+      }
+    ],
+    "description": "1 MP. Fogo; se bloqueado, recupera MP."
+  },
+  {
+    "id": "custom_sabre_mar",
+    "name": "Sabre das Marés",
+    "namespace": "custom",
+    "type": "weapon",
+    "element": "water",
+    "mpCost": 0,
+    "power": 6,
+    "accuracy": 100,
+    "target": "single_enemy",
+    "price": 10,
+    "weight": 4,
+    "tags": [
+      "elemental"
+    ],
+    "triggers": [],
+    "description": "Água. Bloqueável por Fogo ou Espelho."
+  },
+  {
+    "id": "custom_arpao_profundo",
+    "name": "Arpão Profundo",
+    "namespace": "custom",
+    "type": "weapon",
+    "element": "water",
+    "mpCost": 0,
+    "power": 9,
+    "accuracy": 100,
+    "target": "single_enemy",
+    "price": 14,
+    "weight": 3,
+    "tags": [
+      "elemental"
+    ],
+    "triggers": [],
+    "description": "Água veloz sem custo de MP."
+  },
+  {
+    "id": "custom_machado_glaciar",
+    "name": "Machado Glaciar",
+    "namespace": "custom",
+    "type": "weapon",
+    "element": "water",
+    "mpCost": 0,
+    "power": 11,
+    "accuracy": 80,
+    "target": "single_enemy",
+    "price": 17,
+    "weight": 3,
+    "tags": [
+      "elemental"
+    ],
+    "triggers": [],
+    "description": "Água (80%). Golpe congelante pesado."
+  },
+  {
+    "id": "custom_arco_geada",
+    "name": "Arco de Geada",
+    "namespace": "custom",
+    "type": "weapon",
+    "element": "water",
+    "mpCost": 0,
+    "power": 7,
+    "accuracy": 90,
+    "target": "single_enemy",
+    "price": 12,
+    "weight": 3,
+    "tags": [
+      "elemental",
+      "ranged"
+    ],
+    "triggers": [
+      {
+        "event": "on_hit",
+        "effect": "inflict_disease",
+        "status": "cold",
+        "chance": 0.35
+      }
+    ],
+    "description": "Água (90%). 35% de aplicar Frio."
+  },
+  {
+    "id": "custom_adaga_neblina",
+    "name": "Adaga da Neblina",
+    "namespace": "custom",
+    "type": "weapon",
+    "element": "water",
+    "mpCost": 0,
+    "power": 5,
+    "accuracy": 100,
+    "target": "single_enemy",
+    "price": 9,
+    "weight": 4,
+    "tags": [
+      "elemental"
+    ],
+    "triggers": [
+      {
+        "event": "on_hit",
+        "effect": "inflict_status",
+        "status": "fog",
+        "chance": 0.45
+      }
+    ],
+    "description": "Água. 45% de aplicar Névoa se ferir."
+  },
+  {
+    "id": "custom_cajado_tsunami",
+    "name": "Cajado Tsunami",
+    "namespace": "custom",
+    "type": "weapon",
+    "element": "water",
+    "mpCost": 2,
+    "power": 8,
+    "accuracy": 85,
+    "target": "all_enemies",
+    "price": 18,
+    "weight": 2,
+    "tags": [
+      "elemental",
+      "aoe"
+    ],
+    "triggers": [],
+    "description": "2 MP. Água em todos os inimigos (85%)."
+  },
+  {
+    "id": "custom_lamina_sereia",
+    "name": "Lâmina da Sereia",
+    "namespace": "custom",
+    "type": "weapon",
+    "element": "water",
+    "mpCost": 1,
+    "power": 7,
+    "accuracy": 100,
+    "target": "single_enemy",
+    "price": 15,
+    "weight": 2,
+    "tags": [
+      "elemental"
+    ],
+    "triggers": [
+      {
+        "event": "on_hit",
+        "effect": "steal_mp_on_hit",
+        "value": 2
+      }
+    ],
+    "description": "1 MP. Água que drena até 2 MP ao ferir."
+  },
+  {
+    "id": "custom_malho_iceberg",
+    "name": "Malho Iceberg",
+    "namespace": "custom",
+    "type": "weapon",
+    "element": "water",
+    "mpCost": 2,
+    "power": 12,
+    "accuracy": 85,
+    "target": "single_enemy",
+    "price": 19,
+    "weight": 2,
+    "tags": [
+      "elemental"
+    ],
+    "triggers": [],
+    "description": "2 MP. Água pesada (85% precisão)."
+  },
+  {
+    "id": "custom_leque_moncao",
+    "name": "Leque da Monção",
+    "namespace": "custom",
+    "type": "weapon",
+    "element": "water",
+    "mpCost": 0,
+    "power": 5,
+    "accuracy": 100,
+    "target": "all_enemies",
+    "price": 14,
+    "weight": 3,
+    "tags": [
+      "elemental",
+      "aoe"
+    ],
+    "triggers": [],
+    "description": "Água em todos os inimigos."
+  },
+  {
+    "id": "custom_espada_orvalho",
+    "name": "Espada do Orvalho",
+    "namespace": "custom",
+    "type": "weapon",
+    "element": "water",
+    "mpCost": 2,
+    "power": 8,
+    "accuracy": 100,
+    "target": "single_enemy",
+    "price": 16,
+    "weight": 3,
+    "tags": [
+      "elemental"
+    ],
+    "triggers": [
+      {
+        "event": "on_hit",
+        "effect": "drain_hp",
+        "value": 3
+      }
+    ],
+    "description": "2 MP. Água que cura 3 HP se ferir."
+  },
+  {
+    "id": "custom_lamina_bambu",
+    "name": "Lâmina de Bambu",
+    "namespace": "custom",
+    "type": "weapon",
+    "element": "wood",
+    "mpCost": 0,
+    "power": 6,
+    "accuracy": 100,
+    "target": "single_enemy",
+    "price": 10,
+    "weight": 4,
+    "tags": [
+      "elemental"
+    ],
+    "triggers": [],
+    "description": "Madeira. Bloqueável por Terra ou Espelho."
+  },
+  {
+    "id": "custom_lanca_cipos",
+    "name": "Lança de Cipós",
+    "namespace": "custom",
+    "type": "weapon",
+    "element": "wood",
+    "mpCost": 0,
+    "power": 9,
+    "accuracy": 100,
+    "target": "single_enemy",
+    "price": 14,
+    "weight": 3,
+    "tags": [
+      "elemental"
+    ],
+    "triggers": [],
+    "description": "Madeira flexível sem custo de MP."
+  },
+  {
+    "id": "custom_marreta_sequoia",
+    "name": "Marreta de Sequoia",
+    "namespace": "custom",
+    "type": "weapon",
+    "element": "wood",
+    "mpCost": 0,
+    "power": 11,
+    "accuracy": 80,
+    "target": "single_enemy",
+    "price": 17,
+    "weight": 3,
+    "tags": [
+      "elemental"
+    ],
+    "triggers": [],
+    "description": "Madeira (80%). Impacto florestal."
+  },
+  {
+    "id": "custom_arco_espinho",
+    "name": "Arco de Espinhos",
+    "namespace": "custom",
+    "type": "weapon",
+    "element": "wood",
+    "mpCost": 0,
+    "power": 7,
+    "accuracy": 90,
+    "target": "single_enemy",
+    "price": 12,
+    "weight": 3,
+    "tags": [
+      "elemental",
+      "ranged"
+    ],
+    "triggers": [
+      {
+        "event": "on_hit",
+        "effect": "inflict_disease",
+        "status": "cold",
+        "chance": 0.3
+      }
+    ],
+    "description": "Madeira (90%). 30% de aplicar Frio."
+  },
+  {
+    "id": "custom_adaga_toxina",
+    "name": "Adaga de Seiva",
+    "namespace": "custom",
+    "type": "weapon",
+    "element": "wood",
+    "mpCost": 0,
+    "power": 5,
+    "accuracy": 100,
+    "target": "single_enemy",
+    "price": 9,
+    "weight": 4,
+    "tags": [
+      "elemental"
+    ],
+    "triggers": [
+      {
+        "event": "on_hit",
+        "effect": "inflict_status",
+        "status": "silence",
+        "chance": 0.3
+      }
+    ],
+    "description": "Madeira. 30% de Silenciar se ferir."
+  },
+  {
+    "id": "custom_cajado_raiz",
+    "name": "Cajado das Raízes",
+    "namespace": "custom",
+    "type": "weapon",
+    "element": "wood",
+    "mpCost": 2,
+    "power": 8,
+    "accuracy": 85,
+    "target": "all_enemies",
+    "price": 18,
+    "weight": 3,
+    "tags": [
+      "elemental",
+      "aoe"
+    ],
+    "triggers": [],
+    "description": "2 MP. Madeira em todos os inimigos (85%)."
+  },
+  {
+    "id": "custom_chicote_flor",
+    "name": "Chicote de Cardos",
+    "namespace": "custom",
+    "type": "weapon",
+    "element": "wood",
+    "mpCost": 1,
+    "power": 7,
+    "accuracy": 100,
+    "target": "single_enemy",
+    "price": 15,
+    "weight": 3,
+    "tags": [
+      "elemental"
+    ],
+    "triggers": [
+      {
+        "event": "on_hit",
+        "effect": "drain_hp",
+        "value": 3
+      }
+    ],
+    "description": "1 MP. Madeira que drena 3 HP ao ferir."
+  },
+  {
+    "id": "custom_machado_ent",
+    "name": "Machado Ancestral",
+    "namespace": "custom",
+    "type": "weapon",
+    "element": "wood",
+    "mpCost": 2,
+    "power": 12,
+    "accuracy": 85,
+    "target": "single_enemy",
+    "price": 19,
+    "weight": 3,
+    "tags": [
+      "elemental"
+    ],
+    "triggers": [],
+    "description": "2 MP. Madeira brutal (85% precisão)."
+  },
+  {
+    "id": "custom_leque_petal",
+    "name": "Leque de Folhas",
+    "namespace": "custom",
+    "type": "weapon",
+    "element": "wood",
+    "mpCost": 0,
+    "power": 5,
+    "accuracy": 100,
+    "target": "all_enemies",
+    "price": 14,
+    "weight": 3,
+    "tags": [
+      "elemental",
+      "aoe"
+    ],
+    "triggers": [],
+    "description": "Madeira em todos os inimigos."
+  },
+  {
+    "id": "custom_espada_bosque",
+    "name": "Espada do Bosque",
+    "namespace": "custom",
+    "type": "weapon",
+    "element": "wood",
+    "mpCost": 0,
+    "power": 8,
+    "accuracy": 100,
+    "target": "single_enemy",
+    "price": 14,
+    "weight": 3,
+    "tags": [
+      "elemental"
+    ],
+    "triggers": [
+      {
+        "event": "on_hit",
+        "effect": "steal_yen_from_damage",
+        "value": 1
+      }
+    ],
+    "description": "Madeira que saqueia ¥ igual ao dano."
+  },
+  {
+    "id": "custom_picareta_granito",
+    "name": "Picareta de Granito",
+    "namespace": "custom",
+    "type": "weapon",
+    "element": "earth",
+    "mpCost": 0,
+    "power": 6,
+    "accuracy": 100,
+    "target": "single_enemy",
+    "price": 10,
+    "weight": 4,
+    "tags": [
+      "elemental"
+    ],
+    "triggers": [],
+    "description": "Terra. Bloqueável por Madeira ou Espelho."
+  },
+  {
+    "id": "custom_lanca_basalto",
+    "name": "Lança de Basalto",
+    "namespace": "custom",
+    "type": "weapon",
+    "element": "earth",
+    "mpCost": 0,
+    "power": 9,
+    "accuracy": 100,
+    "target": "single_enemy",
+    "price": 14,
+    "weight": 3,
+    "tags": [
+      "elemental"
+    ],
+    "triggers": [],
+    "description": "Terra maciça sem custo de MP."
+  },
+  {
+    "id": "custom_machado_quartz",
+    "name": "Machado de Quartzo",
+    "namespace": "custom",
+    "type": "weapon",
+    "element": "earth",
+    "mpCost": 0,
+    "power": 11,
+    "accuracy": 80,
+    "target": "single_enemy",
+    "price": 17,
+    "weight": 3,
+    "tags": [
+      "elemental"
+    ],
+    "triggers": [],
+    "description": "Terra (80%). Corta pedra como papel."
+  },
+  {
+    "id": "custom_funda_meteoro",
+    "name": "Funda Sísmica",
+    "namespace": "custom",
+    "type": "weapon",
+    "element": "earth",
+    "mpCost": 0,
+    "power": 7,
+    "accuracy": 90,
+    "target": "single_enemy",
+    "price": 12,
+    "weight": 3,
+    "tags": [
+      "elemental",
+      "ranged"
+    ],
+    "triggers": [
+      {
+        "event": "on_hit",
+        "effect": "discard_enemy_card",
+        "value": 1,
+        "chance": 0.3
+      }
+    ],
+    "description": "Terra (90%). 30% de descartar 1 carta."
+  },
+  {
+    "id": "custom_adaga_obsidia",
+    "name": "Adaga de Obsidiana",
+    "namespace": "custom",
+    "type": "weapon",
+    "element": "earth",
+    "mpCost": 0,
+    "power": 5,
+    "accuracy": 100,
+    "target": "single_enemy",
+    "price": 9,
+    "weight": 4,
+    "tags": [
+      "elemental"
+    ],
+    "triggers": [
+      {
+        "event": "on_hit",
+        "effect": "inflict_status",
+        "status": "flash",
+        "chance": 0.35
+      }
+    ],
+    "description": "Terra. 35% de aplicar Clarão se ferir."
+  },
+  {
+    "id": "custom_cajado_duna",
+    "name": "Cajado das Dunas",
+    "namespace": "custom",
+    "type": "weapon",
+    "element": "earth",
+    "mpCost": 2,
+    "power": 8,
+    "accuracy": 85,
+    "target": "all_enemies",
+    "price": 18,
+    "weight": 3,
+    "tags": [
+      "elemental",
+      "aoe"
+    ],
+    "triggers": [],
+    "description": "2 MP. Terra em todos os inimigos (85%)."
+  },
+  {
+    "id": "custom_martelo_ouro",
+    "name": "Martelo Dourado",
+    "namespace": "custom",
+    "type": "weapon",
+    "element": "earth",
+    "mpCost": 2,
+    "power": 7,
+    "accuracy": 100,
+    "target": "single_enemy",
+    "price": 16,
+    "weight": 3,
+    "tags": [
+      "elemental",
+      "economy_damage"
+    ],
+    "triggers": [
+      {
+        "event": "on_hit",
+        "effect": "drain_gold_or_hp",
+        "value": "final_damage"
+      }
+    ],
+    "description": "2 MP. Terra: dano vira perda de ¥."
+  },
+  {
+    "id": "custom_clava_montanha",
+    "name": "Clava da Montanha",
+    "namespace": "custom",
+    "type": "weapon",
+    "element": "earth",
+    "mpCost": 2,
+    "power": 12,
+    "accuracy": 85,
+    "target": "single_enemy",
+    "price": 19,
+    "weight": 3,
+    "tags": [
+      "elemental"
+    ],
+    "triggers": [],
+    "description": "2 MP. Terra colosal (85% precisão)."
+  },
+  {
+    "id": "custom_leque_areia",
+    "name": "Leque de Areia",
+    "namespace": "custom",
+    "type": "weapon",
+    "element": "earth",
+    "mpCost": 0,
+    "power": 5,
+    "accuracy": 100,
+    "target": "all_enemies",
+    "price": 14,
+    "weight": 3,
+    "tags": [
+      "elemental",
+      "aoe"
+    ],
+    "triggers": [],
+    "description": "Terra em todos os inimigos."
+  },
+  {
+    "id": "custom_espada_cobre",
+    "name": "Espada de Mármore",
+    "namespace": "custom",
+    "type": "weapon",
+    "element": "earth",
+    "mpCost": 0,
+    "power": 8,
+    "accuracy": 100,
+    "target": "single_enemy",
+    "price": 14,
+    "weight": 3,
+    "tags": [
+      "elemental"
+    ],
+    "triggers": [
+      {
+        "event": "on_hit",
+        "effect": "steal_mp_on_hit",
+        "value": 2
+      }
+    ],
+    "description": "Terra que drena até 2 MP ao ferir."
+  },
+  {
+    "id": "custom_adaga_aurora",
+    "name": "Adaga da Aurora",
+    "namespace": "custom",
+    "type": "weapon",
+    "element": "light",
+    "mpCost": 0,
+    "power": 4,
+    "accuracy": 100,
+    "target": "single_enemy",
+    "price": 13,
+    "weight": 2,
+    "tags": [
+      "elemental"
+    ],
+    "triggers": [],
+    "description": "Luz. Só Super Espelho bloqueia."
+  },
+  {
+    "id": "custom_lanca_cometa",
+    "name": "Lança do Cometa",
+    "namespace": "custom",
+    "type": "weapon",
+    "element": "light",
+    "mpCost": 0,
+    "power": 6,
+    "accuracy": 85,
+    "target": "single_enemy",
+    "price": 16,
+    "weight": 2,
+    "tags": [
+      "elemental"
+    ],
+    "triggers": [],
+    "description": "Luz (85%). Perfura armaduras comuns."
+  },
+  {
+    "id": "custom_espada_serafim",
+    "name": "Espada Seráfica",
+    "namespace": "custom",
+    "type": "weapon",
+    "element": "light",
+    "mpCost": 2,
+    "power": 8,
+    "accuracy": 100,
+    "target": "single_enemy",
+    "price": 21,
+    "weight": 2,
+    "tags": [
+      "elemental"
+    ],
+    "triggers": [],
+    "description": "2 MP. Luz radiante implacável."
+  },
+  {
+    "id": "custom_arco_prisma",
+    "name": "Arco Prisma",
+    "namespace": "custom",
+    "type": "weapon",
+    "element": "light",
+    "mpCost": 1,
+    "power": 5,
+    "accuracy": 100,
+    "target": "single_enemy",
+    "price": 17,
+    "weight": 2,
+    "tags": [
+      "elemental",
+      "ranged"
+    ],
+    "triggers": [
+      {
+        "event": "on_hit",
+        "effect": "inflict_status",
+        "status": "flash",
+        "chance": 0.45
+      }
+    ],
+    "description": "1 MP. Luz; 45% de aplicar Clarão."
+  },
+  {
+    "id": "custom_bastao_estrelar",
+    "name": "Bastão Estelar",
+    "namespace": "custom",
+    "type": "weapon",
+    "element": "light",
+    "mpCost": 2,
+    "power": 4,
+    "accuracy": 100,
+    "target": "all_enemies",
+    "price": 20,
+    "weight": 1,
+    "tags": [
+      "elemental",
+      "aoe"
+    ],
+    "triggers": [],
+    "description": "2 MP. Luz em todos os inimigos."
+  },
+  {
+    "id": "custom_lamina_sol",
+    "name": "Lâmina do Meio-Dia",
+    "namespace": "custom",
+    "type": "weapon",
+    "element": "light",
+    "mpCost": 3,
+    "power": 9,
+    "accuracy": 85,
+    "target": "single_enemy",
+    "price": 23,
+    "weight": 1,
+    "tags": [
+      "elemental"
+    ],
+    "triggers": [],
+    "description": "3 MP. Luz suprema (85% precisão)."
+  },
+  {
+    "id": "custom_espada_zenite",
+    "name": "Lâmina da Alvorada",
+    "namespace": "custom",
+    "type": "weapon",
+    "element": "light",
+    "mpCost": 1,
+    "power": 5,
+    "accuracy": 100,
+    "target": "single_enemy",
+    "price": 16,
+    "weight": 2,
+    "tags": [
+      "elemental"
+    ],
+    "triggers": [
+      {
+        "event": "on_hit",
+        "effect": "drain_hp",
+        "value": 2
+      }
+    ],
+    "description": "1 MP. Luz que cura 2 HP ao acertar."
+  },
+  {
+    "id": "custom_martelo_astral",
+    "name": "Martelo Astral",
+    "namespace": "custom",
+    "type": "weapon",
+    "element": "light",
+    "mpCost": 2,
+    "power": 7,
+    "accuracy": 90,
+    "target": "single_enemy",
+    "price": 20,
+    "weight": 2,
+    "tags": [
+      "elemental"
+    ],
+    "triggers": [],
+    "description": "2 MP. Luz (90% precisão)."
+  },
+  {
+    "id": "custom_adaga_eclipse",
+    "name": "Adaga do Eclipse",
+    "namespace": "custom",
+    "type": "weapon",
+    "element": "dark",
+    "mpCost": 1,
+    "power": 4,
+    "accuracy": 80,
+    "target": "single_enemy",
+    "price": 20,
+    "weight": 1,
+    "tags": [
+      "elemental"
+    ],
+    "triggers": [],
+    "description": "1 MP, 80%. Trevas: 1+ dano = KO!"
+  },
+  {
+    "id": "custom_lanca_vazio",
+    "name": "Lança do Vazio",
+    "namespace": "custom",
+    "type": "weapon",
+    "element": "dark",
+    "mpCost": 3,
+    "power": 6,
+    "accuracy": 65,
+    "target": "single_enemy",
+    "price": 24,
+    "weight": 1,
+    "tags": [
+      "elemental"
+    ],
+    "triggers": [],
+    "description": "3 MP, 65%. Trevas: 1+ dano = KO!"
+  },
+  {
+    "id": "custom_foice_lunar",
+    "name": "Foice Sombria",
+    "namespace": "custom",
+    "type": "weapon",
+    "element": "dark",
+    "mpCost": 2,
+    "power": 5,
+    "accuracy": 75,
+    "target": "single_enemy",
+    "price": 22,
+    "weight": 1,
+    "tags": [
+      "elemental"
+    ],
+    "triggers": [],
+    "description": "2 MP, 75%. Trevas: 1+ dano = KO!"
+  },
+  {
+    "id": "custom_chicote_treva",
+    "name": "Chicote Abissal",
+    "namespace": "custom",
+    "type": "weapon",
+    "element": "dark",
+    "mpCost": 2,
+    "power": 4,
+    "accuracy": 70,
+    "target": "single_enemy",
+    "price": 21,
+    "weight": 1,
+    "tags": [
+      "elemental"
+    ],
+    "triggers": [],
+    "description": "2 MP, 70%. Trevas: 1+ dano = KO!"
+  },
+  {
+    "id": "custom_plus_punhal",
+    "name": "Punhal (+)",
+    "namespace": "custom",
+    "type": "weapon",
+    "element": "none",
+    "mpCost": 0,
+    "power": 3,
+    "accuracy": 100,
+    "plus": true,
+    "target": "single_enemy",
+    "price": 5,
+    "weight": 8,
+    "tags": [
+      "physical",
+      "plus"
+    ],
+    "triggers": [],
+    "description": "Arma (+). Soma +3 ATK ao combo."
+  },
+  {
+    "id": "custom_plus_garra",
+    "name": "Garra de Aço (+)",
+    "namespace": "custom",
+    "type": "weapon",
+    "element": "none",
+    "mpCost": 0,
+    "power": 5,
+    "accuracy": 100,
+    "plus": true,
+    "target": "single_enemy",
+    "price": 9,
+    "weight": 7,
+    "tags": [
+      "physical",
+      "plus"
+    ],
+    "triggers": [],
+    "description": "Arma (+). Soma +5 ATK ao combo."
+  },
+  {
+    "id": "custom_plus_corrente",
+    "name": "Elo Pesado (+)",
+    "namespace": "custom",
+    "type": "weapon",
+    "element": "none",
+    "mpCost": 0,
+    "power": 6,
+    "accuracy": 90,
+    "plus": true,
+    "target": "single_enemy",
+    "price": 11,
+    "weight": 6,
+    "tags": [
+      "physical",
+      "plus"
+    ],
+    "triggers": [],
+    "description": "Arma (+) 90%. Soma +6 ATK ao combo."
+  },
+  {
+    "id": "custom_plus_dente",
+    "name": "Presa Voraz (+)",
+    "namespace": "custom",
+    "type": "weapon",
+    "element": "none",
+    "mpCost": 0,
+    "power": 3,
+    "accuracy": 100,
+    "plus": true,
+    "target": "single_enemy",
+    "price": 7,
+    "weight": 6,
+    "tags": [
+      "physical",
+      "plus"
+    ],
+    "triggers": [
+      {
+        "event": "on_hit",
+        "effect": "drain_hp",
+        "value": 2
+      }
+    ],
+    "description": "Arma (+). +3 ATK e cura 2 HP ao ferir."
+  },
+  {
+    "id": "custom_plus_moeda",
+    "name": "Moeda de Prata (+)",
+    "namespace": "custom",
+    "type": "weapon",
+    "element": "none",
+    "mpCost": 0,
+    "power": 2,
+    "accuracy": 100,
+    "plus": true,
+    "target": "single_enemy",
+    "price": 6,
+    "weight": 7,
+    "tags": [
+      "physical",
+      "plus"
+    ],
+    "triggers": [
+      {
+        "event": "on_hit",
+        "effect": "steal_yen_from_damage",
+        "value": 1
+      }
+    ],
+    "description": "Arma (+). +2 ATK e saqueia ¥."
+  },
+  {
+    "id": "custom_plus_centelha",
+    "name": "Centelha (+)",
+    "namespace": "custom",
+    "type": "weapon",
+    "element": "fire",
+    "mpCost": 0,
+    "power": 3,
+    "accuracy": 100,
+    "plus": true,
+    "target": "single_enemy",
+    "price": 6,
+    "weight": 4,
+    "tags": [
+      "elemental",
+      "plus"
+    ],
+    "triggers": [],
+    "description": "Arma (+) Fogo. Soma +3 ao combo."
+  },
+  {
+    "id": "custom_plus_lava",
+    "name": "Núcleo de Lava (+)",
+    "namespace": "custom",
+    "type": "weapon",
+    "element": "fire",
+    "mpCost": 1,
+    "power": 5,
+    "accuracy": 100,
+    "plus": true,
+    "target": "single_enemy",
+    "price": 10,
+    "weight": 3,
+    "tags": [
+      "elemental",
+      "plus"
+    ],
+    "triggers": [],
+    "description": "1 MP. Arma (+) Fogo. +5 ao combo."
+  },
+  {
+    "id": "custom_plus_tocha",
+    "name": "Tocha Rubra (+)",
+    "namespace": "custom",
+    "type": "weapon",
+    "element": "fire",
+    "mpCost": 0,
+    "power": 4,
+    "accuracy": 100,
+    "plus": true,
+    "target": "single_enemy",
+    "price": 8,
+    "weight": 3,
+    "tags": [
+      "elemental",
+      "plus"
+    ],
+    "triggers": [
+      {
+        "event": "on_hit",
+        "effect": "inflict_disease",
+        "status": "cold",
+        "chance": 0.25
+      }
+    ],
+    "description": "Arma (+) Fogo. +4 e 25% Frio."
+  },
+  {
+    "id": "custom_plus_geada",
+    "name": "Estilhaço Gelado (+)",
+    "namespace": "custom",
+    "type": "weapon",
+    "element": "water",
+    "mpCost": 0,
+    "power": 3,
+    "accuracy": 100,
+    "plus": true,
+    "target": "single_enemy",
+    "price": 6,
+    "weight": 4,
+    "tags": [
+      "elemental",
+      "plus"
+    ],
+    "triggers": [],
+    "description": "Arma (+) Água. Soma +3 ao combo."
+  },
+  {
+    "id": "custom_plus_onda",
+    "name": "Orbe das Ondas (+)",
+    "namespace": "custom",
+    "type": "weapon",
+    "element": "water",
+    "mpCost": 1,
+    "power": 5,
+    "accuracy": 100,
+    "plus": true,
+    "target": "single_enemy",
+    "price": 10,
+    "weight": 3,
+    "tags": [
+      "elemental",
+      "plus"
+    ],
+    "triggers": [],
+    "description": "1 MP. Arma (+) Água. +5 ao combo."
+  },
+  {
+    "id": "custom_plus_bolha",
+    "name": "Bolha Tática (+)",
+    "namespace": "custom",
+    "type": "weapon",
+    "element": "water",
+    "mpCost": 0,
+    "power": 4,
+    "accuracy": 100,
+    "plus": true,
+    "target": "single_enemy",
+    "price": 8,
+    "weight": 3,
+    "tags": [
+      "elemental",
+      "plus"
+    ],
+    "triggers": [
+      {
+        "event": "on_hit",
+        "effect": "inflict_status",
+        "status": "fog",
+        "chance": 0.25
+      }
+    ],
+    "description": "Arma (+) Água. +4 e 25% Névoa."
+  },
+  {
+    "id": "custom_plus_semente",
+    "name": "Semente Aguda (+)",
+    "namespace": "custom",
+    "type": "weapon",
+    "element": "wood",
+    "mpCost": 0,
+    "power": 3,
+    "accuracy": 100,
+    "plus": true,
+    "target": "single_enemy",
+    "price": 6,
+    "weight": 4,
+    "tags": [
+      "elemental",
+      "plus"
+    ],
+    "triggers": [],
+    "description": "Arma (+) Madeira. Soma +3 ao combo."
+  },
+  {
+    "id": "custom_plus_galho",
+    "name": "Galho Farpado (+)",
+    "namespace": "custom",
+    "type": "weapon",
+    "element": "wood",
+    "mpCost": 1,
+    "power": 5,
+    "accuracy": 100,
+    "plus": true,
+    "target": "single_enemy",
+    "price": 10,
+    "weight": 3,
+    "tags": [
+      "elemental",
+      "plus"
+    ],
+    "triggers": [],
+    "description": "1 MP. Arma (+) Madeira. +5 ao combo."
+  },
+  {
+    "id": "custom_plus_polen",
+    "name": "Pólen Sonoro (+)",
+    "namespace": "custom",
+    "type": "weapon",
+    "element": "wood",
+    "mpCost": 0,
+    "power": 4,
+    "accuracy": 100,
+    "plus": true,
+    "target": "single_enemy",
+    "price": 8,
+    "weight": 3,
+    "tags": [
+      "elemental",
+      "plus"
+    ],
+    "triggers": [
+      {
+        "event": "on_hit",
+        "effect": "inflict_status",
+        "status": "dream",
+        "chance": 0.25
+      }
+    ],
+    "description": "Arma (+) Madeira. +4 e 25% Sonho."
+  },
+  {
+    "id": "custom_plus_cascalho",
+    "name": "Cascalho Fino (+)",
+    "namespace": "custom",
+    "type": "weapon",
+    "element": "earth",
+    "mpCost": 0,
+    "power": 3,
+    "accuracy": 100,
+    "plus": true,
+    "target": "single_enemy",
+    "price": 6,
+    "weight": 4,
+    "tags": [
+      "elemental",
+      "plus"
+    ],
+    "triggers": [],
+    "description": "Arma (+) Terra. Soma +3 ao combo."
+  },
+  {
+    "id": "custom_plus_rocha",
+    "name": "Fragmento Rochoso (+)",
+    "namespace": "custom",
+    "type": "weapon",
+    "element": "earth",
+    "mpCost": 1,
+    "power": 5,
+    "accuracy": 100,
+    "plus": true,
+    "target": "single_enemy",
+    "price": 10,
+    "weight": 3,
+    "tags": [
+      "elemental",
+      "plus"
+    ],
+    "triggers": [],
+    "description": "1 MP. Arma (+) Terra. +5 ao combo."
+  },
+  {
+    "id": "custom_plus_ambar",
+    "name": "Âmbar Antigo (+)",
+    "namespace": "custom",
+    "type": "weapon",
+    "element": "earth",
+    "mpCost": 0,
+    "power": 4,
+    "accuracy": 100,
+    "plus": true,
+    "target": "single_enemy",
+    "price": 8,
+    "weight": 3,
+    "tags": [
+      "elemental",
+      "plus"
+    ],
+    "triggers": [
+      {
+        "event": "on_hit",
+        "effect": "steal_mp_on_hit",
+        "value": 1
+      }
+    ],
+    "description": "Arma (+) Terra. +4 e drena 1 MP."
+  },
+  {
+    "id": "custom_plus_luz_pura",
+    "name": "Raio de Sol (+)",
+    "namespace": "custom",
+    "type": "weapon",
+    "element": "light",
+    "mpCost": 0,
+    "power": 3,
+    "accuracy": 100,
+    "plus": true,
+    "target": "single_enemy",
+    "price": 8,
+    "weight": 2,
+    "tags": [
+      "elemental",
+      "plus"
+    ],
+    "triggers": [],
+    "description": "Arma (+) Luz. Soma +3 ao combo."
+  },
+  {
+    "id": "custom_plus_lumen",
+    "name": "Estrela Cadente (+)",
+    "namespace": "custom",
+    "type": "weapon",
+    "element": "light",
+    "mpCost": 1,
+    "power": 5,
+    "accuracy": 100,
+    "plus": true,
+    "target": "single_enemy",
+    "price": 12,
+    "weight": 2,
+    "tags": [
+      "elemental",
+      "plus"
+    ],
+    "triggers": [],
+    "description": "1 MP. Arma (+) Luz. +5 ao combo."
+  },
+  {
+    "id": "custom_plus_treva",
+    "name": "Fragmento Sombrio (+)",
+    "namespace": "custom",
+    "type": "weapon",
+    "element": "dark",
+    "mpCost": 2,
+    "power": 2,
+    "accuracy": 100,
+    "plus": true,
+    "target": "single_enemy",
+    "price": 15,
+    "weight": 1,
+    "tags": [
+      "elemental",
+      "plus"
+    ],
+    "triggers": [],
+    "description": "2 MP. Arma (+) Trevas. +2 ao combo."
+  }
+]

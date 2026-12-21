@@ -1,0 +1,42 @@
+[
+  {
+    "id": "custom_devil_inveja",
+    "name": "Demônio da Inveja",
+    "originalName": "Envy Devil",
+    "effect": "inflict_silence_mp",
+    "value": 3,
+    "description": "Aplica Silêncio e drena até 3 MP de quem comprou a carta."
+  },
+  {
+    "id": "custom_devil_ira",
+    "name": "Demônio da Ira",
+    "originalName": "Wrath Devil",
+    "effect": "inflict_flash_damage",
+    "value": 5,
+    "description": "Causa 5 de dano direto e aplica Clarão em quem comprou a carta."
+  },
+  {
+    "id": "custom_devil_preguica",
+    "name": "Demônio da Preguiça",
+    "originalName": "Sloth Devil",
+    "effect": "inflict_dream_discard",
+    "value": 1,
+    "description": "Aplica Sonho e descarta 1 carta aleatória de quem comprou."
+  },
+  {
+    "id": "custom_devil_gula",
+    "name": "Demônio da Gula",
+    "originalName": "Gluttony Devil",
+    "effect": "drain_hp_mp",
+    "value": 4,
+    "description": "Causa 4 de dano direto e drena até 4 MP de quem comprou."
+  },
+  {
+    "id": "custom_devil_sombra",
+    "name": "Demônio da Sombra",
+    "originalName": "Shadow Devil",
+    "effect": "inflict_fog_yen",
+    "value": 6,
+    "description": "Aplica Névoa e rouba até ¥6 de quem comprou a carta."
+  }
+]

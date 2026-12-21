@@ -1,0 +1,53 @@
+[
+  {
+    "id": "off_trade_buy",
+    "name": "Comprar",
+    "originalName": "Buy",
+    "namespace": "official",
+    "type": "trade",
+    "element": "none",
+    "mpCost": 0,
+    "power": 0,
+    "tradeKind": "buy",
+    "target": "single_enemy",
+    "price": 5,
+    "weight": 6,
+    "tags": ["trade", "economy"],
+    "triggers": [],
+    "description": "Revela 1 carta do inimigo p/ comprar em ¥."
+  },
+  {
+    "id": "off_trade_sell",
+    "name": "Vender",
+    "originalName": "Sell",
+    "namespace": "official",
+    "type": "trade",
+    "element": "none",
+    "mpCost": 0,
+    "power": 0,
+    "tradeKind": "sell",
+    "target": "single_enemy",
+    "price": 5,
+    "weight": 6,
+    "tags": ["trade", "economy"],
+    "triggers": [],
+    "description": "Força compra: ¥ → MP → HP (pode dar KO)."
+  },
+  {
+    "id": "off_trade_exchange",
+    "name": "Trocar",
+    "originalName": "Exchange",
+    "namespace": "official",
+    "type": "trade",
+    "element": "none",
+    "mpCost": 0,
+    "power": 0,
+    "tradeKind": "exchange",
+    "target": "self",
+    "price": 5,
+    "weight": 5,
+    "tags": ["trade", "economy"],
+    "triggers": [],
+    "description": "Redistribui HP, MP e ¥ (HP mín. 1)."
+  }
+]

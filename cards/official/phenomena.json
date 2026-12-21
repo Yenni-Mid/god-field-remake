@@ -1,0 +1,72 @@
+[
+  {
+    "id": "phen_tornado",
+    "name": "Tornado",
+    "originalName": "Tornado",
+    "effect": "tornado",
+    "description": "Reduz o HP de todos os jogadores vivos para 1!"
+  },
+  {
+    "id": "phen_montanha_ouro",
+    "name": "Montanha de Ouro",
+    "originalName": "Gold Mountain",
+    "effect": "gold_mountain",
+    "description": "Concede ¥20 a todos os jogadores vivos."
+  },
+  {
+    "id": "phen_nevoa_densa",
+    "name": "Névoa Densa",
+    "originalName": "Dense Fog",
+    "effect": "dense_fog",
+    "description": "Aplica o status Névoa em todos os jogadores vivos."
+  },
+  {
+    "id": "phen_buraco_negro",
+    "name": "Buraco Negro",
+    "originalName": "Black Hole",
+    "effect": "black_hole",
+    "description": "Bane todos os Guardiões ativos e descarta até 2 cartas aleatórias de cada jogador."
+  },
+  {
+    "id": "phen_chuva_bencaos",
+    "name": "Chuva de Bênçãos",
+    "originalName": "Blessing Rain",
+    "effect": "blessing_rain",
+    "description": "Todos os jogadores vivos ganham +10 HP, +5 MP e curam doenças e status."
+  },
+  {
+    "id": "phen_tempestade_magnetica",
+    "name": "Tempestade Magnética",
+    "originalName": "Magnetic Storm",
+    "effect": "magnetic_storm",
+    "description": "Cada jogador vivo entrega 1 carta aleatória para o próximo jogador vivo."
+  },
+  {
+    "id": "phen_eclipse_solar",
+    "name": "Eclipse Solar",
+    "originalName": "Solar Eclipse",
+    "effect": "solar_eclipse",
+    "description": "Aplica Silêncio e Clarão em todos os jogadores vivos."
+  },
+  {
+    "id": "phen_chuva_meteoros",
+    "name": "Chuva de Meteoros",
+    "originalName": "Meteor Shower",
+    "effect": "meteor_shower",
+    "description": "Causa 6 de dano em todos os jogadores vivos (mínimo 1 HP)."
+  },
+  {
+    "id": "phen_fonte_eterna",
+    "name": "Fonte Eterna",
+    "originalName": "Eternal Spring",
+    "effect": "eternal_spring",
+    "description": "Todos os jogadores vivos ganham +8 HP, +8 MP, +¥10 e curam status."
+  },
+  {
+    "id": "phen_pesadelo_coletivo",
+    "name": "Pesadelo Coletivo",
+    "originalName": "Mass Nightmare",
+    "effect": "mass_nightmare",
+    "description": "Aplica Sonho em todos e troca 1 carta aleatória de cada mão."
+  }
+]

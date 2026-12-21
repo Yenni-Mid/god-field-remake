@@ -1,0 +1,44 @@
+[
+  {
+    "id": "custom_phen_aurora_boreal",
+    "name": "Aurora Boreal",
+    "originalName": "Aurora Borealis",
+    "effect": "aurora_borealis",
+    "description": "Todos os jogadores vivos recuperam +8 MP e curam doenças e status."
+  },
+  {
+    "id": "custom_phen_erupcao_global",
+    "name": "Erupção Vulcânica",
+    "originalName": "Volcanic Eruption",
+    "effect": "volcanic_eruption",
+    "description": "Causa 5 de dano (mín. 1 HP) e aplica Febre em todos os vivos."
+  },
+  {
+    "id": "custom_phen_mercado_livre",
+    "name": "Mercado Livre",
+    "originalName": "Free Market",
+    "effect": "free_market",
+    "description": "Todos os vivos ganham ¥12 e compram 1 carta extra."
+  },
+  {
+    "id": "custom_phen_lua_sangue",
+    "name": "Lua de Sangue",
+    "originalName": "Blood Moon",
+    "effect": "blood_moon",
+    "description": "Aplica Clarão em todos e drena 4 HP (mín. 1 HP) de cada vivo."
+  },
+  {
+    "id": "custom_phen_tempestade_arcana",
+    "name": "Tempestade Arcana",
+    "originalName": "Arcane Storm",
+    "effect": "arcane_storm",
+    "description": "Todos perdem até 4 MP e compram 1 carta aleatória."
+  },
+  {
+    "id": "custom_phen_equilibrio_cosmico",
+    "name": "Equilíbrio Cósmico",
+    "originalName": "Cosmic Balance",
+    "effect": "cosmic_balance",
+    "description": "Iguala o HP de todos os heróis vivos à média (mín. 10 HP)."
+  }
+]
