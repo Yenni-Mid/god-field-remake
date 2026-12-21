@@ -210,6 +210,7 @@ export function GameBoard({
     setSelectedLearnedMiracleId(null);
     setDiscardMode(false);
     setRedirectTargetId(null);
+    setHoveredCard(null);
   }, [
     game.phase,
     game.turnNumber,
@@ -217,6 +218,12 @@ export function GameBoard({
     game.pendingAction?.currentDefenderId,
     game.pendingAction?.bounceCount
   ]);
+
+  useEffect(() => {
+    if (selectedUids.length > 0 || selectedLearnedMiracleId !== null) {
+      setHoveredCard(null);
+    }
+  }, [selectedUids.length, selectedLearnedMiracleId]);
 
   useEffect(() => {
     if (miniLogRef.current) {
@@ -1996,32 +2003,8 @@ export function GameBoard({
           </div>
         )}
 
-        {/* Official God Field Discard / Offer Tile (sits above slot 9 of the hand on PC) */}
-        {isMyTurn && !isSpectator && me && myHand.length > 0 && game.phase === "turn_action" && (
-          <button
-            type="button"
-            className={`gf-discard-tile ${discardMode ? "active" : ""} ${
-              apocalypseActive ? "apocalypse" : ""
-            }`}
-            onClick={handleToggleDiscardMode}
-            title={
-              apocalypseActive
-                ? "Oferendar: descarte cartas e compre novas no Apocalipse!"
-                : "Descartar: descarte cartas indesejadas sem comprar novas"
-            }
-          >
-            <span className="gf-discard-icon" aria-hidden="true">
-              <span />
-              <span />
-            </span>
-            <span className="gf-discard-lbl">
-              {apocalypseActive ? "Oferendar" : "Descartar"}
-            </span>
-          </button>
-        )}
-
         {/* Action Row at y=358 above hand divider */}
-        <div className="gf-action-row">
+        <div className={`gf-action-row ${discardMode ? "is-discard-mode" : ""}`}>
           {/* Your turn: Pray */}
           {game.phase === "turn_action" && isMyTurn && !hasStagedAction && (
             <button
@@ -2104,6 +2087,8 @@ export function GameBoard({
               <button
                 type="button"
                 className={`gf-cancel-btn ${
+                  discardMode || isExchangeMode || isSellMode ? "mobile-keep" : ""
+                } ${
                   !discardMode &&
                   !selectedLearnedMiracle &&
                   selectedDefs[0]?.type === "sundry" &&
@@ -2233,18 +2218,6 @@ export function GameBoard({
             </>
           )}
 
-          {/* Mobile compact Discard button (PC uses the authentic 80x80 floating tile) */}
-          {isMyTurn && !isSpectator && me && myHand.length > 0 && game.phase === "turn_action" && (
-            <button
-              type="button"
-              className={`gf-mobile-discard-btn ${discardMode ? "active" : ""}`}
-              onClick={handleToggleDiscardMode}
-              title={apocalypseActive ? "Oferendar" : "Descartar"}
-            >
-              {apocalypseActive ? "✦ Ofer." : "🗑 Desc."}
-            </button>
-          )}
-
           {/* Performed Miracles / Chronicle Button */}
           <button
             type="button"
@@ -2255,6 +2228,30 @@ export function GameBoard({
             <span>☼</span>
             <span>Milagres & Crônica</span>
           </button>
+
+          {/* Official God Field Discard / Offer Tile (PC: x=666, y=340; Mobile: above right edge of green bar) */}
+          {isMyTurn && !isSpectator && me && myHand.length > 0 && game.phase === "turn_action" && (
+            <button
+              type="button"
+              className={`gf-discard-tile ${discardMode ? "active" : ""} ${
+                apocalypseActive ? "apocalypse" : ""
+              }`}
+              onClick={handleToggleDiscardMode}
+              title={
+                apocalypseActive
+                  ? "Oferendar: descarte cartas e compre novas no Apocalipse!"
+                  : "Descartar: descarte cartas indesejadas sem comprar novas"
+              }
+            >
+              <span className="gf-discard-icon" aria-hidden="true">
+                <span />
+                <span />
+              </span>
+              <span className="gf-discard-lbl">
+                {apocalypseActive ? "Oferendar" : "Descartar"}
+              </span>
+            </button>
+          )}
         </div>
 
         {/* Horizontal #008f6f Divider above hand */}
@@ -2294,64 +2291,74 @@ export function GameBoard({
                     ))}
                   </div>
                 )}
-                <button
-                  type="button"
-                  disabled={!clickable}
-                  className={[
-                    "gf-player-pill",
-                    p.isBoss ? "boss-pill" : "",
-                    game.mode !== "ffa" && p.team ? `team-${p.team}` : "",
-                    clickable ? "clickable" : "",
-                    maskedByFog ? "masked-fog" : "",
-                    game.currentPlayerId === p.id && !maskedByFog ? "active-turn" : "",
-                    isTargeted ? "targeted" : "",
-                    !p.alive ? "dead" : "",
-                    flash === "hit" ? "hit-flash" : "",
-                    flash === "heal" ? "heal-flash" : ""
-                  ]
-                    .filter(Boolean)
-                    .join(" ")}
-                  onClick={() => clickable && setSelectedTargetId(p.id)}
-                  style={{ opacity: p.alive ? 1 : 0.45, cursor: clickable ? "pointer" : "default" }}
-                  title={maskedByFog ? "Oculto pela Névoa!" : undefined}
-                >
-                  {!maskedByFog && (
-                    <>
-                      <span
-                        className={`gf-status-dot ${
-                          !p.alive
-                            ? "dead"
-                            : p.disease
-                              ? "disease"
-                              : game.currentPlayerId === p.id
-                                ? "alive-turn"
-                                : ""
-                        }`}
-                      />
-                      <span
-                        className="gf-pill-name"
-                        style={{ color: p.isBoss ? "#991b1b" : getPlayerColor(p.id) }}
-                      >
-                        {p.isBoss ? "👑 " : ""}
-                        {p.name}
-                      </span>
-                      <div className="gf-pill-stats">
-                        <span>
-                          <span className="gf-stat-lbl">HP</span>
-                          <span className={`gf-stat-val ${p.hp <= 10 ? "low" : ""}`}>{p.hp}</span>
+                <div className="gf-player-pill-row">
+                  <button
+                    type="button"
+                    disabled={!clickable}
+                    className={[
+                      "gf-player-pill",
+                      p.isBoss ? "boss-pill" : "",
+                      game.mode !== "ffa" && p.team ? `team-${p.team}` : "",
+                      clickable ? "clickable" : "",
+                      maskedByFog ? "masked-fog" : "",
+                      game.currentPlayerId === p.id && !maskedByFog ? "active-turn" : "",
+                      isTargeted ? "targeted" : "",
+                      !p.alive ? "dead" : "",
+                      flash === "hit" ? "hit-flash" : "",
+                      flash === "heal" ? "heal-flash" : ""
+                    ]
+                      .filter(Boolean)
+                      .join(" ")}
+                    onClick={() => clickable && setSelectedTargetId(p.id)}
+                    style={{ opacity: p.alive ? 1 : 0.45, cursor: clickable ? "pointer" : "default" }}
+                    title={maskedByFog ? "Oculto pela Névoa!" : undefined}
+                  >
+                    {!maskedByFog && (
+                      <>
+                        <span
+                          className={`gf-status-dot ${
+                            !p.alive
+                              ? "dead"
+                              : p.disease
+                                ? "disease"
+                                : game.currentPlayerId === p.id
+                                  ? "alive-turn"
+                                  : ""
+                          }`}
+                        />
+                        <span
+                          className="gf-pill-name"
+                          style={{ color: p.isBoss ? "#991b1b" : getPlayerColor(p.id) }}
+                        >
+                          {p.isBoss ? "👑 " : ""}
+                          {p.name}
                         </span>
-                        <span>
-                          <span className="gf-stat-lbl">MP</span>
-                          <span className="gf-stat-val">{p.mp}</span>
-                        </span>
-                        <span>
-                          <span className="gf-stat-lbl">$</span>
-                          <span className="gf-stat-val">{p.yen}</span>
-                        </span>
-                      </div>
-                    </>
+                        <div className="gf-pill-stats">
+                          <span>
+                            <span className="gf-stat-lbl">HP</span>
+                            <span className={`gf-stat-val ${p.hp <= 10 ? "low" : ""}`}>{p.hp}</span>
+                          </span>
+                          <span>
+                            <span className="gf-stat-lbl">MP</span>
+                            <span className="gf-stat-val">{p.mp}</span>
+                          </span>
+                          <span>
+                            <span className="gf-stat-lbl">$</span>
+                            <span className="gf-stat-val">{p.yen}</span>
+                          </span>
+                        </div>
+                      </>
+                    )}
+                  </button>
+                  {guardian && !maskedByFog && (
+                    <div
+                      className="gf-mobile-guardian-avatar"
+                      title={`${guardian.name}: ${guardian.description}`}
+                    >
+                      <img src={getGuardianArtUrl(guardian.id)} alt={guardian.name} draggable={false} />
+                    </div>
                   )}
-                </button>
+                </div>
                 {p.isBoss && !maskedByFog && p.bossMaxHp && (
                   <div className="gf-boss-hp-bar" aria-label="Vida do Chefe">
                     <div
@@ -2439,6 +2446,32 @@ export function GameBoard({
             )}
           </div>
 
+          <div className="gf-mobile-miracles-row">
+            <button
+              type="button"
+              className="gf-mobile-miracles-btn"
+              onClick={() => setShowLogModal(true)}
+            >
+              <span className="gf-miracles-sun" aria-hidden="true">☼</span>
+              <span>Milagres Realizados</span>
+            </button>
+            {isHost && hasBots && (
+              <button
+                type="button"
+                className="gf-mobile-speed-btn"
+                onClick={() => {
+                  const order: BotSpeed[] = ["calm", "normal", "fast"];
+                  const next = order[(order.indexOf(room.botSpeed) + 1) % order.length];
+                  onUpdateRoomSettings({ botSpeed: next });
+                }}
+                title="Alterar velocidade da CPU"
+                aria-label="Alterar velocidade da CPU"
+              >
+                {SPEED_CHIPS.find((s) => s.key === room.botSpeed)?.icon ?? "▶"}
+              </button>
+            )}
+          </div>
+
           {!isSpectator && learnedMiracleCards.length > 0 && (
             <div className="gf-performed-tray" aria-label="Milagres Realizados">
               <div className="gf-performed-tray-lbl">✦ Milagres ({learnedMiracleCards.length}/6)</div>
@@ -2519,6 +2552,21 @@ export function GameBoard({
           </div>
         )}
 
+        {/* Mobile Portrait Dismissible Card Detail Toast (only when reading un-staged/disabled cards) */}
+        {hoveredCard && selectedUids.length === 0 && !selectedLearnedMiracle && (
+          <div className="gf-mobile-inspect-toast" role="dialog" aria-label="Detalhes da carta">
+            <DetailCardBox card={hoveredCard} />
+            <button
+              type="button"
+              className="gf-mobile-inspect-close"
+              onClick={() => setHoveredCard(null)}
+              aria-label="Fechar detalhes da carta"
+            >
+              ✕
+            </button>
+          </div>
+        )}
+
         {/* Chronicle Modal */}
         {showLogModal && (
           <div className="gf-modal-backdrop" onClick={() => setShowLogModal(false)}>
@@ -2526,9 +2574,24 @@ export function GameBoard({
               <h3>Milagres & Crônica da Batalha</h3>
               {learnedMiracleCards.length > 0 && (
                 <div style={{ display: "flex", gap: 8, marginBottom: 12, flexWrap: "wrap" }}>
-                  {learnedMiracleCards.map((card) => (
-                    <PerformedMiracleBadge key={card.id} card={card} onHover={setHoveredCard} />
-                  ))}
+                  {learnedMiracleCards.map((card) => {
+                    const silenced = Boolean(me?.statuses.includes("silence"));
+                    const lowMp = (me?.mp ?? 0) < card.mpCost;
+                    const canCast = isMyTurn && !silenced && !lowMp;
+                    return (
+                      <PerformedMiracleBadge
+                        key={card.id}
+                        card={card}
+                        selected={selectedLearnedMiracleId === card.id}
+                        disabled={!canCast}
+                        onClick={() => {
+                          handleSelectLearnedMiracle(card.id);
+                          setShowLogModal(false);
+                        }}
+                        onHover={setHoveredCard}
+                      />
+                    );
+                  })}
                 </div>
               )}
               <div style={{ maxHeight: 360, overflowY: "auto", fontSize: 14, lineHeight: 1.45 }}>

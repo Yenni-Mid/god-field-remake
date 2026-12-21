@@ -143,7 +143,7 @@ export function GodFieldChrome({
         style={isPortraitMobile ? undefined : { transform: `scale(${scale})`, transformOrigin: "center center" }}
       >
         {/* Top Bar (#008f6f, 30px) */}
-        <header className="gf-topbar">
+        <header className={`gf-topbar ${turnNumber !== undefined && !isBibleOpen ? "in-battle" : ""}`}>
           {displayBack && handleBack && (
             <button
               type="button"

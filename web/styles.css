@@ -5091,8 +5091,15 @@ button:disabled {
    MOBILE RESPONSIVE SUPPORT (DESKTOP-NEUTRAL HELPERS)
    ================================================== */
 .gf-arena-zone,
-.gf-action-row {
+.gf-action-row,
+.gf-player-pill-row {
   display: contents;
+}
+
+.gf-mobile-guardian-avatar,
+.gf-mobile-miracles-row,
+.gf-mobile-inspect-toast {
+  display: none;
 }
 
 .gf-cancel-btn.has-target-toggle {
@@ -5137,6 +5144,54 @@ button:disabled {
   justify-content: space-between;
   flex-shrink: 0;
   z-index: 40;
+}
+
+.gf-mobile-portrait .gf-topbar.in-battle {
+  height: calc(44px + env(safe-area-inset-top));
+  padding: env(safe-area-inset-top) 6px 0;
+}
+
+.gf-mobile-portrait .gf-topbar.in-battle .gf-mode-label {
+  display: none;
+}
+
+.gf-mobile-portrait .gf-topbar.in-battle .gf-back-btn {
+  width: 38px;
+  height: 34px;
+  background: transparent;
+  color: #ffffff;
+}
+
+.gf-mobile-portrait .gf-topbar.in-battle .gf-turn-pill {
+  position: absolute;
+  left: 50%;
+  top: calc(env(safe-area-inset-top) + 7px);
+  transform: translateX(-50%);
+  min-width: 112px;
+  height: 30px;
+  padding: 0 14px;
+  border-radius: 999px;
+  font-size: 19px;
+  font-weight: 900;
+  justify-content: center;
+}
+
+.gf-mobile-portrait .gf-topbar.in-battle .gf-bible-btn {
+  width: 38px;
+  height: 34px;
+  padding: 0;
+  background: transparent;
+  color: #ffffff;
+  justify-content: center;
+}
+
+.gf-mobile-portrait .gf-topbar.in-battle .gf-bible-btn span {
+  display: none;
+}
+
+.gf-mobile-portrait .gf-topbar.in-battle .gf-bible-btn svg {
+  width: 22px;
+  height: 22px;
 }
 
 .gf-mobile-portrait .gf-back-btn {
@@ -5192,9 +5247,9 @@ button:disabled {
   bottom: auto;
   left: auto;
   width: 100%;
-  height: calc(46px + env(safe-area-inset-bottom));
-  padding: 0 8px env(safe-area-inset-bottom);
-  gap: 8px;
+  height: calc(36px + env(safe-area-inset-bottom));
+  padding: 0 6px env(safe-area-inset-bottom);
+  gap: 6px;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
@@ -5209,32 +5264,32 @@ button:disabled {
   position: static;
   transform: none;
   min-width: 120px;
-  height: 32px;
-  padding: 0 14px;
-  font-size: 14px;
+  height: 26px;
+  padding: 0 12px;
+  font-size: 13px;
 }
 
 .gf-mobile-portrait .gf-oracle-bar {
   position: static;
-  height: 34px;
+  height: 28px;
   flex: 1;
   min-width: 0;
-  gap: 5px;
+  gap: 4px;
 }
 
 .gf-mobile-portrait .gf-oracle-input {
   flex: 1;
   min-width: 0;
   width: auto;
-  height: 32px;
+  height: 28px;
   font-size: 16px;
-  padding: 2px 8px;
+  padding: 1px 8px;
 }
 
 .gf-mobile-portrait .gf-oracle-btn {
   min-width: 0;
-  height: 32px;
-  padding: 0 9px;
+  height: 26px;
+  padding: 0 8px;
   font-size: 12px;
   gap: 3px;
   flex-shrink: 0;
@@ -5501,133 +5556,63 @@ button:disabled {
   overflow: hidden;
 }
 
-/* 1. Players Grid at Top */
-.gf-mobile-portrait .gf-players-col {
-  order: 1;
-  position: static;
-  width: 100%;
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 5px;
-  padding: 6px 6px 4px;
-  align-items: start;
-  flex-shrink: 0;
-  z-index: 12;
-}
+/* ==========================================================
+   ORIGINAL GOD FIELD PORTRAIT BATTLE LAYOUT (1:1 REPLICATION)
+   Top Bar -> 1: Arena -> 2: Action Row + Discard -> 3: Divider
+   -> 4: 6-Col Hand -> 5: Players List -> 6: Miracles Realizados
+   ========================================================== */
 
-.gf-mobile-portrait .gf-player-slot {
-  width: 100%;
-  align-items: stretch;
-  gap: 2px;
-}
-
-.gf-mobile-portrait .gf-player-pill {
-  width: 100%;
-  min-height: 34px;
-  padding: 3px 6px;
-  border-radius: 10px;
-  border: 1.5px solid var(--gf-pill-border);
-  gap: 4px;
-  flex-wrap: wrap;
-}
-
-.gf-mobile-portrait .gf-status-dot {
-  width: 8px;
-  height: 8px;
-  flex-shrink: 0;
-}
-
-.gf-mobile-portrait .gf-pill-name {
-  font-size: 12.5px;
-  flex: 1 1 55%;
-}
-
-.gf-mobile-portrait .gf-pill-stats {
-  width: 100%;
-  justify-content: space-between;
-  gap: 4px;
-  padding-left: 12px;
-}
-
-.gf-mobile-portrait .gf-stat-lbl {
-  font-size: 9px;
-}
-
-.gf-mobile-portrait .gf-stat-val {
-  font-size: 12.5px;
-}
-
-.gf-mobile-portrait .gf-pill-tags {
-  padding-right: 0;
-  justify-content: flex-start;
-  gap: 2px;
-}
-
-.gf-mobile-portrait .gf-mini-tag {
-  font-size: 9px;
-  padding: 0 4px;
-}
-
-.gf-mobile-portrait .gf-guardian-mini-avatar {
-  width: 13px;
-  height: 13px;
-}
-
-.gf-mobile-portrait .gf-boss-hp-bar {
-  width: 100%;
-  height: 6px;
-}
-
-.gf-mobile-portrait .gf-pill-deltas {
-  right: 4px;
-  left: auto;
-  top: -10px;
-  flex-direction: row;
-  gap: 3px;
-}
-
-.gf-mobile-portrait .gf-pill-delta {
-  font-size: 10px;
-  padding: 1px 5px;
-}
-
-/* 2. Arena Zone (Staged Cards / 2-Beat Clash / VFX / Victory Box) */
+/* 1. Arena Zone (Staged Cards / Matchup Pills / VFX / Victory Box) */
 .gf-mobile-portrait .gf-arena-zone {
-  order: 2;
+  order: 1;
   display: block;
   position: relative;
-  flex: 1 1 0;
-  min-height: 146px;
+  flex: 0 0 auto;
+  height: clamp(192px, 27vh, 232px);
   width: 100%;
   overflow: hidden;
-  border-top: 1px solid rgba(0, 143, 111, 0.16);
+  border-top: none;
 }
 
 .gf-mobile-portrait .gf-actor-bar {
   position: absolute;
   left: 6px;
   right: 6px;
-  top: 5px;
-  gap: 5px;
-  justify-content: center;
+  top: 6px;
+  gap: 4px;
+  justify-content: flex-start;
+  align-items: center;
   flex-wrap: nowrap;
 }
 
 .gf-mobile-portrait .gf-actor-pill {
+  flex: 0 0 calc(50% - 14px);
+  max-width: calc(50% - 14px);
   min-width: 0;
-  height: 24px;
-  font-size: 11.5px;
-  padding: 0 9px 0 6px;
+  height: 25px;
+  border-radius: 999px;
+  background: rgba(244, 246, 246, 0.94);
+  border: 1.5px solid #96a8a5;
+  font-size: 13px;
+  font-weight: 900;
+  padding: 0 8px 0 6px;
   gap: 5px;
-  max-width: 44%;
-  flex: 0 1 auto;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
+.gf-mobile-portrait .gf-target-arrow {
+  color: #ff5e96;
+  font-size: 20px;
+  line-height: 1;
+  width: 20px;
+  text-align: center;
+  flex-shrink: 0;
+}
+
 .gf-mobile-portrait .gf-phase-toast {
-  top: 34px;
+  top: 36px;
   right: 50%;
   left: auto;
   transform: translateX(50%);
@@ -5640,9 +5625,15 @@ button:disabled {
 .gf-mobile-portrait .gf-field-left.has-el-aura,
 .gf-mobile-portrait .gf-field-left.gf-clash-left {
   left: 6px;
-  top: 34px;
+  top: 36px;
+  bottom: 4px;
   width: calc(50% - 9px);
-  max-height: calc(100% - 72px);
+  max-height: none;
+  height: auto;
+  background: rgba(235, 255, 252, 0.42);
+  border-radius: 8px;
+  padding: 3px;
+  overflow-x: hidden;
   overflow-y: auto;
   gap: 3px;
 }
@@ -5651,9 +5642,15 @@ button:disabled {
 .gf-mobile-portrait .gf-field-right.gf-clash-right {
   left: auto;
   right: 6px;
-  top: 34px;
+  top: 36px;
+  bottom: 4px;
   width: calc(50% - 9px);
-  max-height: calc(100% - 72px);
+  max-height: none;
+  height: auto;
+  background: rgba(235, 255, 252, 0.42);
+  border-radius: 8px;
+  padding: 3px;
+  overflow-x: hidden;
   overflow-y: auto;
   gap: 3px;
 }
@@ -5685,7 +5682,7 @@ button:disabled {
 .gf-mobile-portrait .gf-effect-cast-arrow {
   left: auto;
   right: 6px;
-  top: 34px;
+  top: 36px;
   width: calc(50% - 9px);
   min-height: 58px;
   padding: 6px 8px;
@@ -5699,35 +5696,35 @@ button:disabled {
 
 .gf-mobile-portrait .gf-arena-zone .gf-detail-card {
   width: 100%;
-  min-height: 56px;
-  padding: 3px;
+  min-height: 50px;
+  padding: 2px 3px;
   gap: 4px;
 }
 
 .gf-mobile-portrait .gf-arena-zone .gf-detail-art,
 .gf-mobile-portrait .gf-arena-zone .gf-detail-art svg {
-  width: 44px;
-  height: 44px;
+  width: 42px;
+  height: 42px;
 }
 
 .gf-mobile-portrait .gf-arena-zone .gf-detail-title {
-  min-height: 18px;
+  min-height: 16px;
   font-size: 10.5px;
-  padding: 1px 4px;
+  padding: 1px 20px 1px 4px;
 }
 
 .gf-mobile-portrait .gf-arena-zone .gf-detail-body {
-  min-height: 30px;
-  padding: 2px 4px;
+  min-height: 28px;
+  padding: 1px 3px;
 }
 
 .gf-mobile-portrait .gf-arena-zone .gf-detail-stat-row {
-  font-size: 10.5px;
+  font-size: 10px;
 }
 
 .gf-mobile-portrait .gf-arena-zone .gf-detail-desc {
-  font-size: 9px;
-  line-height: 1.15;
+  font-size: 8.5px;
+  line-height: 1.12;
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
@@ -5735,19 +5732,19 @@ button:disabled {
 }
 
 .gf-mobile-portrait .gf-arena-zone .gf-price-circle {
-  width: 26px;
-  height: 26px;
-  font-size: 9.5px;
+  width: 24px;
+  height: 24px;
+  font-size: 9px;
 }
 
 .gf-mobile-portrait .gf-arena-zone .gf-mp-cost-box {
-  padding: 2px 3px;
-  font-size: 8.5px;
-  min-width: 30px;
+  padding: 1px 3px;
+  font-size: 8px;
+  min-width: 28px;
 }
 
 .gf-mobile-portrait .gf-arena-zone .gf-mp-cost-box strong {
-  font-size: 10px;
+  font-size: 9.5px;
 }
 
 .gf-mobile-portrait .gf-redirect-row {
@@ -5843,36 +5840,25 @@ button:disabled {
   font-size: 11.5px;
 }
 
-/* 3. Contextual Guide Strip */
+/* Guide strip hidden on authentic portrait layout */
 .gf-mobile-portrait .gf-guide-strip {
-  order: 3;
-  position: static;
-  width: auto;
-  height: auto;
-  min-height: 26px;
-  margin: 4px 6px;
-  padding: 3px 8px;
-  border-radius: 10px;
-  flex-shrink: 0;
+  display: none;
 }
 
-.gf-mobile-portrait .gf-guide-text {
-  font-size: 11px;
-  white-space: normal;
-  line-height: 1.25;
-}
-
-/* 4. Action Row (Touch buttons + Chronicle trigger) */
+/* 2. Action Row (50/50 split + official grey square Discard tile on right) */
 .gf-mobile-portrait .gf-action-row {
-  order: 4;
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  padding: 0 6px 5px;
+  order: 2;
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  padding: 2px 8px 5px;
+  min-height: 40px;
   width: 100%;
-  flex-wrap: wrap;
+  align-items: center;
   flex-shrink: 0;
-  z-index: 15;
+  overflow: visible;
+  z-index: 16;
 }
 
 .gf-mobile-portrait .gf-pray-btn,
@@ -5884,26 +5870,54 @@ button:disabled {
   position: static;
   left: auto;
   top: auto;
-  width: auto;
-  height: 38px;
+  width: 100%;
+  height: 34px;
   margin: 0;
-  font-size: 14px;
-  border-radius: 10px;
+  font-size: 16px;
+  font-weight: 900;
+  border-radius: 8px;
 }
 
 .gf-mobile-portrait .gf-pray-btn,
-.gf-mobile-portrait .gf-power-pill,
-.gf-mobile-portrait .gf-power-pill.right {
-  flex: 1 1 110px;
+.gf-mobile-portrait .gf-power-pill {
+  grid-column: 1;
+  grid-row: 1;
   min-width: 0;
   padding: 0 8px;
 }
 
-.gf-mobile-portrait .gf-cancel-btn,
-.gf-mobile-portrait .gf-target-toggle-btn {
-  flex: 0 1 auto;
+.gf-mobile-portrait .gf-power-pill.right {
+  grid-column: 2;
+  grid-row: 1;
+  min-width: 0;
+  padding: 0 8px;
+}
+
+.gf-mobile-portrait .gf-cancel-btn {
+  display: none;
+}
+
+.gf-mobile-portrait .gf-cancel-btn.mobile-keep {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  grid-column: 2;
+  grid-row: 1;
+  width: auto;
+  height: 32px;
   padding: 0 10px;
-  font-size: 12px;
+  font-size: 13px;
+  margin-right: 60px;
+}
+
+.gf-mobile-portrait .gf-target-toggle-btn {
+  grid-column: 2;
+  grid-row: 1;
+  width: auto;
+  height: 32px;
+  padding: 0 8px;
+  font-size: 11.5px;
+  margin-right: 60px;
 }
 
 .gf-mobile-portrait .gf-power-pill.use-label,
@@ -5912,94 +5926,29 @@ button:disabled {
 }
 
 .gf-mobile-portrait .gf-history-btn {
-  position: static;
-  width: 40px;
-  height: 38px;
-  padding: 0;
-  font-size: 18px;
-  border-radius: 10px;
-  flex-shrink: 0;
-  margin-left: auto;
-}
-
-.gf-mobile-portrait .gf-history-btn span:last-child {
   display: none;
 }
 
-/* 5. Compact Card Inspector (mini log hidden, open via ☼ button) */
-.gf-mobile-portrait .gf-right-bottom-panel {
-  order: 5;
+/* 3. Full-width green horizontal divider bar */
+.gf-mobile-portrait .gf-hand-divider {
+  display: block;
+  order: 3;
   position: static;
-  width: 100%;
-  height: auto;
-  padding: 0 6px 4px;
+  width: calc(100% - 8px);
+  height: 6px;
+  margin: 0 4px 5px;
+  border-radius: 999px;
+  background: var(--gf-bar);
   flex-shrink: 0;
 }
 
-.gf-mobile-portrait .gf-mini-log {
-  display: none;
-}
-
-.gf-mobile-portrait .gf-inspector-slot {
-  position: relative;
-}
-
-.gf-mobile-portrait .gf-inspector-slot .gf-detail-card {
-  width: 100%;
-  min-height: 64px;
-  padding: 4px 28px 4px 4px;
-  gap: 6px;
-}
-
-.gf-mobile-portrait .gf-inspector-slot .gf-detail-art,
-.gf-mobile-portrait .gf-inspector-slot .gf-detail-art svg {
-  width: 54px;
-  height: 54px;
-}
-
-.gf-mobile-portrait .gf-inspector-slot .gf-detail-title {
-  min-height: 20px;
-  font-size: 13px;
-}
-
-.gf-mobile-portrait .gf-inspector-slot .gf-detail-body {
-  min-height: 36px;
-  padding: 3px 5px;
-}
-
-.gf-mobile-portrait .gf-inspector-slot .gf-detail-desc {
-  font-size: 11px;
-  line-height: 1.22;
-}
-
-.gf-mobile-portrait .gf-mobile-inspect-close {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  position: absolute;
-  top: 4px;
-  right: 4px;
-  width: 22px;
-  height: 22px;
-  border-radius: 50%;
-  border: 1px solid rgba(0, 143, 111, 0.45);
-  background: rgba(255, 255, 255, 0.92);
-  color: var(--gf-bar);
-  font-size: 12px;
-  font-weight: 900;
-  padding: 0;
-  z-index: 3;
-}
-
-/* 6. Hand Grid (5-column touch scroll) */
-.gf-mobile-portrait .gf-hand-divider,
-.gf-mobile-portrait .gf-empty-slot,
-.gf-mobile-portrait .gf-performed-tray {
+/* 4. 6-Column Hand Grid (identical to original God Field mobile) */
+.gf-mobile-portrait .gf-empty-slot {
   display: none;
 }
 
 .gf-mobile-portrait .gf-hand-grid {
-  order: 6;
+  order: 4;
   position: static;
   width: 100%;
   height: auto;
@@ -6007,24 +5956,25 @@ button:disabled {
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(6, minmax(0, 1fr));
   grid-auto-rows: auto;
-  gap: 6px;
-  padding: 6px 8px 8px;
-  background: rgba(0, 143, 111, 0.14);
-  border-top: 3px solid var(--gf-bar);
+  gap: 4px;
+  padding: 0 6px 8px;
+  background: transparent;
+  border: none;
   flex-shrink: 0;
 }
 
 .gf-mobile-portrait .gf-hand-tile {
   width: 100%;
   height: auto;
+  align-self: start;
   display: flex;
   flex-direction: column;
   align-items: stretch;
-  border-radius: 6px;
+  border-radius: 3px;
   overflow: hidden;
-  box-shadow: 0 2px 5px rgba(0, 50, 40, 0.18);
+  box-shadow: 0 1px 3px rgba(0, 50, 40, 0.16);
 }
 
 .gf-mobile-portrait .gf-hand-art {
@@ -6045,11 +5995,274 @@ button:disabled {
   position: static;
   width: 100%;
   height: 16px;
-  font-size: 9.5px;
+  font-size: 9px;
+  font-weight: 900;
+  letter-spacing: -0.03em;
+  white-space: nowrap;
+  overflow: hidden;
   line-height: 1;
   display: flex;
   align-items: center;
   justify-content: center;
+  border-radius: 0;
+}
+
+/* 5. Player List BELOW the Hand (single-line HP/MP/$ pills + right Guardian square) */
+.gf-mobile-portrait .gf-players-col {
+  order: 5;
+  position: static;
+  width: 100%;
+  flex: 1 1 auto;
+  min-height: 68px;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 12px 6px;
+  z-index: 12;
+}
+
+.gf-mobile-portrait .gf-player-slot {
+  width: 100%;
+  max-width: 344px;
+  align-items: stretch;
+  gap: 2px;
+}
+
+.gf-mobile-portrait .gf-player-pill-row {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  width: 100%;
+}
+
+.gf-mobile-portrait .gf-player-pill {
+  flex: 1;
+  min-width: 0;
+  width: auto;
+  min-height: 30px;
+  padding: 3px 10px 3px 8px;
+  border-radius: 999px 4px 4px 999px;
+  background: rgba(245, 248, 248, 0.94);
+  border: 1.5px solid #9ab5b0;
+  display: flex;
+  flex-wrap: nowrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+}
+
+.gf-mobile-portrait .gf-status-dot {
+  width: 10px;
+  height: 10px;
+  flex-shrink: 0;
+}
+
+.gf-mobile-portrait .gf-pill-name {
+  font-size: 15px;
+  font-weight: 900;
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-align: left;
+}
+
+.gf-mobile-portrait .gf-pill-stats {
+  width: auto;
+  flex-shrink: 0;
+  padding-left: 0;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.gf-mobile-portrait .gf-stat-lbl {
+  font-size: 10px;
+}
+
+.gf-mobile-portrait .gf-stat-val {
+  font-size: 14px;
+  font-weight: 900;
+}
+
+.gf-mobile-portrait .gf-mobile-guardian-avatar {
+  display: block;
+  width: 30px;
+  height: 30px;
+  border-radius: 4px;
+  overflow: hidden;
+  border: 1.5px solid var(--gf-bar);
+  background: #ffffff;
+  flex-shrink: 0;
+}
+
+.gf-mobile-portrait .gf-mobile-guardian-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.gf-mobile-portrait .gf-pill-tags {
+  padding-right: 0;
+  justify-content: flex-end;
+  gap: 3px;
+}
+
+.gf-mobile-portrait .gf-pill-tags .gf-mini-tag.guardian {
+  display: none;
+}
+
+.gf-mobile-portrait .gf-mini-tag {
+  font-size: 9px;
+  padding: 0 4px;
+}
+
+.gf-mobile-portrait .gf-guardian-mini-avatar {
+  width: 13px;
+  height: 13px;
+}
+
+.gf-mobile-portrait .gf-boss-hp-bar {
+  width: 100%;
+  height: 6px;
+}
+
+.gf-mobile-portrait .gf-pill-deltas {
+  right: 4px;
+  left: auto;
+  top: -10px;
+  flex-direction: row;
+  gap: 3px;
+}
+
+.gf-mobile-portrait .gf-pill-delta {
+  font-size: 10px;
+  padding: 1px 5px;
+}
+
+/* 6. Centered Milagres Realizados Button + Learned Miracles Row */
+.gf-mobile-portrait .gf-right-bottom-panel {
+  order: 6;
+  position: static;
+  width: 100%;
+  height: auto;
+  padding: 2px 10px 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.gf-mobile-portrait .gf-inspector-slot,
+.gf-mobile-portrait .gf-mini-log {
+  display: none;
+}
+
+.gf-mobile-portrait .gf-mobile-miracles-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+}
+
+.gf-mobile-portrait .gf-mobile-miracles-btn {
+  height: 34px;
+  padding: 0 16px;
+  border-radius: 8px;
+  border: 2px solid #8a9b98;
+  background: rgba(245, 248, 248, 0.96);
+  color: #556666;
+  font-size: 15px;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.08);
+}
+
+.gf-mobile-portrait .gf-miracles-sun {
+  font-size: 17px;
+  line-height: 1;
+}
+
+.gf-mobile-portrait .gf-mobile-speed-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  border: 2px solid #8a9b98;
+  background: rgba(245, 248, 248, 0.96);
+  color: #374151;
+  font-size: 15px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  flex-shrink: 0;
+}
+
+/* Dismissible Floating Card Toast (only shown when tapping un-staged/disabled cards) */
+.gf-mobile-portrait .gf-mobile-inspect-toast {
+  display: block;
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  bottom: 8px;
+  z-index: 35;
+  box-shadow: 0 6px 20px rgba(0, 40, 32, 0.35);
+  border-radius: 8px;
+}
+
+.gf-mobile-portrait .gf-mobile-inspect-toast .gf-detail-card {
+  width: 100%;
+  min-height: 64px;
+  padding: 4px 28px 4px 4px;
+  gap: 6px;
+}
+
+.gf-mobile-portrait .gf-mobile-inspect-toast .gf-detail-art,
+.gf-mobile-portrait .gf-mobile-inspect-toast .gf-detail-art svg {
+  width: 54px;
+  height: 54px;
+}
+
+.gf-mobile-portrait .gf-mobile-inspect-toast .gf-detail-title {
+  min-height: 20px;
+  font-size: 13px;
+}
+
+.gf-mobile-portrait .gf-mobile-inspect-toast .gf-detail-body {
+  min-height: 36px;
+  padding: 3px 5px;
+}
+
+.gf-mobile-portrait .gf-mobile-inspect-toast .gf-detail-desc {
+  font-size: 10.5px;
+  line-height: 1.18;
+}
+
+.gf-mobile-portrait .gf-mobile-inspect-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 1px solid rgba(0, 143, 111, 0.45);
+  background: rgba(255, 255, 255, 0.92);
+  color: var(--gf-bar);
+  font-size: 12px;
+  font-weight: 900;
+  padding: 0;
+  z-index: 3;
 }
 
 .gf-mobile-portrait .gf-block-hint {
@@ -6850,36 +7063,77 @@ button:disabled {
   border-radius: 6px;
 }
 
-/* Mobile Portrait overrides for new gameplay controls */
+/* Mobile Portrait overrides for authentic gameplay controls */
 .gf-mobile-portrait .gf-discard-tile {
-  display: none;
-}
-.gf-mobile-portrait .gf-mobile-discard-btn {
-  display: inline-flex;
+  display: flex;
+  position: absolute;
+  right: 8px;
+  bottom: 5px;
+  left: auto;
+  top: auto;
+  width: 52px;
+  height: 52px;
+  padding: 4px 4px 4px 6px;
+  border-radius: 3px;
+  border: 4px solid #969696;
+  background: #e2e2e2;
   align-items: center;
-  justify-content: center;
-  height: 38px;
-  padding: 0 9px;
-  border-radius: 10px;
-  border: 2px solid #6b7280;
-  background: #e5e7eb;
-  color: #374151;
-  font-size: 11.5px;
-  font-weight: 800;
-  flex-shrink: 0;
-  white-space: nowrap;
+  justify-content: flex-start;
+  flex-direction: column;
+  gap: 2px;
+  z-index: 20;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.18);
 }
-.gf-mobile-portrait .gf-mobile-discard-btn.active {
+.gf-mobile-portrait .gf-discard-tile.active {
   background: #fef9c3;
   border-color: #ca8a04;
-  color: #713f12;
+  box-shadow: 0 0 0 2px #facc15;
+}
+.gf-mobile-portrait .gf-discard-tile.apocalypse {
+  border-color: #991b1b;
+  background: #e5d5d5;
+  padding: 2px;
+  justify-content: center;
+}
+.gf-mobile-portrait .gf-discard-tile .gf-discard-icon {
+  width: 22px;
+  height: 28px;
+  border: 2px solid #777777;
+  background: #efefef;
+  padding: 2px;
+  gap: 2px;
+  align-self: flex-start;
+}
+.gf-mobile-portrait .gf-discard-tile.apocalypse .gf-discard-icon {
+  width: 20px;
+  height: 22px;
+  align-self: center;
+}
+.gf-mobile-portrait .gf-discard-tile .gf-discard-icon span {
+  height: 6px;
+  border: 1.5px solid #888888;
+  background: #dcdcdc;
+}
+.gf-mobile-portrait .gf-discard-tile .gf-discard-lbl {
+  display: none;
+}
+.gf-mobile-portrait .gf-discard-tile.apocalypse .gf-discard-lbl {
+  display: block;
+  font-size: 7.5px;
+  font-weight: 900;
+  color: #7f1d1d;
+  line-height: 1;
 }
 .gf-mobile-portrait .gf-stage-zone {
-  top: 34px;
-  min-height: 120px;
-  max-height: calc(100% - 40px);
-  padding: 2px;
+  top: 36px;
+  bottom: 4px;
+  min-height: 0;
+  max-height: none;
+  height: auto;
+  padding: 3px;
   gap: 3px;
+  border-radius: 8px;
+  background: rgba(235, 255, 252, 0.42);
   overflow-x: hidden;
   overflow-y: auto;
 }
@@ -6892,18 +7146,18 @@ button:disabled {
 }
 .gf-mobile-portrait .gf-stage-zone.left {
   left: 6px;
-  width: calc(50% - 8px);
+  width: calc(50% - 9px);
 }
 .gf-mobile-portrait .gf-stage-zone.right {
   left: auto;
   right: 6px;
-  width: calc(50% - 8px);
+  width: calc(50% - 9px);
 }
 .gf-mobile-portrait .gf-staged-card-wrap {
   width: 100%;
 }
 .gf-mobile-portrait .gf-staged-card-wrap .gf-detail-title {
-  padding-right: 22px;
+  padding-right: 20px;
 }
 .gf-mobile-portrait .gf-inline-trade-card,
 .gf-mobile-portrait .gf-inline-exchange {
@@ -6935,28 +7189,16 @@ button:disabled {
 .gf-mobile-portrait .gf-power-pill.right.forgive,
 .gf-mobile-portrait .gf-power-pill.green-confirm {
   left: auto;
-  font-size: 13.5px;
+  font-size: 15px;
 }
-.gf-mobile-portrait .gf-guide-strip {
-  width: auto;
-}
-.gf-mobile-portrait .gf-inspector-slot {
-  height: 74px;
-  overflow: hidden;
-}
-.gf-mobile-portrait .gf-inspector-slot .gf-detail-card {
-  height: 74px;
-  min-height: 74px;
-  padding: 3px 6px 3px 4px;
-}
-.gf-mobile-portrait .gf-inspector-slot .gf-detail-desc {
-  font-size: 10px;
-  line-height: 1.15;
+.gf-mobile-portrait .gf-hand-strip.defense-special.reflect {
+  background: #e02488;
 }
 .gf-mobile-portrait .gf-performed-tray {
   display: flex;
   flex-direction: row;
   align-items: center;
+  justify-content: center;
   gap: 6px;
   padding: 2px;
   overflow-x: auto;
