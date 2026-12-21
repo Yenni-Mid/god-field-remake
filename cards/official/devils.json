@@ -1,42 +1,52 @@
 [
   {
     "id": "devil_fome",
-    "name": "Demônio da Fome",
-    "originalName": "Famine Devil",
+    "name": "Pequeno Demônio",
+    "originalName": "Small Devil",
     "effect": "drain_hp",
-    "value": 6,
-    "description": "Causa 6 de dano direto no HP do jogador que comprou a carta."
+    "value": 10,
+    "weight": 7,
+    "rateLabel": "7%",
+    "description": "Causa 10 de dano direto e indefensável em quem comprou a carta."
   },
   {
     "id": "devil_ganancia",
-    "name": "Demônio da Ganância",
-    "originalName": "Greed Devil",
-    "effect": "drain_yen",
-    "value": 8,
-    "description": "Rouba até ¥8 do jogador que comprou a carta."
+    "name": "Demônio Médio",
+    "originalName": "Medium Devil",
+    "effect": "drain_hp",
+    "value": 20,
+    "weight": 5,
+    "rateLabel": "5%",
+    "description": "Causa 20 de dano direto e indefensável em quem comprou a carta."
   },
   {
     "id": "devil_praga",
-    "name": "Demônio da Praga",
-    "originalName": "Plague Devil",
-    "effect": "inflict_disease",
-    "value": 1,
-    "description": "Aplica ou agrava doença (Frio → Febre → Inferno → Céu → Convulsão)."
-  },
-  {
-    "id": "devil_vazio",
-    "name": "Demônio do Vazio",
-    "originalName": "Void Devil",
-    "effect": "drain_mp",
-    "value": 5,
-    "description": "Drena até 5 MP do jogador que comprou a carta."
+    "name": "Grande Demônio",
+    "originalName": "Great Devil",
+    "effect": "drain_hp",
+    "value": 30,
+    "weight": 3,
+    "rateLabel": "3%",
+    "description": "Causa 30 de dano direto e indefensável em quem comprou a carta."
   },
   {
     "id": "devil_caos",
-    "name": "Demônio do Caos",
-    "originalName": "Chaos Devil",
+    "name": "Travesso",
+    "originalName": "Trickster",
     "effect": "discard_random",
     "value": 2,
-    "description": "Destrói até 2 cartas aleatórias da mão do jogador."
+    "weight": 5,
+    "rateLabel": "5%",
+    "description": "Descarta 2 cartas aleatórias da mão de quem comprou a carta."
+  },
+  {
+    "id": "devil_vazio",
+    "name": "Fada da Graça",
+    "originalName": "Grace Fairy",
+    "effect": "grace_fairy",
+    "value": 10,
+    "weight": 5,
+    "rateLabel": "5%",
+    "description": "Uma bênção rara no Apocalipse! Concede +10 HP, +10 MP ou +¥10 aleatoriamente."
   }
 ]

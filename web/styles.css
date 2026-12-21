@@ -6327,6 +6327,153 @@ button:disabled {
   height: auto;
 }
 
+.gf-playfield.apocalypse {
+  background:
+    radial-gradient(ellipse 460px 240px at 18% 24%, rgba(220, 38, 38, 0.36) 0%, transparent 72%),
+    radial-gradient(ellipse 420px 240px at 80% 30%, rgba(126, 34, 206, 0.38) 0%, transparent 72%),
+    radial-gradient(ellipse 520px 280px at 50% 80%, rgba(153, 27, 27, 0.44) 0%, transparent 75%),
+    linear-gradient(180deg, #3b0a18 0%, #5c1222 48%, #2e0712 100%);
+}
+
+.gf-pray-btn.apocalypse {
+  background: #991b1b;
+  color: #fef08a;
+  font-size: 18px;
+  border: 2px solid #facc15;
+}
+
+.gf-pray-btn.apocalypse:hover:not(:disabled) {
+  background: #b91c1c;
+}
+
+.gf-devil-stage.blessing .gf-devil-backdrop {
+  background: radial-gradient(circle at 50% 44%, rgba(254, 249, 195, 0.92) 0%, rgba(250, 204, 21, 0.45) 45%, rgba(16, 185, 129, 0.25) 100%);
+}
+
+.gf-devil-stage.blessing .gf-devil-caption {
+  background: rgba(254, 252, 232, 0.97);
+  border-color: #eab308;
+  color: #713f12;
+}
+
+.gf-devil-stage.blessing .gf-devil-kicker {
+  color: #0f766e;
+}
+
+.gf-devil-stage.blessing .gf-devil-name {
+  color: #b45309;
+}
+
+.gf-devil-stage.blessing .gf-devil-sub {
+  color: #365314;
+}
+
+.gf-guardian-leave-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 16px;
+  border-radius: 14px;
+  background: rgba(241, 245, 249, 0.96);
+  border: 3px solid #64748b;
+  box-shadow: 0 8px 22px rgba(15, 23, 42, 0.28);
+  max-width: 440px;
+}
+
+.gf-guardian-leave-avatar {
+  width: 56px;
+  height: 56px;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 2px solid #64748b;
+  filter: grayscale(0.85) opacity(0.75);
+  flex-shrink: 0;
+}
+
+.gf-guardian-leave-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.gf-guardian-leave-tag {
+  font-size: 13px;
+  font-weight: 900;
+  color: #b91c1c;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.gf-guardian-atk-card {
+  box-shadow: 0 0 0 3px #facc15, 0 6px 16px rgba(0, 0, 0, 0.28);
+}
+
+.gf-guardian-portrait-frame {
+  width: 240px;
+  height: 240px;
+}
+
+.gf-guardian-moves-list {
+  width: 100%;
+  background: rgba(255, 255, 255, 0.88);
+  border: 2px solid rgba(0, 143, 111, 0.35);
+  border-radius: 10px;
+  padding: 6px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.gf-guardian-moves-hdr {
+  font-size: 11px;
+  font-weight: 900;
+  color: var(--gf-bar);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  border-bottom: 1px solid rgba(0, 143, 111, 0.2);
+  padding-bottom: 3px;
+  margin-bottom: 2px;
+}
+
+.gf-guardian-move-row {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  align-items: center;
+  gap: 6px;
+  font-size: 11.5px;
+  line-height: 1.2;
+}
+
+.gf-gm-name {
+  font-weight: 800;
+  color: #1f2937;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.gf-gm-desc {
+  font-weight: 600;
+  color: #475569;
+  font-size: 10.5px;
+  white-space: nowrap;
+}
+
+.gf-gm-pct {
+  font-weight: 900;
+  color: #0f766e;
+  background: #ccfbf1;
+  border-radius: 999px;
+  padding: 1px 6px;
+  font-size: 10px;
+}
+
+.gf-mobile-portrait .gf-guardian-portrait-frame {
+  width: 180px;
+  height: 180px;
+}
+
 .gf-mobile-portrait .gf-winner-card {
   min-width: 0;
   max-width: calc(100% - 20px);

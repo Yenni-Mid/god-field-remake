@@ -6,6 +6,7 @@ import {
   type Rng
 } from "./types";
 import { appendLog, drawCard } from "./deck";
+import { maybeDismissGuardianOnDamage } from "./guardians";
 import { pickRandom } from "./rng";
 import { applyDisease, applyTacticalStatus, cureAllStatuses } from "./status";
 
@@ -32,7 +33,9 @@ export function triggerPhenomenon(
   switch (phenomenon.effect) {
     case "tornado": {
       for (const p of alive) {
+        const before = p.hp;
         p.hp = p.isBoss ? Math.max(20, Math.floor(p.hp * 0.5)) : 1;
+        if (p.hp < before) maybeDismissGuardianOnDamage(state, p, registry, rng);
       }
       break;
     }
@@ -96,7 +99,9 @@ export function triggerPhenomenon(
     }
     case "meteor_shower": {
       for (const p of alive) {
+        const before = p.hp;
         p.hp = Math.max(1, p.hp - 6);
+        if (p.hp < before) maybeDismissGuardianOnDamage(state, p, registry, rng);
       }
       break;
     }
@@ -129,7 +134,9 @@ export function triggerPhenomenon(
     }
     case "volcanic_eruption": {
       for (const p of alive) {
+        const before = p.hp;
         p.hp = Math.max(1, p.hp - 5);
+        if (p.hp < before) maybeDismissGuardianOnDamage(state, p, registry, rng);
         applyDisease(state, p, "fever");
       }
       break;
@@ -143,7 +150,9 @@ export function triggerPhenomenon(
     }
     case "blood_moon": {
       for (const p of alive) {
+        const before = p.hp;
         p.hp = Math.max(1, p.hp - 4);
+        if (p.hp < before) maybeDismissGuardianOnDamage(state, p, registry, rng);
         applyTacticalStatus(state, p, "flash");
       }
       break;

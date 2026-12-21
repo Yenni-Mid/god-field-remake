@@ -4,53 +4,101 @@
     "name": "Guardião da Fênix",
     "originalName": "Phoenix Guardian",
     "element": "fire",
+    "domain": "Cinzas",
     "effect": "heal_and_burn",
     "value": 3,
-    "description": "Cura 3 HP do portador e causa 3 de dano de Fogo ao oponente."
+    "description": "Alterna curas de renascimento e labaredas defendíveis de Fogo.",
+    "moves": [
+      { "name": "Brasa Vital", "weight": 30, "kind": "heal_hp", "value": 4 },
+      { "name": "Pena Flamejante", "weight": 25, "kind": "attack", "power": 4, "element": "fire", "accuracy": 100 },
+      { "name": "Chama Purificadora", "weight": 20, "kind": "cleanse_or_heal", "value": 5 },
+      { "name": "Voo Incandescente", "weight": 15, "kind": "attack", "power": 5, "element": "fire", "accuracy": 75, "aoe": true },
+      { "name": "Renascimento", "weight": 10, "kind": "heal_hp_mp", "value": 6 }
+    ]
   },
   {
     "id": "custom_guard_aurora",
     "name": "Guardião da Aurora",
     "originalName": "Aurora Guardian",
     "element": "light",
+    "domain": "Alvorada",
     "effect": "grant_adrenaline",
     "value": 3,
-    "description": "Concede Adrenalina e restaura 3 HP ao seu portador."
+    "description": "Concede Adrenalina, restaura vigor e dispara raios de Luz.",
+    "moves": [
+      { "name": "Alvorada", "weight": 30, "kind": "heal_hp", "value": 4 },
+      { "name": "Impulso Solar", "weight": 25, "kind": "grant_adrenaline", "value": 3 },
+      { "name": "Centelha Dourada", "weight": 20, "kind": "attack", "power": 3, "element": "light", "accuracy": 75 },
+      { "name": "Brilho Cegante", "weight": 15, "kind": "inflict_status", "status": "flash" },
+      { "name": "Raio da Aurora", "weight": 10, "kind": "attack", "power": 5, "element": "light", "accuracy": 75, "drain": true }
+    ]
   },
   {
     "id": "custom_guard_glaciar",
     "name": "Guardião do Glaciar",
     "originalName": "Glacier Guardian",
     "element": "water",
+    "domain": "Gelo",
     "effect": "inflict_fog_and_mp",
     "value": 3,
-    "description": "Aplica Névoa no oponente e restaura 3 MP do portador."
+    "description": "Restaura MP, aplica Névoa/Frio e dispara golpes de Água.",
+    "moves": [
+      { "name": "Geada Serena", "weight": 30, "kind": "heal_mp", "value": 4 },
+      { "name": "Névoa Polar", "weight": 25, "kind": "inflict_status", "status": "fog" },
+      { "name": "Estalactite", "weight": 20, "kind": "attack", "power": 4, "element": "water", "accuracy": 75 },
+      { "name": "Sopro Ártico", "weight": 15, "kind": "inflict_disease", "status": "cold" },
+      { "name": "Nevasca Glacial", "weight": 10, "kind": "attack", "power": 5, "element": "water", "accuracy": 75, "aoe": true }
+    ]
   },
   {
     "id": "custom_guard_gaia",
     "name": "Guardião de Gaia",
     "originalName": "Gaia Guardian",
     "element": "earth",
+    "domain": "Riqueza",
     "effect": "heal_owner_hp_yen",
     "value": 4,
-    "description": "Recupera 4 HP e concede ¥6 ao seu portador."
+    "description": "Fortalece seu portador com HP, ¥ e golpes sísmicos.",
+    "moves": [
+      { "name": "Seiva Mineral", "weight": 30, "kind": "heal_hp", "value": 4 },
+      { "name": "Veio de Ouro", "weight": 25, "kind": "gain_yen", "value": 8 },
+      { "name": "Rocha Guardiã", "weight": 20, "kind": "attack", "power": 5, "element": "earth", "accuracy": 100 },
+      { "name": "Pedágio Sísmico", "weight": 15, "kind": "steal_yen", "value": 6 },
+      { "name": "Colosso de Gaia", "weight": 10, "kind": "attack", "power": 8, "element": "earth", "accuracy": 75 }
+    ]
   },
   {
     "id": "custom_guard_silva",
     "name": "Guardião da Floresta",
     "originalName": "Forest Guardian",
     "element": "wood",
+    "domain": "Selva",
     "effect": "drain_opponent_hp",
     "value": 4,
-    "description": "Drena 4 HP do oponente que agiu para o seu portador."
+    "description": "Drena HP dos rivais com ataques de Madeira e esporos.",
+    "moves": [
+      { "name": "Vinhas", "weight": 30, "kind": "attack", "power": 3, "element": "wood", "accuracy": 100, "drain": true },
+      { "name": "Seiva Verde", "weight": 25, "kind": "heal_hp", "value": 5 },
+      { "name": "Esporos", "weight": 20, "kind": "inflict_status", "status": "dream" },
+      { "name": "Dreno Ancestral", "weight": 15, "kind": "drain_hp", "value": 4 },
+      { "name": "Fúria da Mata", "weight": 10, "kind": "attack", "power": 4, "element": "wood", "accuracy": 75, "aoe": true }
+    ]
   },
   {
     "id": "custom_guard_eclipse",
     "name": "Guardião do Eclipse",
     "originalName": "Eclipse Guardian",
     "element": "dark",
+    "domain": "Silêncio",
     "effect": "inflict_silence_opponent",
     "value": 1,
-    "description": "Silencia os milagres do oponente que acabou de agir."
+    "description": "Silencia milagres rivais, aplica Névoa e golpeia com Trevas.",
+    "moves": [
+      { "name": "Selo Lunar", "weight": 30, "kind": "inflict_status", "status": "silence" },
+      { "name": "Penumbra", "weight": 25, "kind": "inflict_status", "status": "fog" },
+      { "name": "Lança Sombria", "weight": 20, "kind": "attack", "power": 2, "element": "dark", "accuracy": 50 },
+      { "name": "Eclipse Parcial", "weight": 15, "kind": "heal_mp", "value": 4 },
+      { "name": "Corte do Eclipse", "weight": 10, "kind": "attack", "power": 4, "element": "dark", "accuracy": 35 }
+    ]
   }
 ]

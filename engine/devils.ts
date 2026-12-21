@@ -1,13 +1,26 @@
 import {
   DEVIL_TRIGGER_CHANCE,
   type CardRegistry,
+  type DevilDefinition,
   type GameState,
   type PlayerState,
   type Rng
 } from "./types";
 import { appendLog } from "./deck";
-import { pickRandom } from "./rng";
+import { maybeDismissGuardianOnDamage } from "./guardians";
 import { applyDisease, applyTacticalStatus, markKoIfDead } from "./status";
+
+function pickWeightedDevil(devils: DevilDefinition[], rng: Rng): DevilDefinition | null {
+  if (devils.length === 0) return null;
+  const totalWeight = devils.reduce((sum, d) => sum + (d.weight ?? 1), 0);
+  if (totalWeight <= 0) return devils[0];
+  let roll = rng() * totalWeight;
+  for (const d of devils) {
+    roll -= d.weight ?? 1;
+    if (roll < 0) return d;
+  }
+  return devils[devils.length - 1];
+}
 
 export function maybeTriggerDevil(
   state: GameState,
@@ -28,19 +41,51 @@ export function maybeTriggerDevil(
     return;
   }
 
-  const devil = pickRandom(registry.devils, rng);
+  const devil = pickWeightedDevil(registry.devils, rng);
   if (!devil) return;
 
   switch (devil.effect) {
+    case "grace_fairy": {
+      const stats = ["hp", "mp", "yen"] as const;
+      const stat = stats[Math.floor(rng() * stats.length)];
+      if (stat === "hp") {
+        player.hp += devil.value;
+        appendLog(
+          state,
+          "devil",
+          `FADA DA GRAÇA: ${devil.name} abençoou ${player.name} com +${devil.value} HP!`,
+          { playerId: player.id, devilId: devil.id, amount: devil.value, stat, isBlessing: true }
+        );
+      } else if (stat === "mp") {
+        player.mp += devil.value;
+        appendLog(
+          state,
+          "devil",
+          `FADA DA GRAÇA: ${devil.name} abençoou ${player.name} com +${devil.value} MP!`,
+          { playerId: player.id, devilId: devil.id, amount: devil.value, stat, isBlessing: true }
+        );
+      } else {
+        player.yen += devil.value;
+        appendLog(
+          state,
+          "devil",
+          `FADA DA GRAÇA: ${devil.name} abençoou ${player.name} com +¥${devil.value}!`,
+          { playerId: player.id, devilId: devil.id, amount: devil.value, stat, isBlessing: true }
+        );
+      }
+      break;
+    }
     case "drain_hp": {
       player.hp -= devil.value;
       appendLog(
         state,
         "devil",
-        `DEMÔNIO: ${devil.name} atacou ${player.name} e causou ${devil.value} de dano!`,
+        `DEMÔNIO: ${devil.name} atacou ${player.name} e causou ${devil.value} de dano indefensável!`,
         { playerId: player.id, devilId: devil.id, amount: devil.value }
       );
-      markKoIfDead(state, player, devil.name);
+      if (!markKoIfDead(state, player, devil.name)) {
+        maybeDismissGuardianOnDamage(state, player, registry, rng);
+      }
       break;
     }
     case "drain_yen": {
@@ -84,7 +129,7 @@ export function maybeTriggerDevil(
       appendLog(
         state,
         "devil",
-        `DEMÔNIO: ${devil.name} destruiu ${count} carta(s) da mão de ${player.name}!`,
+        `DEMÔNIO: ${devil.name} descartou ${count} carta(s) da mão de ${player.name}!`,
         { playerId: player.id, devilId: devil.id, amount: count }
       );
       break;
@@ -110,7 +155,9 @@ export function maybeTriggerDevil(
         { playerId: player.id, devilId: devil.id, amount: devil.value }
       );
       applyTacticalStatus(state, player, "flash");
-      markKoIfDead(state, player, devil.name);
+      if (!markKoIfDead(state, player, devil.name)) {
+        maybeDismissGuardianOnDamage(state, player, registry, rng);
+      }
       break;
     }
     case "inflict_dream_discard": {
@@ -138,7 +185,9 @@ export function maybeTriggerDevil(
         `DEMÔNIO: ${devil.name} devorou ${devil.value} HP e ${lostMp} MP de ${player.name}!`,
         { playerId: player.id, devilId: devil.id, amount: devil.value }
       );
-      markKoIfDead(state, player, devil.name);
+      if (!markKoIfDead(state, player, devil.name)) {
+        maybeDismissGuardianOnDamage(state, player, registry, rng);
+      }
       break;
     }
     case "inflict_fog_yen": {

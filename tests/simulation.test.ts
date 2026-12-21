@@ -15,8 +15,8 @@ function runSimulationSuite(
   let totalGames = 0;
 
   const configs = [
-    { count: 2, seedStart: 1, games: 12 },
-    { count: 4, seedStart: 100, games: 10 }
+    { count: 2, seedStart: 1, games: 14 },
+    { count: 4, seedStart: 100, games: 12 }
   ];
 
   for (const cfg of configs) {

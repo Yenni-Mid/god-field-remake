@@ -8,7 +8,7 @@ import {
 import { applyAction, createGame, getPlayerView } from "../engine/game";
 import { createSeededRng } from "../engine/rng";
 import { applyDisease } from "../engine/status";
-import { triggerOpponentsGuardians } from "../engine/guardians";
+import { maybeDismissGuardianOnDamage, triggerOpponentsGuardians } from "../engine/guardians";
 import { triggerPhenomenon } from "../engine/phenomena";
 import { maybeTriggerDevil } from "../engine/devils";
 import type { GameState } from "../engine/types";
@@ -392,7 +392,7 @@ describe("Diseases, trades, guardians, phenomena, and sanitization", () => {
     expect(bEnd.state.players[0].yen).toBe(12);
     expect(bEnd.state.players[1].yen).toBe(28);
 
-    // Guardian trigger at rng = 0.1 (< 0.25)
+    // Authentic God Field Guardian trigger at rng = 0.1 (< 0.25) -> defendable attack!
     const gState = createGame(
       [
         { id: "p1", name: "Alice" },
@@ -402,8 +402,18 @@ describe("Diseases, trades, guardians, phenomena, and sanitization", () => {
       rng
     );
     gState.players[1].guardianId = "guard_fogo";
-    triggerOpponentsGuardians(gState, "p1", registry, () => 0.1);
-    expect(gState.players[0].hp).toBe(35);
+    const gPending = triggerOpponentsGuardians(gState, "p1", registry, () => 0.1);
+    expect(gPending).not.toBeNull();
+    expect(gPending?.guardianId).toBe("guard_fogo");
+    expect(gPending?.element).toBe("fire");
+    expect(gPending?.currentDefenderId).toBe("p1");
+
+    // 10% Guardian dismissal on taking HP damage
+    expect(maybeDismissGuardianOnDamage(gState, gState.players[1], registry, () => 0.5)).toBe(false);
+    expect(gState.players[1].guardianId).toBe("guard_fogo");
+    expect(maybeDismissGuardianOnDamage(gState, gState.players[1], registry, () => 0.05)).toBe(true);
+    expect(gState.players[1].guardianId).toBeNull();
+    gState.players[1].guardianId = "guard_fogo";
 
     // Phenomena
     triggerPhenomenon(gState, registry, rng, "phen_tornado");
@@ -1155,10 +1165,64 @@ describe("Teams mode, Boss Raid, and match statistics", () => {
     expect(r4.state.players[2].yen).toBe(0);
   });
 
-  it("triggers custom expansion Devils, Guardians, and Phenomena effects accurately", () => {
+  it("executes authentic God Field Guardians (defendable/reflectable attacks + moves) and Apocalypse Devils (10/20/30, Trickster, Grace Fairy)", () => {
     const rng = createSeededRng(404);
 
-    // 1. Custom Devils: custom_devil_inveja (silence + -3 MP) & custom_devil_gula (-4 HP, -4 MP)
+    // 1. Official Mars Guardian attack enters awaiting_defense & can be reflected with Super Mirror!
+    const marsState = createGame(
+      [
+        { id: "p1", name: "Alice" },
+        { id: "p2", name: "Bob" }
+      ],
+      registry,
+      rng
+    );
+    marsState.players[1].guardianId = "guard_fogo";
+    const [mirUid] = setHand(marsState, "p1", ["off_super_espelho"]);
+    const gPending = triggerOpponentsGuardians(marsState, "p1", registry, () => 0.1);
+    expect(gPending).not.toBeNull();
+    expect(gPending?.guardianMoveName).toBe("Sussurro de Fogo");
+    marsState.pendingAction = gPending;
+    marsState.phase = "awaiting_defense";
+    const bounced = applyAction(
+      marsState,
+      { type: "defend", playerId: "p1", cardUids: [mirUid] },
+      registry,
+      () => 0.99
+    );
+    expect(bounced.ok).toBe(true);
+    if (!bounced.ok) return;
+    expect(bounced.state.pendingAction?.currentDefenderId).toBe("p2");
+    expect(bounced.state.pendingAction?.guardianId).toBe("guard_fogo");
+
+    // 2. Official Apocalypse Devils: Small (10), Medium (20), Great (30), Trickster (-2 cards), Grace Fairy (+10 HP/MP/¥)
+    const testOfficialDevil = (id: string) => {
+      const st = createGame(
+        [
+          { id: "p1", name: "Alice" },
+          { id: "p2", name: "Bob" }
+        ],
+        registry,
+        rng,
+        { apocalypseTurn: 1 }
+      );
+      const reg = { ...registry, devils: registry.devils.filter((d) => d.id === id) };
+      st.players[0].hp = 40;
+      st.players[0].mp = 10;
+      st.players[0].yen = 20;
+      setHand(st, "p1", ["off_espada_ferro", "off_escudo_couro", "off_clava_bronze"]);
+      maybeTriggerDevil(st, st.players[0], reg, () => 0.01);
+      return st;
+    };
+
+    expect(testOfficialDevil("devil_fome").players[0].hp).toBe(30);
+    expect(testOfficialDevil("devil_ganancia").players[0].hp).toBe(20);
+    expect(testOfficialDevil("devil_praga").players[0].hp).toBe(10);
+    expect(testOfficialDevil("devil_caos").players[0].hand.length).toBe(1);
+    const fairy = testOfficialDevil("devil_vazio").players[0];
+    expect(fairy.hp + fairy.mp + fairy.yen).toBe(80); // 40+10+20 + 10 blessing!
+
+    // 3. Custom Devils: custom_devil_inveja (silence + -3 MP) & custom_devil_gula (-4 HP, -4 MP)
     const dState = createGame(
       [
         { id: "p1", name: "Alice" },
@@ -1182,7 +1246,7 @@ describe("Teams mode, Boss Raid, and match statistics", () => {
     expect(dState.players[0].hp).toBe(36);
     expect(dState.players[0].mp).toBe(3);
 
-    // 2. Custom Guardians: custom_guard_fenix (+3 HP owner, -3 HP opponent) & custom_guard_silva (drain 4 HP)
+    // 4. Custom Guardians: custom_guard_fenix (first move Brasa Vital +4 HP at rng=0.05) & custom_guard_silva (first move Vinhas ATK3 defendable)
     const gState = createGame(
       [
         { id: "p1", name: "Alice" },
@@ -1194,16 +1258,17 @@ describe("Teams mode, Boss Raid, and match statistics", () => {
     gState.players[0].hp = 30;
     gState.players[1].hp = 20;
     gState.players[1].guardianId = "custom_guard_fenix";
-    triggerOpponentsGuardians(gState, "p1", fullRegistry, () => 0.05);
-    expect(gState.players[1].hp).toBe(23);
-    expect(gState.players[0].hp).toBe(27);
+    const fRes = triggerOpponentsGuardians(gState, "p1", fullRegistry, () => 0.05);
+    expect(fRes).toBeNull();
+    expect(gState.players[1].hp).toBe(24);
 
     gState.players[1].guardianId = "custom_guard_silva";
-    triggerOpponentsGuardians(gState, "p1", fullRegistry, () => 0.05);
-    expect(gState.players[1].hp).toBe(27);
-    expect(gState.players[0].hp).toBe(23);
+    const sRes = triggerOpponentsGuardians(gState, "p1", fullRegistry, () => 0.05);
+    expect(sRes).not.toBeNull();
+    expect(sRes?.guardianMoveName).toBe("Vinhas");
+    expect(sRes?.power).toBe(3);
 
-    // 3. Custom Phenomena: custom_phen_aurora_boreal (+8 MP & cleanse) & custom_phen_equilibrio_cosmico (avg HP min 10)
+    // 5. Custom Phenomena: custom_phen_aurora_boreal (+8 MP & cleanse) & custom_phen_equilibrio_cosmico (avg HP min 10)
     const pState = createGame(
       [
         { id: "p1", name: "Alice" },

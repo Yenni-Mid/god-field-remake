@@ -187,7 +187,8 @@ function finishTurn(
   state: GameState,
   actingPlayerId: string,
   registry: CardRegistry,
-  rng: Rng
+  rng: Rng,
+  skipGuardians = false
 ): void {
   if (state.stats[actingPlayerId]) {
     state.stats[actingPlayerId].turnsPlayed += 1;
@@ -195,9 +196,17 @@ function finishTurn(
   checkBossPhaseTransition(state, registry, rng);
   if (checkVictory(state)) return;
 
-  triggerOpponentsGuardians(state, actingPlayerId, registry, rng);
-  checkBossPhaseTransition(state, registry, rng);
-  if (checkVictory(state)) return;
+  if (!skipGuardians) {
+    const guardianPending = triggerOpponentsGuardians(state, actingPlayerId, registry, rng);
+    checkBossPhaseTransition(state, registry, rng);
+    if (checkVictory(state)) return;
+    if (guardianPending) {
+      state.pendingAction = guardianPending;
+      state.phase = "awaiting_defense";
+      state.lastResolution = null;
+      return;
+    }
+  }
 
   const acting = state.players.find((p) => p.id === actingPlayerId);
   if (acting) {
@@ -228,7 +237,7 @@ function finishTurn(
       );
     }
 
-    tickStartOfTurnStatuses(state, candidate, rng);
+    tickStartOfTurnStatuses(state, candidate, rng, registry);
     if (checkVictory(state)) return;
 
     if (!candidate.alive) {
@@ -279,8 +288,9 @@ function advanceDefenseQueueOrFinishTurn(
   }
 
   const actorId = state.currentPlayerId;
+  const wasGuardianAction = Boolean(pending.guardianId);
   state.pendingAction = null;
-  finishTurn(state, actorId, registry, rng);
+  finishTurn(state, actorId, registry, rng, wasGuardianAction);
 }
 
 function findPlayer(state: GameState, playerId: string): PlayerState | undefined {

@@ -2,91 +2,169 @@
   {
     "id": "guard_fogo",
     "name": "Guardião de Marte",
-    "originalName": "Mars Guardian",
+    "originalName": "Mars God",
     "element": "fire",
-    "effect": "damage_opponent",
+    "domain": "Fogo",
+    "effect": "damage_all_opponents",
     "value": 5,
-    "description": "Causa 5 de dano de Fogo ao oponente que acabou de agir."
+    "description": "Ataques em área de Fogo (75% precisão) que podem ser defendidos ou refletidos.",
+    "moves": [
+      { "name": "Sussurro de Fogo", "weight": 30, "kind": "attack", "power": 3, "element": "fire", "accuracy": 75, "aoe": true },
+      { "name": "Murmúrio de Fogo", "weight": 25, "kind": "attack", "power": 4, "element": "fire", "accuracy": 75, "aoe": true },
+      { "name": "Fala de Fogo", "weight": 20, "kind": "attack", "power": 5, "element": "fire", "accuracy": 75, "aoe": true },
+      { "name": "Rugido de Fogo", "weight": 15, "kind": "attack", "power": 6, "element": "fire", "accuracy": 75, "aoe": true },
+      { "name": "Grito de Fogo", "weight": 10, "kind": "attack", "power": 7, "element": "fire", "accuracy": 75, "aoe": true }
+    ]
   },
   {
     "id": "guard_agua",
     "name": "Guardião de Mercúrio",
-    "originalName": "Mercury Guardian",
+    "originalName": "Mercury God",
     "element": "water",
-    "effect": "heal_owner_hp",
-    "value": 5,
-    "description": "Recupera 5 HP do seu portador."
+    "domain": "Água",
+    "effect": "damage_opponent",
+    "value": 3,
+    "description": "Golpes de Água que podem envolver o alvo em Névoa.",
+    "moves": [
+      { "name": "Garoa", "weight": 30, "kind": "attack", "power": 1, "element": "water", "accuracy": 50, "onHitStatus": "fog" },
+      { "name": "Hálito Nebuloso", "weight": 25, "kind": "attack", "power": 2, "element": "water", "accuracy": 100, "onHitStatus": "fog" },
+      { "name": "Respingo", "weight": 20, "kind": "attack", "power": 3, "element": "water", "accuracy": 50 },
+      { "name": "Bolha", "weight": 15, "kind": "attack", "power": 3, "element": "water", "accuracy": 100 },
+      { "name": "Granizo", "weight": 10, "kind": "attack", "power": 6, "element": "water", "accuracy": 50 }
+    ]
   },
   {
     "id": "guard_madeira",
     "name": "Guardião de Júpiter",
-    "originalName": "Jupiter Guardian",
+    "originalName": "Jupiter God",
     "element": "wood",
-    "effect": "heal_owner_mp",
-    "value": 4,
-    "description": "Recupera 4 MP do seu portador."
+    "domain": "Madeira",
+    "effect": "inflict_dream",
+    "value": 2,
+    "description": "Ataques de Madeira, drenagem de HP e Sonho.",
+    "moves": [
+      { "name": "Galho", "weight": 30, "kind": "attack", "power": 1, "element": "wood", "accuracy": 100 },
+      { "name": "Raiz", "weight": 25, "kind": "attack", "power": 2, "element": "wood", "accuracy": 100 },
+      { "name": "Tentáculo", "weight": 20, "kind": "attack", "power": 1, "element": "wood", "accuracy": 75, "drain": true },
+      { "name": "Folha de Outono", "weight": 15, "kind": "inflict_status", "status": "dream" },
+      { "name": "Dança das Folhas", "weight": 10, "kind": "attack", "power": 2, "element": "wood", "accuracy": 75, "onHitStatus": "dream" }
+    ]
   },
   {
     "id": "guard_terra",
     "name": "Guardião de Saturno",
-    "originalName": "Saturn Guardian",
+    "originalName": "Saturn God",
     "element": "earth",
-    "effect": "steal_yen",
-    "value": 8,
-    "description": "Concede ¥8 ao portador e rouba até ¥4 do oponente que agiu."
-  },
-  {
-    "id": "guard_luz",
-    "name": "Guardião de Vênus",
-    "originalName": "Venus Guardian",
-    "element": "light",
-    "effect": "cleanse_or_heal",
-    "value": 4,
-    "description": "Cura doenças e status do portador, ou restaura 4 HP se ele estiver limpo."
-  },
-  {
-    "id": "guard_trevas",
-    "name": "Guardião de Plutão",
-    "originalName": "Pluto Guardian",
-    "element": "dark",
-    "effect": "inflict_disease",
-    "value": 1,
-    "description": "Aplica ou agrava uma doença no oponente que acabou de agir."
-  },
-  {
-    "id": "guard_sol",
-    "name": "Guardião do Sol",
-    "originalName": "Sun Guardian",
-    "element": "light",
-    "effect": "heal_owner_hp_mp",
+    "domain": "Terra",
+    "effect": "damage_opponent",
     "value": 6,
-    "description": "Restaura 6 HP e 3 MP do seu portador."
-  },
-  {
-    "id": "guard_lua",
-    "name": "Guardião da Lua",
-    "originalName": "Moon Guardian",
-    "element": "dark",
-    "effect": "inflict_dream",
-    "value": 1,
-    "description": "Envolve o oponente que agiu em Sonho."
+    "description": "Golpes pesados de Terra em alvo único (até ATK 15!).",
+    "moves": [
+      { "name": "Pedrinha", "weight": 30, "kind": "attack", "power": 2, "element": "earth", "accuracy": 100 },
+      { "name": "Pedra", "weight": 25, "kind": "attack", "power": 4, "element": "earth", "accuracy": 100 },
+      { "name": "Pedregulho", "weight": 20, "kind": "attack", "power": 6, "element": "earth", "accuracy": 100 },
+      { "name": "Investida", "weight": 15, "kind": "attack", "power": 9, "element": "earth", "accuracy": 100 },
+      { "name": "Machado de Diamante", "weight": 10, "kind": "attack", "power": 15, "element": "earth", "accuracy": 100 }
+    ]
   },
   {
     "id": "guard_urano",
     "name": "Guardião de Urano",
-    "originalName": "Uranus Guardian",
-    "element": "wood",
-    "effect": "draw_owner_card",
+    "originalName": "Uranus God",
+    "element": "light",
+    "domain": "Luz",
+    "effect": "damage_opponent",
+    "value": 4,
+    "description": "Ataques de Luz (só Super Espelho bloqueia!), Clarão e drenagem.",
+    "moves": [
+      { "name": "Piscar", "weight": 30, "kind": "attack", "power": 2, "element": "light", "accuracy": 100 },
+      { "name": "Choque", "weight": 25, "kind": "attack", "power": 4, "element": "light", "accuracy": 50 },
+      { "name": "Relâmpago", "weight": 20, "kind": "attack", "power": 5, "element": "light", "accuracy": 50, "onHitStatus": "flash" },
+      { "name": "Halo Divino", "weight": 15, "kind": "inflict_status", "status": "flash" },
+      { "name": "Luz Sagrada", "weight": 10, "kind": "attack", "power": 4, "element": "light", "accuracy": 100, "drain": true }
+    ]
+  },
+  {
+    "id": "guard_trevas",
+    "name": "Guardião de Plutão",
+    "originalName": "Pluto God",
+    "element": "dark",
+    "domain": "Trevas",
+    "effect": "inflict_disease",
     "value": 1,
-    "description": "Presenteia o portador com 1 carta aleatória."
+    "description": "Golpes fatais de Trevas (1+ dano = KO) e doenças.",
+    "moves": [
+      { "name": "Presságio", "weight": 30, "kind": "inflict_disease", "status": "cold" },
+      { "name": "Sombra Fria", "weight": 25, "kind": "attack", "power": 2, "element": "dark", "accuracy": 50 },
+      { "name": "Nuvem Sombria", "weight": 20, "kind": "inflict_disease", "status": "fever" },
+      { "name": "Toque Abissal", "weight": 15, "kind": "attack", "power": 3, "element": "dark", "accuracy": 50 },
+      { "name": "Ceifa do Submundo", "weight": 10, "kind": "attack", "power": 5, "element": "dark", "accuracy": 25 }
+    ]
   },
   {
     "id": "guard_netuno",
     "name": "Guardião de Netuno",
-    "originalName": "Neptune Guardian",
+    "originalName": "Neptune God",
     "element": "water",
-    "effect": "damage_all_opponents",
-    "value": 4,
-    "description": "Causa 4 de dano de Água em todos os oponentes."
+    "domain": "Cura",
+    "effect": "heal_owner_hp",
+    "value": 5,
+    "description": "Apoio puro: restaura HP/MP e purifica doenças e status.",
+    "moves": [
+      { "name": "Som das Ondas", "weight": 30, "kind": "cleanse_or_heal", "value": 3 },
+      { "name": "Caldo do Mar", "weight": 25, "kind": "heal_hp", "value": 5 },
+      { "name": "Brisa Marinha", "weight": 20, "kind": "heal_mp", "value": 4 },
+      { "name": "Maré Serena", "weight": 15, "kind": "heal_hp", "value": 8 },
+      { "name": "Fonte Oceânica", "weight": 10, "kind": "heal_hp_mp", "value": 6 }
+    ]
+  },
+  {
+    "id": "guard_luz",
+    "name": "Guardião de Vênus",
+    "originalName": "Venus God",
+    "element": "light",
+    "domain": "Dinheiro",
+    "effect": "steal_yen",
+    "value": 8,
+    "description": "Manipula ¥ com ganhos, multas e até um suborno arriscado!",
+    "moves": [
+      { "name": "Troco Espalhado", "weight": 30, "kind": "gain_yen", "value": 5 },
+      { "name": "Presentinho", "weight": 25, "kind": "gain_yen", "value": 8 },
+      { "name": "Multa", "weight": 20, "kind": "steal_yen", "value": 6 },
+      { "name": "Suborno", "weight": 15, "kind": "gift_opponent_yen", "value": 5 },
+      { "name": "Joia Luxuosa", "weight": 10, "kind": "gain_yen", "value": 15 }
+    ]
+  },
+  {
+    "id": "guard_sol",
+    "name": "Guardião da Terra",
+    "originalName": "Earth God",
+    "element": "earth",
+    "domain": "Artefatos",
+    "effect": "draw_owner_card",
+    "value": 1,
+    "description": "Fornece cartas extras, suprimentos e tributos da terra.",
+    "moves": [
+      { "name": "Bênção Terrestre", "weight": 30, "kind": "draw_card", "value": 1 },
+      { "name": "Suprimento", "weight": 25, "kind": "heal_hp_mp", "value": 4 },
+      { "name": "Escavação", "weight": 20, "kind": "draw_card", "value": 2 },
+      { "name": "Tributo da Terra", "weight": 15, "kind": "gain_yen", "value": 10 },
+      { "name": "Dádiva Divina", "weight": 10, "kind": "draw_card", "value": 1, "power": 6 }
+    ]
+  },
+  {
+    "id": "guard_lua",
+    "name": "Guardião da Lua",
+    "originalName": "Moon God",
+    "element": "dark",
+    "domain": "Milagres",
+    "effect": "inflict_dream",
+    "value": 1,
+    "description": "Conjura um Milagre aleatório de graça (pode ser refletido!).",
+    "moves": [
+      { "name": "Milagre Lunar", "weight": 70, "kind": "random_miracle" },
+      { "name": "Visão Noturna", "weight": 15, "kind": "inflict_status", "status": "dream" },
+      { "name": "Maré Arcana", "weight": 15, "kind": "heal_mp", "value": 5 }
+    ]
   }
 ]

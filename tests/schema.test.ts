@@ -127,7 +127,7 @@ describe("Official and Custom cards schema validation", () => {
     expect(pct(elW.dark)).toBeLessThanOrEqual(5.5);
   });
 
-  it("ensures every non-trade card, guardian, phenomenon, and devil has unique artwork (351 WebPs + 42 bespoke SVGs)", () => {
+  it("ensures every non-trade card, guardian, phenomenon, and devil has unique painted WebP artwork (393 WebPs, 0 SVGs)", () => {
     const full = loadFullRegistry();
     const artDir = resolve(process.cwd(), "web/public/art");
 
@@ -149,42 +149,23 @@ describe("Official and Custom cards schema validation", () => {
       seenFiles.add(filePath);
     };
 
-    let paintedMiracles = 0;
-    let svgMiracles = 0;
-    let paintedSundries = 0;
-    let svgSundries = 0;
-
     for (const c of full.cards) {
       if (c.type === "trade") continue;
-      const inPainted = PAINTED_OFFICIAL_IDS.has(c.id);
-      const inSvg = BESPOKE_SVG_CARD_IDS.has(c.id);
-      expect(inPainted && inSvg, `${c.id} in both painted and SVG sets`).toBe(false);
-      expect(inPainted || inSvg, `${c.id} missing unique art`).toBe(true);
-
-      if (inPainted) {
-        verifyUniqueWebp(c.id);
-        if (c.type === "miracle") paintedMiracles++;
-        if (c.type === "sundry") paintedSundries++;
-      } else {
-        if (c.type === "miracle") svgMiracles++;
-        if (c.type === "sundry") svgSundries++;
-      }
+      expect(PAINTED_OFFICIAL_IDS.has(c.id), `${c.id} missing from PAINTED_OFFICIAL_IDS`).toBe(true);
+      expect(BESPOKE_SVG_CARD_IDS.has(c.id), `${c.id} should not be in BESPOKE_SVG_CARD_IDS`).toBe(false);
+      verifyUniqueWebp(c.id);
     }
 
-    expect(paintedMiracles).toBe(52);
-    expect(svgMiracles).toBe(10);
-    expect(paintedSundries).toBe(19);
-    expect(svgSundries).toBe(32);
-    expect(BESPOKE_SVG_CARD_IDS.size).toBe(42);
+    expect(BESPOKE_SVG_CARD_IDS.size).toBe(0);
 
     for (const g of full.guardians) verifyUniqueWebp(g.id);
     for (const p of full.phenomena) verifyUniqueWebp(p.id);
     for (const d of full.devils) verifyUniqueWebp(d.id);
 
-    expect(seenFiles.size).toBe(351);
+    expect(seenFiles.size).toBe(393);
   });
 
-  it("validates official and full guardians, phenomena, and devils catalogs", () => {
+  it("validates official and full guardians, phenomena, and devils catalogs with authentic weights and moves", () => {
     expect(guardians.length).toBe(10);
     expect(expansionGuardians.length).toBe(6);
     expect(phenomena.length).toBe(10);
@@ -196,11 +177,17 @@ describe("Official and Custom cards schema validation", () => {
     expect(official.guardians.length).toBe(10);
     expect(official.phenomena.length).toBe(10);
     expect(official.devils.length).toBe(5);
+    expect(official.devils.map((d) => d.weight)).toEqual([7, 5, 3, 5, 5]);
 
     const full = loadFullRegistry();
     expect(full.guardians.length).toBe(16);
     expect(new Set(full.guardians.map((g) => g.id)).size).toBe(16);
     expect(new Set(full.guardians.map((g) => g.name.toLowerCase())).size).toBe(16);
+    for (const g of full.guardians) {
+      expect(g.moves && g.moves.length >= 3, `${g.id} missing authentic moves array`).toBe(true);
+      const total = g.moves!.reduce((s, m) => s + m.weight, 0);
+      expect(total).toBeGreaterThan(0);
+    }
 
     expect(full.phenomena.length).toBe(16);
     expect(new Set(full.phenomena.map((p) => p.id)).size).toBe(16);

@@ -5,6 +5,7 @@ import type {
   DevilDefinition,
   Element,
   GuardianDefinition,
+  GuardianMove,
   PhenomenonDefinition
 } from "../../engine/types";
 import { ELEMENT_LABELS } from "../../engine/combat";
@@ -154,6 +155,49 @@ function PhenomenonArt({ phenomenon }: { phenomenon: PhenomenonDefinition }) {
   }
 
   return <PhenomenonSvg phenomenon={phenomenon} />;
+}
+
+function formatGuardianMoveSummary(m: GuardianMove): string {
+  switch (m.kind) {
+    case "attack": {
+      const acc = m.accuracy && m.accuracy < 100 ? `${m.accuracy}% ` : "";
+      const aoe = m.aoe ? " todos" : "";
+      const extra = m.drain
+        ? " + drena"
+        : m.onHitStatus
+          ? ` + ${m.onHitStatus}`
+          : "";
+      return `${acc}ATK${m.power ?? 0}${aoe}${extra}`;
+    }
+    case "heal_hp":
+      return `+${m.value ?? 0} HP`;
+    case "heal_mp":
+      return `+${m.value ?? 0} MP`;
+    case "heal_hp_mp":
+      return `+${m.value ?? 0} HP / +${Math.max(1, Math.ceil((m.value ?? 0) / 2))} MP`;
+    case "cleanse_or_heal":
+      return `Purifica ou +${m.value ?? 0} HP`;
+    case "gain_yen":
+      return `+¥${m.value ?? 0}`;
+    case "steal_yen":
+      return `Rouba ¥${m.value ?? 0}`;
+    case "gift_opponent_yen":
+      return `Dá ¥${m.value ?? 0} ao rival!`;
+    case "inflict_status":
+      return `Status: ${m.status ?? ""}`;
+    case "inflict_disease":
+      return `Doença: ${m.status ?? "cold"}`;
+    case "draw_card":
+      return `+${m.value ?? 1} carta${m.power ? ` & +${m.power} HP` : ""}`;
+    case "random_miracle":
+      return "Milagre aleatório grátis!";
+    case "grant_adrenaline":
+      return `Adrenalina${m.value ? ` +${m.value} HP` : ""}`;
+    case "drain_hp":
+      return `Drena ${m.value ?? 0} HP`;
+    default:
+      return "";
+  }
 }
 
 function DevilBibleArt({ devil, size }: { devil: DevilDefinition; size: number }) {
@@ -690,7 +734,9 @@ export function BibleView({ registry }: BibleViewProps) {
                       </div>
                     </div>
                   </div>
-                  <div className="gf-bible-rate-bar">Aparição: 25% após o Apocalipse</div>
+                  <div className="gf-bible-rate-bar">
+                    Chance: {activeDevil.rateLabel ?? "Apocalipse"} (25% total ao comprar)
+                  </div>
                 </>
               )}
             </div>
@@ -712,7 +758,7 @@ export function BibleView({ registry }: BibleViewProps) {
             </div>
 
             <div className="gf-bible-rule-solo">
-              Após o Apocalipse (G.F.100 por padrão), um Demônio surge com 25% de chance ao comprar cartas.
+              Indefensável! A partir do Apocalipse (G.F.100 por padrão), cada carta comprada tem 25% de chance de invocar uma entidade — incluindo a benéfica Fada da Graça!
             </div>
             <div className="gf-bible-rule-solo">
               Você pode ativar ou desativar o Apocalipse nas opções da sala de Treinamento ou Privada.
@@ -739,7 +785,9 @@ export function BibleView({ registry }: BibleViewProps) {
                   </div>
                 </div>
               </div>
-              <div className="gf-bible-rate-bar">Ação: 25% após o turno rival</div>
+              <div className="gf-bible-rate-bar">
+                25% após turno rival · 10% de fugir ao sofrer dano
+              </div>
             </div>
 
             <div className="gf-guardians-split">
@@ -759,7 +807,7 @@ export function BibleView({ registry }: BibleViewProps) {
 
               <div className="gf-guardian-showcase">
                 <div className="gf-guardian-portrait-frame">
-                  <GuardianBibleArt guardian={activeGuardian} size={264} />
+                  <GuardianBibleArt guardian={activeGuardian} size={224} />
                 </div>
                 <div className="gf-detail-card">
                   <div className="gf-detail-art">
@@ -772,13 +820,27 @@ export function BibleView({ registry }: BibleViewProps) {
                     <div className="gf-detail-body">
                       <div className="gf-detail-body-text">
                         <div className="gf-detail-stat-row" style={{ fontSize: 14 }}>
-                          Governa {ELEMENT_LABELS[activeGuardian.element]}
+                          Governa {activeGuardian.domain ?? ELEMENT_LABELS[activeGuardian.element]}
                         </div>
                         <div className="gf-detail-desc">{activeGuardian.originalName}</div>
                       </div>
                     </div>
                   </div>
                 </div>
+                {activeGuardian.moves && activeGuardian.moves.length > 0 && (
+                  <div className="gf-guardian-moves-list">
+                    <div className="gf-guardian-moves-hdr">
+                      Ações possíveis (defensáveis / refletíveis!)
+                    </div>
+                    {activeGuardian.moves.map((m) => (
+                      <div key={m.name} className="gf-guardian-move-row">
+                        <span className="gf-gm-name">{m.name}</span>
+                        <span className="gf-gm-desc">{formatGuardianMoveSummary(m)}</span>
+                        <span className="gf-gm-pct">{m.weight}%</span>
+                      </div>
+                    ))}
+                  </div>
+                )}
               </div>
             </div>
           </>

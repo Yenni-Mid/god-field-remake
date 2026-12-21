@@ -15,6 +15,7 @@ export type VfxPopupKind =
   | "ko"
   | "guardian"
   | "guardian_summon"
+  | "guardian_leave"
   | "phenomenon"
   | "devil"
   | "boss_enrage";
@@ -32,6 +33,7 @@ export interface ActiveVfxPopup {
   guardianElement?: Element;
   devilId?: string;
   devilName?: string;
+  isBlessing?: boolean;
   phenomenonId?: string;
   phenomenonEffect?: string;
   bounceCount?: number;
@@ -208,10 +210,15 @@ export function BattleVfxLayer({
     );
   }
 
-  // Fullscreen Devil Appearance Cinematic
+  // Fullscreen Devil / Grace Fairy Appearance Cinematic
   if (popup.kind === "devil") {
+    const blessing = Boolean(popup.isBlessing);
     return (
-      <div key={popup.id} className="gf-devil-stage" aria-live="polite">
+      <div
+        key={popup.id}
+        className={`gf-devil-stage ${blessing ? "blessing" : ""}`}
+        aria-live="polite"
+      >
         <div className="gf-devil-backdrop" aria-hidden="true" />
         <div className="gf-devil-vortex" aria-hidden="true" />
         <div className="gf-devil-embers" aria-hidden="true">
@@ -229,7 +236,7 @@ export function BattleVfxLayer({
           <div className="gf-devil-portrait-wrap">
             <img
               src={getDevilArtUrl(popup.devilId)}
-              alt={popup.devilName ?? "Demônio"}
+              alt={popup.devilName ?? (blessing ? "Fada da Graça" : "Demônio")}
               className="gf-summon-portrait-img"
               draggable={false}
             />
@@ -237,9 +244,15 @@ export function BattleVfxLayer({
         )}
         <div className="gf-devil-caption">
           <div className="gf-devil-kicker">
-            {popup.devilId ? "✦ DEMÔNIO DO APOCALIPSE ✦" : "✦ APOCALIPSE INICIADO ✦"}
+            {blessing
+              ? "✦ FADA DA GRAÇA ✦"
+              : popup.devilId
+                ? "✦ DEMÔNIO DO APOCALIPSE ✦"
+                : "✦ APOCALIPSE INICIADO ✦"}
           </div>
-          <div className="gf-devil-name">{popup.devilName ?? "Era dos Demônios"}</div>
+          <div className="gf-devil-name">
+            {popup.devilName ?? (blessing ? "Fada da Graça" : "Era dos Demônios")}
+          </div>
           <div className="gf-devil-sub">{popup.label}</div>
         </div>
       </div>
@@ -399,6 +412,24 @@ export function BattleVfxLayer({
           </div>
           <div className="gf-guardian-action-body">
             <div className="gf-popup-event-tag">✦ Guardião Ativado! ✦</div>
+            <div className="gf-guardian-action-text">{popup.label}</div>
+          </div>
+        </div>
+      )}
+
+      {popup.kind === "guardian_leave" && (
+        <div className="gf-guardian-leave-card">
+          {popup.guardianId && (
+            <div className="gf-guardian-leave-avatar">
+              <img
+                src={getGuardianArtUrl(popup.guardianId)}
+                alt={popup.guardianName ?? "Guardião"}
+                draggable={false}
+              />
+            </div>
+          )}
+          <div className="gf-guardian-action-body">
+            <div className="gf-guardian-leave-tag">💔 Guardião partiu!</div>
             <div className="gf-guardian-action-text">{popup.label}</div>
           </div>
         </div>

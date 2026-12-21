@@ -1,6 +1,7 @@
 import {
   DISEASE_WORSEN_CHANCE,
   TACTICAL_STATUS_CLEAR_CHANCE,
+  type CardRegistry,
   type DiseaseStage,
   type GameState,
   type PlayerState,
@@ -8,6 +9,7 @@ import {
   type TacticalStatus
 } from "./types";
 import { appendLog } from "./deck";
+import { maybeDismissGuardianOnDamage } from "./guardians";
 
 export const DISEASE_ORDER: DiseaseStage[] = ["cold", "fever", "hell", "heaven"];
 
@@ -137,7 +139,8 @@ export function cureAllStatuses(player: PlayerState): boolean {
 export function tickStartOfTurnStatuses(
   state: GameState,
   player: PlayerState,
-  rng: Rng
+  rng: Rng,
+  registry?: CardRegistry
 ): void {
   if (!player.alive) return;
   if (player.disease !== null) {
@@ -153,6 +156,9 @@ export function tickStartOfTurnStatuses(
       );
       if (markKoIfDead(state, player, DISEASE_LABELS[stage])) {
         return;
+      }
+      if (registry) {
+        maybeDismissGuardianOnDamage(state, player, registry, rng);
       }
     } else {
       appendLog(

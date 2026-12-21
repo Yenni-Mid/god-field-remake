@@ -25,7 +25,7 @@ import {
   markKoIfDead,
   STATUS_LABELS
 } from "./status";
-import { summonGuardian } from "./guardians";
+import { maybeDismissGuardianOnDamage, summonGuardian } from "./guardians";
 import { triggerPhenomenon } from "./phenomena";
 
 const BASIC_ELEMENTS: Element[] = ["fire", "water", "wood", "earth"];
@@ -361,7 +361,9 @@ export function executeTriggers(
             `Contra-ataque! ${target.name} causou ${amount} de dano em ${source.name}!`,
             { attackerId: source.id, defenderId: target.id, amount }
           );
-          markKoIfDead(state, source, "Contra-ataque", target.id);
+          if (!markKoIfDead(state, source, "Contra-ataque", target.id)) {
+            maybeDismissGuardianOnDamage(state, source, registry, rng);
+          }
         }
         break;
       }
@@ -600,6 +602,7 @@ export function executeTriggers(
             playerId: source.id,
             amount: applied
           });
+          maybeDismissGuardianOnDamage(state, source, registry, rng);
         }
         break;
       }
@@ -901,7 +904,10 @@ export function resolveDefenseInternal(
         finalDamage: 0,
         summary: `${defender.name} refletiu com ${reflector.name} para ${newTarget.name}!`,
         targetIds: [defender.id, newTarget.id],
-        effectBadges: ["🪞 Refletido"]
+        effectBadges: ["🪞 Refletido"],
+        ...(pending.guardianId
+          ? { guardianId: pending.guardianId, guardianMoveName: pending.guardianMoveName }
+          : {})
       };
 
       state.pendingAction = {
@@ -978,7 +984,9 @@ export function resolveDefenseInternal(
       effectBadges: [parts.join(" · ")]
     };
 
-    markKoIfDead(state, defender, "Dívida de Venda", seller?.id);
+    if (!markKoIfDead(state, defender, "Dívida de Venda", seller?.id) && paidHp > 0) {
+      maybeDismissGuardianOnDamage(state, defender, registry, rng);
+    }
     return { ok: true, bounced: false };
   }
 
@@ -1011,7 +1019,10 @@ export function resolveDefenseInternal(
       finalDamage: 0,
       summary: `${source.name} errou o ataque em ${defender.name}!`,
       targetIds: [defender.id],
-      effectBadges: extractEffectBadges(state.log.slice(logStartIdx))
+      effectBadges: extractEffectBadges(state.log.slice(logStartIdx)),
+      ...(pending.guardianId
+        ? { guardianId: pending.guardianId, guardianMoveName: pending.guardianMoveName }
+        : {})
     };
     if (usedArmors.length > 0 && defender.alive) {
       drawCard(state, defender, registry, rng);
@@ -1065,7 +1076,10 @@ export function resolveDefenseInternal(
       outcome: "blocked",
       finalDamage: 0,
       summary: `${defender.name} bloqueou totalmente (${totalDefense} DEF vs ${effectivePower} ATK)!`,
-      targetIds: [defender.id]
+      targetIds: [defender.id],
+      ...(pending.guardianId
+        ? { guardianId: pending.guardianId, guardianMoveName: pending.guardianMoveName }
+        : {})
     };
     executeTriggers(state, pending.triggers, "on_blocked", originSource, defender, 0, registry, rng, {
       mpSpent: pending.mpSpent
@@ -1080,7 +1094,9 @@ export function resolveDefenseInternal(
         `Espinhos de Vidro! ${defender.name} devolveu ${thornDamage} de dano verdadeiro em ${originSource.name}!`,
         { attackerId: originSource.id, defenderId: defender.id, amount: thornDamage }
       );
-      markKoIfDead(state, originSource, "Espinhos de Vidro", defender.id);
+      if (!markKoIfDead(state, originSource, "Espinhos de Vidro", defender.id)) {
+        maybeDismissGuardianOnDamage(state, originSource, registry, rng);
+      }
     }
   } else if (pending.element === "dark") {
     if (defender.isBoss) {
@@ -1106,9 +1122,14 @@ export function resolveDefenseInternal(
         outcome: "damage",
         finalDamage: bossDarkDmg,
         summary: `TREVAS vs CHEFE! ${bossDarkDmg} de dano em ${defender.name}!`,
-        targetIds: [defender.id]
+        targetIds: [defender.id],
+        ...(pending.guardianId
+          ? { guardianId: pending.guardianId, guardianMoveName: pending.guardianMoveName }
+          : {})
       };
-      markKoIfDead(state, defender, "Trevas vs Chefe", originSource.id);
+      if (!markKoIfDead(state, defender, "Trevas vs Chefe", originSource.id)) {
+        maybeDismissGuardianOnDamage(state, defender, registry, rng);
+      }
     } else {
       const lethalDmg = Math.max(0, defender.hp);
       defender.hp = 0;
@@ -1132,7 +1153,10 @@ export function resolveDefenseInternal(
         outcome: "dark_ko",
         finalDamage: lethalDmg,
         summary: `TREVAS! ${defender.name} foi eliminado instantaneamente!`,
-        targetIds: [defender.id]
+        targetIds: [defender.id],
+        ...(pending.guardianId
+          ? { guardianId: pending.guardianId, guardianMoveName: pending.guardianMoveName }
+          : {})
       };
       markKoIfDead(state, defender, "Trevas (KO instantâneo)", originSource.id);
     }
@@ -1169,10 +1193,16 @@ export function resolveDefenseInternal(
       outcome: "damage",
       finalDamage: hpDamage,
       summary: msg,
-      targetIds: [defender.id]
+      targetIds: [defender.id],
+      ...(pending.guardianId
+        ? { guardianId: pending.guardianId, guardianMoveName: pending.guardianMoveName }
+        : {})
     };
     const died =
       hpDamage > 0 ? markKoIfDead(state, defender, `Dívida de ${originSource.name}`, originSource.id) : false;
+    if (hpDamage > 0 && !died) {
+      maybeDismissGuardianOnDamage(state, defender, registry, rng);
+    }
     executeTriggers(state, pending.triggers, "on_hit", originSource, defender, finalDamage, registry, rng);
     if (!died || usedArmors.some((a) => a.tags.includes("ring"))) {
       for (const armor of usedArmors) {
@@ -1213,9 +1243,15 @@ export function resolveDefenseInternal(
         usedArmors.length > 0
           ? `${defender.name} sofreu ${finalDamage} dano (${totalDefense} DEF vs ${effectivePower} ATK).`
           : `${defender.name} sofreu ${finalDamage} dano sem defesa!`,
-      targetIds: [defender.id]
+      targetIds: [defender.id],
+      ...(pending.guardianId
+        ? { guardianId: pending.guardianId, guardianMoveName: pending.guardianMoveName }
+        : {})
     };
     const died = markKoIfDead(state, defender, `Dano de ${originSource.name}`, originSource.id);
+    if (!died && finalDamage > 0) {
+      maybeDismissGuardianOnDamage(state, defender, registry, rng);
+    }
 
     executeTriggers(state, pending.triggers, "on_hit", originSource, defender, finalDamage, registry, rng);
     if (!died || usedArmors.some((a) => a.tags.includes("ring"))) {

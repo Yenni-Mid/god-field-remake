@@ -1,56 +1,10 @@
 import type { ReactNode } from "react";
 
 /**
- * 42 bespoke, multi-layered 80x80 illustrated SVG icons covering the
- * 10 expansion Miracles + 32 expansion Sundries so every single non-trade
- * card across the entire 357-card catalog has its own unique artwork.
+ * All 351 non-trade cards now have cohesive unique painted WebP art in web/public/art/.
+ * This set is intentionally empty; renderExpansionSvgArt remains below as an emergency fallback.
  */
-export const BESPOKE_SVG_CARD_IDS: ReadonlySet<string> = new Set([
-  // 10 expansion Miracles
-  "custom_mil_sono_profundo",
-  "custom_mil_mordaca",
-  "custom_mil_desarme",
-  "custom_mil_dreno_alma",
-  "custom_mil_epidemia",
-  "custom_mil_pesadelo_aoe",
-  "custom_mil_tributo_real",
-  "custom_mil_dizimo",
-  "custom_mil_espelho_vida",
-  "custom_mil_eclipse_fate",
-  // 32 expansion Sundries
-  "custom_sun_maca",
-  "custom_sun_pao",
-  "custom_sun_mel",
-  "custom_sun_torta",
-  "custom_sun_nectar",
-  "custom_sun_sopa",
-  "custom_sun_cha",
-  "custom_sun_banquete",
-  "custom_sun_fruto_vida",
-  "custom_sun_bandagem",
-  "custom_sun_gota_azul",
-  "custom_sun_frasco_azul",
-  "custom_sun_orvalho_lua",
-  "custom_sun_tonico",
-  "custom_sun_essencia",
-  "custom_sun_elixir_fogo",
-  "custom_sun_bolsa_ouro",
-  "custom_sun_lingote",
-  "custom_sun_pergaminho",
-  "custom_sun_cesta_itens",
-  "custom_sun_taxa_sombra",
-  "custom_sun_carta_mercen",
-  "custom_sun_bomba_fumaca",
-  "custom_sun_granada_luz",
-  "custom_sun_po_sonifero",
-  "custom_sun_selo_mudo",
-  "custom_sun_frasco_gelo",
-  "custom_sun_bateria_adr",
-  "custom_sun_lotus_puro",
-  "custom_sun_talism_guard",
-  "custom_sun_dados_caos",
-  "custom_sun_garra_ladino"
-]);
+export const BESPOKE_SVG_CARD_IDS: ReadonlySet<string> = new Set([]);
 
 export function renderExpansionSvgArt(cardId: string, uid: string): ReactNode | null {
   switch (cardId) {

@@ -169,10 +169,9 @@ const KEY_BY_ID: Record<string, CardArtKey> = {
   off_trade_exchange: "trade_exchange"
 };
 
-/** 98 official + 13 custom + 92 expansion weapons + 74 expansion armors + 32 painted expansion miracles
+/** All 351 non-trade cards (98 official + 13 custom + 240 expansion)
  *  backed by unique painted WebP art in web/public/art/.
- *  42 expansion miracles/sundries use unique bespoke SVGs in ExpansionSvgArt.tsx.
- *  The 3 Trade cards (off_trade_buy/sell/exchange) stay crisp schematic vectors. */
+ *  The 6 Trade cards (3 official + 3 expansion) stay crisp schematic vectors. */
 export const PAINTED_OFFICIAL_IDS: ReadonlySet<string> = new Set([
   // Weapons (36)
   "off_clava_bronze",
@@ -490,7 +489,51 @@ export const PAINTED_OFFICIAL_IDS: ReadonlySet<string> = new Set([
   "custom_mil_gripe_tatica",
   "custom_mil_febre_alta",
   "custom_mil_nevoa_esp",
-  "custom_mil_relampago_c"
+  "custom_mil_relampago_c",
+  // Remaining 10 expansion miracles (sheet M3)
+  "custom_mil_sono_profundo",
+  "custom_mil_mordaca",
+  "custom_mil_desarme",
+  "custom_mil_dreno_alma",
+  "custom_mil_epidemia",
+  "custom_mil_pesadelo_aoe",
+  "custom_mil_tributo_real",
+  "custom_mil_dizimo",
+  "custom_mil_espelho_vida",
+  "custom_mil_eclipse_fate",
+  // 32 expansion sundries (sheets S1 & S2)
+  "custom_sun_maca",
+  "custom_sun_pao",
+  "custom_sun_mel",
+  "custom_sun_torta",
+  "custom_sun_nectar",
+  "custom_sun_sopa",
+  "custom_sun_cha",
+  "custom_sun_banquete",
+  "custom_sun_fruto_vida",
+  "custom_sun_bandagem",
+  "custom_sun_gota_azul",
+  "custom_sun_frasco_azul",
+  "custom_sun_orvalho_lua",
+  "custom_sun_tonico",
+  "custom_sun_essencia",
+  "custom_sun_elixir_fogo",
+  "custom_sun_bolsa_ouro",
+  "custom_sun_lingote",
+  "custom_sun_pergaminho",
+  "custom_sun_cesta_itens",
+  "custom_sun_taxa_sombra",
+  "custom_sun_carta_mercen",
+  "custom_sun_bomba_fumaca",
+  "custom_sun_granada_luz",
+  "custom_sun_po_sonifero",
+  "custom_sun_selo_mudo",
+  "custom_sun_frasco_gelo",
+  "custom_sun_bateria_adr",
+  "custom_sun_lotus_puro",
+  "custom_sun_talism_guard",
+  "custom_sun_dados_caos",
+  "custom_sun_garra_ladino"
 ]);
 
 export const PAINTED_CARD_IDS = PAINTED_OFFICIAL_IDS;

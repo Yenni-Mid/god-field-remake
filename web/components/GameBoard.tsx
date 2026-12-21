@@ -625,9 +625,24 @@ export function GameBoard({
           });
           break;
         }
+        case "guardian_leave": {
+          lastSfx = "curse";
+          const gId = typeof data.guardianId === "string" ? data.guardianId : undefined;
+          const guardianDef = gId ? registry.guardiansById[gId] : undefined;
+          queued.push({
+            id: ev.id,
+            kind: "guardian_leave",
+            guardianId: gId,
+            guardianName: guardianDef?.name,
+            label: ev.message,
+            side: "center"
+          });
+          break;
+        }
         case "devil": {
-          lastSfx = "devil";
-          shouldShake = true;
+          const isBlessing = Boolean(data.isBlessing);
+          lastSfx = isBlessing ? "heal" : "devil";
+          if (!isBlessing) shouldShake = true;
           const devilId = typeof data.devilId === "string" ? data.devilId : undefined;
           const devilDef = devilId ? registry.devilsById[devilId] : undefined;
           queued.push({
@@ -635,6 +650,7 @@ export function GameBoard({
             kind: "devil",
             devilId,
             devilName: devilDef?.name,
+            isBlessing,
             label: ev.message,
             side: "center"
           });
@@ -1168,13 +1184,15 @@ export function GameBoard({
 
   const isEliminatedMidMatch =
     !isSpectator && Boolean(me && !me.alive) && game.phase !== "finished" && endgameStage === "none";
+  const apocalypseActive =
+    game.apocalypseTurn !== null && game.turnNumber >= game.apocalypseTurn;
 
   return (
     <GodFieldChrome
       modeLabel={modeLabel}
       turnNumber={game.turnNumber}
       turnDeadlineAt={game.turnDeadlineAt}
-      apocalypseActive={game.apocalypseTurn !== null && game.turnNumber >= game.apocalypseTurn}
+      apocalypseActive={apocalypseActive}
       bgmTheme={bgmTheme}
       playerName={isSpectator ? "Espectador" : me?.name}
       showBack
@@ -1190,7 +1208,7 @@ export function GameBoard({
     >
       <div
         key={shakeTick > 0 ? `shake_${shakeTick}` : "playfield"}
-        className={`gf-playfield ${amFogged ? "foggy" : ""} ${shakeTick > 0 ? "gf-shake" : ""}`}
+        className={`gf-playfield ${apocalypseActive ? "apocalypse" : ""} ${amFogged ? "foggy" : ""} ${shakeTick > 0 ? "gf-shake" : ""}`}
       >
         <div className="gf-arena-zone">
           {/* Subtle elemental ambient vignette during active elemental attacks */}
@@ -1267,14 +1285,49 @@ export function GameBoard({
             {pending.bounceCount > 0 && (
               <span className="gf-bounce-tag">Refletido ×{pending.bounceCount}</span>
             )}
-            {attackFieldCards.slice(0, 3).map((card, i) => (
-              <DetailCardBox
-                key={`${card.id}_${i}`}
-                card={card}
-                priceOverride={pending.kind === "sell" ? pending.price : undefined}
-                elementTint={activeAttackElement !== "none" ? activeAttackElement : undefined}
-              />
-            ))}
+            {pending.guardianId && attackFieldCards.length === 0 ? (
+              <div className={`gf-detail-card gf-guardian-atk-card el-${pending.element}`}>
+                <div className="gf-detail-art">
+                  <img
+                    src={getGuardianArtUrl(pending.guardianId)}
+                    alt={registry.guardiansById[pending.guardianId]?.name ?? "Guardião"}
+                    className="gf-card-img"
+                    draggable={false}
+                  />
+                </div>
+                <div className="gf-detail-right">
+                  <div className={`gf-detail-title el-${pending.element}`}>
+                    {registry.guardiansById[pending.guardianId]?.name ?? "Guardião"}
+                  </div>
+                  <div className="gf-detail-body">
+                    <div className="gf-detail-body-text">
+                      <div className={`gf-detail-stat-row el-${pending.element}`}>
+                        {pending.element !== "none" && (
+                          <span className={`gf-el-square gf-el-sm ${getElementSquareClass(pending.element)}`}>
+                            <ElementIcon element={pending.element} size={12} />
+                          </span>
+                        )}
+                        <span>
+                          {pending.accuracy < 100 ? `${pending.accuracy}% ` : ""}ATK{pending.power}
+                        </span>
+                      </div>
+                      <div className="gf-detail-desc">
+                        ✦ {pending.guardianMoveName ?? "Ataque Divino"}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            ) : (
+              attackFieldCards.slice(0, 3).map((card, i) => (
+                <DetailCardBox
+                  key={`${card.id}_${i}`}
+                  card={card}
+                  priceOverride={pending.kind === "sell" ? pending.price : undefined}
+                  elementTint={activeAttackElement !== "none" ? activeAttackElement : undefined}
+                />
+              ))
+            )}
           </div>
         )}
 
@@ -1423,20 +1476,48 @@ export function GameBoard({
                       ? `💰 Venda · $${activeClash.attackPower}`
                       : `⚔ Ataque · ATK ${activeClash.attackPower}`}
                   </div>
-                  {clashAttackCards.slice(0, 2).map((card, i) => (
-                    <DetailCardBox
-                      key={`${card.id}_${i}`}
-                      card={card}
-                      priceOverride={
-                        activeClash.kind === "sell" ? activeClash.attackPower : undefined
-                      }
-                      elementTint={
-                        activeClash.attackElement !== "none"
-                          ? activeClash.attackElement
-                          : undefined
-                      }
-                    />
-                  ))}
+                  {activeClash.guardianId && clashAttackCards.length === 0 ? (
+                    <div className={`gf-detail-card gf-guardian-atk-card el-${activeClash.attackElement}`}>
+                      <div className="gf-detail-art">
+                        <img
+                          src={getGuardianArtUrl(activeClash.guardianId)}
+                          alt={registry.guardiansById[activeClash.guardianId]?.name ?? "Guardião"}
+                          className="gf-card-img"
+                          draggable={false}
+                        />
+                      </div>
+                      <div className="gf-detail-right">
+                        <div className={`gf-detail-title el-${activeClash.attackElement}`}>
+                          {registry.guardiansById[activeClash.guardianId]?.name ?? "Guardião"}
+                        </div>
+                        <div className="gf-detail-body">
+                          <div className="gf-detail-body-text">
+                            <div className={`gf-detail-stat-row el-${activeClash.attackElement}`}>
+                              <span>ATK{activeClash.attackPower}</span>
+                            </div>
+                            <div className="gf-detail-desc">
+                              ✦ {activeClash.guardianMoveName ?? "Ataque Divino"}
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  ) : (
+                    clashAttackCards.slice(0, 2).map((card, i) => (
+                      <DetailCardBox
+                        key={`${card.id}_${i}`}
+                        card={card}
+                        priceOverride={
+                          activeClash.kind === "sell" ? activeClash.attackPower : undefined
+                        }
+                        elementTint={
+                          activeClash.attackElement !== "none"
+                            ? activeClash.attackElement
+                            : undefined
+                        }
+                      />
+                    ))
+                  )}
                 </div>
 
                 <div
@@ -1604,10 +1685,10 @@ export function GameBoard({
         {game.phase === "turn_action" && isMyTurn && selectedDefs.length === 0 && (
           <button
             type="button"
-            className="gf-pray-btn"
+            className={`gf-pray-btn ${apocalypseActive ? "apocalypse" : ""}`}
             onClick={() => onAction({ type: "pray" })}
           >
-            Rezar
+            {apocalypseActive ? "Rezar (⚠ Demônios!)" : "Rezar"}
           </button>
         )}
 

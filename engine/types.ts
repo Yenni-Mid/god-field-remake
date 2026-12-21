@@ -51,6 +51,8 @@ export interface LastResolution {
   summary: string;
   targetIds?: string[];
   effectBadges?: string[];
+  guardianId?: string;
+  guardianMoveName?: string;
 }
 
 export interface PlayerMatchStats {
@@ -140,14 +142,44 @@ export interface CardDefinition {
   description: string;
 }
 
+export interface GuardianMove {
+  name: string;
+  weight: number;
+  kind:
+    | "attack"
+    | "heal_hp"
+    | "heal_mp"
+    | "heal_hp_mp"
+    | "cleanse_or_heal"
+    | "gain_yen"
+    | "steal_yen"
+    | "gift_opponent_yen"
+    | "inflict_status"
+    | "inflict_disease"
+    | "draw_card"
+    | "random_miracle"
+    | "grant_adrenaline"
+    | "drain_hp";
+  power?: number;
+  element?: Element;
+  accuracy?: number;
+  aoe?: boolean;
+  value?: number;
+  status?: TacticalStatus | DiseaseStage;
+  onHitStatus?: TacticalStatus;
+  drain?: boolean;
+}
+
 export interface GuardianDefinition {
   id: string;
   name: string;
   originalName?: string;
   element: Element;
+  domain?: string;
   effect: string;
   value: number;
   description: string;
+  moves?: GuardianMove[];
 }
 
 export interface PhenomenonDefinition {
@@ -164,6 +196,8 @@ export interface DevilDefinition {
   originalName?: string;
   effect: string;
   value: number;
+  weight?: number;
+  rateLabel?: string;
   description: string;
 }
 
@@ -220,6 +254,8 @@ export interface PendingAction {
   mpSpent?: number;
   ignoreElementBonus?: boolean;
   economyDamage?: boolean;
+  guardianId?: string;
+  guardianMoveName?: string;
 }
 
 export interface PendingTradeBuy {
@@ -378,6 +414,7 @@ export const STARTING_MP = 10;
 export const STARTING_YEN = 20;
 export const MAX_BOUNCE_COUNT = 10;
 export const GUARDIAN_TRIGGER_CHANCE = 0.25;
+export const GUARDIAN_DISMISS_CHANCE = 0.1;
 export const DEVIL_TRIGGER_CHANCE = 0.25;
 export const DEFAULT_APOCALYPSE_TURN = 100;
 export const DISEASE_WORSEN_CHANCE = 0.05;
