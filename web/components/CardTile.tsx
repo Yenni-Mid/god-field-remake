@@ -65,8 +65,14 @@ export function HandCardTile({
 }: HandCardTileProps) {
   const elClass = card.element !== "none" ? `el-${card.element}` : "";
   const label = formatShortStat(card);
-  // Matches godfield.net: trade & sundry cards show bare 80x80 tiles without bottom strip
-  const showStrip = card.type !== "trade" && card.type !== "sundry";
+  const specialDefenseActive = !disabled && Boolean(showDefenseHint);
+  // Matches godfield.net: trade & sundry cards show bare 80x80 tiles unless special defense hint is active
+  const showStrip = specialDefenseActive || (card.type !== "trade" && card.type !== "sundry");
+  const stripLabel = specialDefenseActive
+    ? showDefenseHint === "reflect"
+      ? "Refletir"
+      : "Bloquear"
+    : label;
 
   return (
     <button
@@ -89,13 +95,16 @@ export function HandCardTile({
         <CardArtwork card={card} />
         {disabled && <div className="gf-hand-disabled-veil" />}
         {selected && <div className="gf-hand-selected-border" />}
-        {!disabled && showDefenseHint && (
-          <div className={`gf-block-hint ${showDefenseHint}`}>
-            {showDefenseHint === "reflect" ? "Refletir" : "Bloquear"}
-          </div>
-        )}
       </div>
-      {showStrip && <div className={`gf-hand-strip ${elClass}`}>{label}</div>}
+      {showStrip && (
+        <div
+          className={`gf-hand-strip ${
+            specialDefenseActive ? `defense-special ${showDefenseHint}` : elClass
+          }`}
+        >
+          {stripLabel}
+        </div>
+      )}
     </button>
   );
 }
@@ -152,26 +161,51 @@ export function DetailCardBox({ card, priceOverride, elementTint }: DetailCardBo
 
 export function PerformedMiracleBadge({
   card,
+  selected,
+  disabled,
+  disabledReason,
+  onClick,
   onHover
 }: {
   card: CardDefinition;
+  selected?: boolean;
+  disabled?: boolean;
+  disabledReason?: string;
+  onClick?: () => void;
   onHover?: (card: CardDefinition | null) => void;
 }) {
   const elClass = card.element !== "none" ? `el-${card.element}` : "";
+  const isInteractive = Boolean(onClick);
   return (
-    <div
-      className="gf-performed-tile"
+    <button
+      type="button"
+      className={`gf-performed-tile ${isInteractive ? "interactive" : ""} ${
+        disabled ? "is-disabled" : ""
+      } ${selected ? "is-selected" : ""}`}
+      aria-disabled={disabled || !onClick}
+      onClick={() => {
+        onHover?.(card);
+        if (!disabled) onClick?.();
+      }}
       onMouseEnter={() => onHover?.(card)}
       onMouseLeave={() => onHover?.(null)}
-      title={`${card.name} (Milagre realizado)`}
+      onFocus={() => onHover?.(card)}
+      onBlur={() => onHover?.(null)}
+      title={
+        disabledReason
+          ? `<${card.name}> — ${disabledReason}`
+          : `<${card.name}> (${card.mpCost}MP) — Milagre aprendido (uso ilimitado!)`
+      }
     >
       <div className="gf-hand-art">
         <CardArtwork card={card} />
+        {disabled && <div className="gf-hand-disabled-veil" />}
+        {selected && <div className="gf-hand-selected-border" />}
         <span className="gf-performed-star" aria-hidden="true">
           ✦
         </span>
       </div>
       <div className={`gf-hand-strip ${elClass}`}>{formatShortStat(card)}</div>
-    </div>
+    </button>
   );
 }

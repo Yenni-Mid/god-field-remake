@@ -3,10 +3,12 @@ import {
   createEmptyStats,
   DEFAULT_APOCALYPSE_TURN,
   MAX_HAND_SIZE,
+  MAX_LEARNED_MIRACLES,
   STARTING_HAND_SIZE,
   STARTING_HP,
   STARTING_MP,
   STARTING_YEN,
+  type CardDefinition,
   type CardRegistry,
   type GameAction,
   type GameOptions,
@@ -76,6 +78,7 @@ export function createGame(
       statuses: [],
       buffs: [],
       guardianId: null,
+      learnedMiracles: [],
       team: p.team ?? null,
       ...(isBoss ? { isBoss: true, bossPhase: 1 as const, bossMaxHp: initialHp } : {})
     };
@@ -337,7 +340,9 @@ export function applyAction(
       rng
     );
     if (!res.ok) return res;
-    if (res.bounced) {
+    if (res.bounced || res.awaitingBuy) {
+      checkBossPhaseTransition(state, registry, rng);
+      checkVictory(state);
       return { ok: true, state };
     }
     advanceDefenseQueueOrFinishTurn(state, registry, rng);
@@ -492,6 +497,11 @@ export function applyAction(
         removeCardByUid(player, uid);
       }
       drawCards(state, player, action.cardUids.length, registry, rng);
+      if (checkVictory(state)) return { ok: true, state };
+      if (!player.alive) {
+        finishTurn(state, player.id, registry, rng);
+        return { ok: true, state };
+      }
 
       appendLog(
         state,
@@ -535,9 +545,23 @@ export function applyAction(
       if (player.statuses.includes("silence")) {
         return { ok: false, error: "Você está silenciado e não pode usar milagres!" };
       }
-      const inst = player.hand.find((c) => c.uid === action.cardUid);
-      if (!inst) return { ok: false, error: "Carta não encontrada na mão." };
-      const def = registry.cardsById[inst.cardId];
+
+      let def: CardDefinition | undefined;
+      let fromHandUid: string | null = null;
+      if (action.cardUid) {
+        const inst = player.hand.find((c) => c.uid === action.cardUid);
+        if (!inst) return { ok: false, error: "Carta não encontrada na mão." };
+        def = registry.cardsById[inst.cardId];
+        fromHandUid = inst.uid;
+      } else if (action.miracleCardId) {
+        if (!player.learnedMiracles.includes(action.miracleCardId)) {
+          return { ok: false, error: "Você ainda não aprendeu este milagre." };
+        }
+        def = registry.cardsById[action.miracleCardId];
+      } else {
+        return { ok: false, error: "Selecione um milagre válido." };
+      }
+
       if (!def || def.type !== "miracle") {
         return { ok: false, error: "Esta carta não é um milagre." };
       }
@@ -545,23 +569,62 @@ export function applyAction(
         return { ok: false, error: `MP insuficiente (precisa de ${def.mpCost} MP).` };
       }
 
-      const isOffensive = def.power > 0;
-      const enemies = getEnemies(state, player.id);
-
-      if (def.target === "self" || def.target === "all_players") {
-        player.mp -= def.mpCost;
-        removeCardByUid(player, inst.uid);
+      const consumeAndLearn = () => {
+        player.mp -= def!.mpCost;
+        if (fromHandUid) {
+          removeCardByUid(player, fromHandUid);
+          if (!player.learnedMiracles.includes(def!.id)) {
+            player.learnedMiracles.push(def!.id);
+            if (player.learnedMiracles.length > MAX_LEARNED_MIRACLES) {
+              player.learnedMiracles.shift();
+            }
+          }
+        }
         drawCard(state, player, registry, rng);
+      };
+
+      const isOffensive = def.power > 0;
+      const globalEffects = new Set([
+        "drain_all_enemies_yen",
+        "war_tax",
+        "random_status_all",
+        "trigger_phenomenon"
+      ]);
+      const isGlobalOrSelf =
+        def.target === "self" ||
+        def.target === "all_players" ||
+        (!isOffensive && def.triggers.some((t) => globalEffects.has(t.effect)));
+
+      if (isGlobalOrSelf) {
+        consumeAndLearn();
         appendLog(state, "miracle", `${player.name} lançou ${def.name} (${def.mpCost} MP)!`, {
           playerId: player.id,
           cardId: def.id
         });
         const logStartIdx = state.log.length;
-        executeTriggers(state, def.triggers, "on_play", player, player, 0, registry, rng);
+        const enemies = getEnemies(state, player.id);
+        if (def.target === "self" || def.target === "all_players") {
+          executeTriggers(state, def.triggers, "on_play", player, player, 0, registry, rng);
+        } else {
+          const targets = def.target === "all_enemies" ? enemies : enemies.slice(0, 1);
+          if (targets.length === 0) {
+            executeTriggers(state, def.triggers, "on_play", player, player, 0, registry, rng);
+          } else {
+            targets.forEach((target, idx) => {
+              const triggersToRun =
+                idx === 0
+                  ? def!.triggers
+                  : def!.triggers.filter((t) => !globalEffects.has(t.effect));
+              executeTriggers(state, triggersToRun, "on_play", player, target, 0, registry, rng);
+            });
+          }
+        }
         const targetIds =
           def.target === "self"
             ? [player.id]
-            : state.players.filter((p) => p.alive).map((p) => p.id);
+            : def.target === "all_players"
+              ? state.players.filter((p) => p.alive).map((p) => p.id)
+              : enemies.map((p) => p.id);
         state.lastResolution = {
           id: state.nextUid++,
           kind: "miracle",
@@ -582,6 +645,7 @@ export function applyAction(
         return { ok: true, state };
       }
 
+      const enemies = getEnemies(state, player.id);
       if (enemies.length === 0) {
         return { ok: false, error: "Não há inimigos vivos." };
       }
@@ -599,65 +663,40 @@ export function applyAction(
         targets = [chosen];
       }
 
-      player.mp -= def.mpCost;
-      removeCardByUid(player, inst.uid);
-      drawCard(state, player, registry, rng);
-
-      if (isOffensive) {
-        appendLog(
-          state,
-          "miracle",
-          `${player.name} lançou ${def.name} (${def.power} ${ELEMENT_LABELS[def.element]}) em ${def.target === "all_enemies" ? "TODOS os inimigos" : targets[0].name}!`,
-          { sourceId: player.id, cardId: def.id, power: def.power, element: def.element }
-        );
-        state.lastResolution = null;
-        state.pendingAction = {
-          kind: "miracle",
-          sourceId: player.id,
-          originSourceId: player.id,
-          cardIds: [def.id],
-          power: def.power,
-          element: def.element,
-          accuracy: def.accuracy ?? 100,
-          triggers: def.triggers,
-          defenderQueue: targets.slice(1).map((t) => t.id),
-          currentDefenderId: targets[0].id,
-          bounceCount: 0
-        };
-        state.phase = "awaiting_defense";
+      consumeAndLearn();
+      if (checkVictory(state)) return { ok: true, state };
+      if (!player.alive) {
+        finishTurn(state, player.id, registry, rng);
         return { ok: true, state };
       }
 
       appendLog(
         state,
         "miracle",
-        `${player.name} lançou ${def.name} em ${targets.map((t) => t.name).join(", ")}!`,
-        { sourceId: player.id, cardId: def.id }
+        isOffensive
+          ? `${player.name} lançou ${def.name} (${def.power} ${ELEMENT_LABELS[def.element]}) em ${def.target === "all_enemies" ? "TODOS os inimigos" : targets[0].name}!`
+          : `${player.name} lançou ${def.name} em ${def.target === "all_enemies" ? "TODOS os inimigos" : targets[0].name}!`,
+        {
+          sourceId: player.id,
+          cardId: def.id,
+          ...(isOffensive ? { power: def.power, element: def.element } : {})
+        }
       );
-      const logStartIdx = state.log.length;
-      const oncePerCast = new Set(["drain_all_enemies_yen", "war_tax", "random_status_all", "trigger_phenomenon"]);
-      targets.forEach((target, idx) => {
-        const triggersToRun =
-          idx === 0 ? def.triggers : def.triggers.filter((t) => !oncePerCast.has(t.effect));
-        executeTriggers(state, triggersToRun, "on_play", player, target, 0, registry, rng);
-      });
-      state.lastResolution = {
-        id: state.nextUid++,
-        kind: "miracle",
-        attackerId: player.id,
-        defenderId: targets.length === 1 ? targets[0].id : undefined,
-        attackCardIds: [def.id],
-        defenseCardIds: [],
-        attackElement: def.element,
-        attackPower: 0,
-        defensePower: 0,
-        outcome: "effect",
-        finalDamage: 0,
-        summary: `${player.name} lançou ${def.name}!`,
-        targetIds: targets.map((t) => t.id),
-        effectBadges: extractEffectBadges(state.log.slice(logStartIdx))
+      state.lastResolution = null;
+      state.pendingAction = {
+        kind: isOffensive ? "miracle" : "status_miracle",
+        sourceId: player.id,
+        originSourceId: player.id,
+        cardIds: [def.id],
+        power: isOffensive ? def.power : 0,
+        element: def.element,
+        accuracy: def.accuracy ?? 100,
+        triggers: def.triggers,
+        defenderQueue: targets.slice(1).map((t) => t.id),
+        currentDefenderId: targets[0].id,
+        bounceCount: 0
       };
-      finishTurn(state, player.id, registry, rng);
+      state.phase = "awaiting_defense";
       return { ok: true, state };
     }
 
@@ -696,6 +735,11 @@ export function applyAction(
       }
       removeCardByUid(player, inst.uid);
       drawCard(state, player, registry, rng);
+      if (checkVictory(state)) return { ok: true, state };
+      if (!player.alive) {
+        finishTurn(state, player.id, registry, rng);
+        return { ok: true, state };
+      }
 
       appendLog(
         state,
@@ -705,6 +749,25 @@ export function applyAction(
           : `${player.name} usou ${def.name} em ${target.name}.`,
         { playerId: player.id, targetId: target.id, cardId: def.id }
       );
+
+      if (target.id !== player.id && !areAllies(state, player, target)) {
+        state.lastResolution = null;
+        state.pendingAction = {
+          kind: "enemy_sundry",
+          sourceId: player.id,
+          originSourceId: player.id,
+          cardIds: [def.id],
+          power: 0,
+          element: def.element,
+          accuracy: def.accuracy ?? 100,
+          triggers: def.triggers,
+          defenderQueue: [],
+          currentDefenderId: target.id,
+          bounceCount: 0
+        };
+        state.phase = "awaiting_defense";
+        return { ok: true, state };
+      }
 
       const logStartIdx = state.log.length;
       executeTriggers(state, def.triggers, "on_play", player, target, 0, registry, rng);
@@ -748,27 +811,97 @@ export function applyAction(
 
       removeCardByUid(player, inst.uid);
       drawCard(state, player, registry, rng);
-
-      const revealIdx = Math.floor(rng() * seller.hand.length);
-      const revealed = seller.hand[revealIdx];
-      const revealedDef = registry.cardsById[revealed.cardId];
-      const price = revealedDef?.price ?? 5;
+      if (checkVictory(state)) return { ok: true, state };
+      if (!player.alive) {
+        finishTurn(state, player.id, registry, rng);
+        return { ok: true, state };
+      }
 
       appendLog(
         state,
-        "trade_buy_reveal",
-        `${player.name} usou Comprar em ${seller.name} e revelou uma carta (¥${price}).`,
-        { buyerId: player.id, sellerId: seller.id, price }
+        "trade_buy",
+        `${player.name} usou ${def.name} em ${seller.name}!`,
+        { sourceId: player.id, targetId: seller.id, cardId: def.id }
       );
 
-      state.pendingTradeBuy = {
-        buyerId: player.id,
-        sellerId: seller.id,
-        revealedCardUid: revealed.uid,
-        revealedCardId: revealed.cardId,
-        price
+      state.lastResolution = null;
+      state.pendingAction = {
+        kind: "buy",
+        sourceId: player.id,
+        originSourceId: player.id,
+        cardIds: [def.id],
+        price: def.price,
+        power: 0,
+        element: "none",
+        accuracy: 100,
+        triggers: [],
+        defenderQueue: [],
+        currentDefenderId: seller.id,
+        bounceCount: 0
       };
-      state.phase = "awaiting_trade_buy";
+      state.phase = "awaiting_defense";
+      return { ok: true, state };
+    }
+
+    case "discard_cards": {
+      if (!action.cardUids || action.cardUids.length === 0) {
+        return { ok: false, error: "Selecione pelo menos 1 carta para descartar." };
+      }
+      const seen = new Set<string>();
+      const removedDefs: CardDefinition[] = [];
+      for (const uid of action.cardUids) {
+        if (seen.has(uid)) {
+          return { ok: false, error: "Carta selecionada em duplicidade." };
+        }
+        seen.add(uid);
+        const inst = player.hand.find((c) => c.uid === uid);
+        if (!inst) {
+          return { ok: false, error: "Carta não encontrada na mão." };
+        }
+        const def = registry.cardsById[inst.cardId];
+        if (def) removedDefs.push(def);
+      }
+
+      for (const uid of action.cardUids) {
+        removeCardByUid(player, uid);
+      }
+
+      const apocalypseActive =
+        state.apocalypseTurn !== null && state.turnNumber >= state.apocalypseTurn;
+      if (apocalypseActive) {
+        drawCards(state, player, removedDefs.length, registry, rng);
+      }
+
+      const verb = apocalypseActive ? "oferendou" : "descartou";
+      appendLog(
+        state,
+        "discard",
+        apocalypseActive
+          ? `${player.name} oferendou ${removedDefs.length} carta(s) e comprou novas!`
+          : `${player.name} descartou ${removedDefs.length} carta(s).`,
+        { playerId: player.id, amount: removedDefs.length, apocalypse: apocalypseActive }
+      );
+      state.lastResolution = {
+        id: state.nextUid++,
+        kind: "discard",
+        attackerId: player.id,
+        defenderId: player.id,
+        attackCardIds: removedDefs.map((d) => d.id),
+        defenseCardIds: [],
+        attackElement: "none",
+        attackPower: 0,
+        defensePower: 0,
+        outcome: "effect",
+        finalDamage: 0,
+        summary: `${player.name} ${verb} ${removedDefs.length} carta(s).`,
+        targetIds: [player.id],
+        effectBadges: [
+          apocalypseActive
+            ? `✦ Oferendou ${removedDefs.length}`
+            : `🗑 -${removedDefs.length}`
+        ]
+      };
+      finishTurn(state, player.id, registry, rng);
       return { ok: true, state };
     }
 
@@ -797,6 +930,11 @@ export function applyAction(
       removeCardByUid(player, inst.uid);
       removeCardByUid(player, offered.uid);
       drawCards(state, player, 2, registry, rng);
+      if (checkVictory(state)) return { ok: true, state };
+      if (!player.alive) {
+        finishTurn(state, player.id, registry, rng);
+        return { ok: true, state };
+      }
 
       appendLog(
         state,
@@ -851,6 +989,11 @@ export function applyAction(
 
       removeCardByUid(player, inst.uid);
       drawCard(state, player, registry, rng);
+      if (checkVictory(state)) return { ok: true, state };
+      if (!player.alive) {
+        finishTurn(state, player.id, registry, rng);
+        return { ok: true, state };
+      }
 
       player.hp = hp;
       player.mp = mp;
@@ -937,6 +1080,7 @@ export function getPlayerView(state: GameState, viewerId: string): PublicGameVie
       statuses: [...p.statuses],
       buffs: [...p.buffs],
       guardianId: p.guardianId,
+      learnedMiracles: [...p.learnedMiracles],
       team: p.team,
       ...(p.isBoss ? { isBoss: true, bossPhase: p.bossPhase, bossMaxHp: p.bossMaxHp } : {})
     }))

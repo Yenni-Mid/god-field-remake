@@ -214,7 +214,25 @@ describe("Combat, reflection, and rings", () => {
     expect(def.state.players[1].hp).toBe(36);
     expect(def.state.players[0].hp).toBe(36); // Mars ring countered 4 damage
 
-    // Blocked completely => no retaliation
+    // Plus weapon alone is rejected
+    const plusOnlyState = createGame(
+      [
+        { id: "p1", name: "Alice" },
+        { id: "p2", name: "Bob" }
+      ],
+      registry,
+      rng
+    );
+    const plusOnlyUid = setHand(plusOnlyState, "p1", ["off_plus_pedra"]);
+    const badPlus = applyAction(
+      plusOnlyState,
+      { type: "play_attack", playerId: "p1", cardUids: plusOnlyUid, targetId: "p2" },
+      registry,
+      rng
+    );
+    expect(badPlus.ok).toBe(false);
+
+    // Blocked completely (clava 4 vs marte 2 + couro 3) => no retaliation & draws 2 armors back!
     const state2 = createGame(
       [
         { id: "p1", name: "Alice" },
@@ -223,14 +241,15 @@ describe("Combat, reflection, and rings", () => {
       registry,
       rng
     );
-    const a2 = setHand(state2, "p1", ["off_plus_pedra"]);
-    const d2 = setHand(state2, "p2", ["off_anel_marte"]);
+    const a2 = setHand(state2, "p1", ["off_clava_bronze"]);
+    const d2 = setHand(state2, "p2", ["off_anel_marte", "off_escudo_couro"]);
     const atk2 = applyAction(state2, { type: "play_attack", playerId: "p1", cardUids: a2, targetId: "p2" }, registry, rng);
     if (!atk2.ok) throw new Error(atk2.error);
     const def2 = applyAction(atk2.state, { type: "defend", playerId: "p2", cardUids: d2 }, registry, rng);
     if (!def2.ok) throw new Error(def2.error);
     expect(def2.state.players[1].hp).toBe(40);
     expect(def2.state.players[0].hp).toBe(40);
+    expect(def2.state.players[1].hand.length).toBe(2);
   });
 });
 
@@ -379,10 +398,20 @@ describe("Diseases, trades, guardians, phenomena, and sanitization", () => {
     );
     expect(bStart.ok).toBe(true);
     if (!bStart.ok) return;
-    const bView = getPlayerView(bStart.state, "p1");
+    expect(bStart.state.phase).toBe("awaiting_defense");
+    expect(bStart.state.pendingAction?.kind).toBe("buy");
+    const bAllow = applyAction(
+      bStart.state,
+      { type: "defend", playerId: "p2", cardUids: [] },
+      registry,
+      rng
+    );
+    expect(bAllow.ok).toBe(true);
+    if (!bAllow.ok) return;
+    const bView = getPlayerView(bAllow.state, "p1");
     expect(bView.pendingTradeBuy?.revealedCardId).toBe("off_espada_ferro");
     const bEnd = applyAction(
-      bStart.state,
+      bAllow.state,
       { type: "resolve_trade_buy", playerId: "p1", accept: true },
       registry,
       rng
@@ -738,10 +767,19 @@ describe("Custom cards pack and Apocalypse Devils", () => {
     );
     expect(pe.ok).toBe(true);
     if (!pe.ok) return;
-    expect(pe.state.players[1].hand.some((c) => c.cardId === "custom_bolsa_furada")).toBe(true);
-    expect(pe.state.players[1].yen).toBe(19); // lost ¥1 at start of Bob's turn!
+    expect(pe.state.phase).toBe("awaiting_defense");
+    const peAllow = applyAction(
+      pe.state,
+      { type: "defend", playerId: "p2", cardUids: [] },
+      fullRegistry,
+      rng
+    );
+    expect(peAllow.ok).toBe(true);
+    if (!peAllow.ok) return;
+    expect(peAllow.state.players[1].hand.some((c) => c.cardId === "custom_bolsa_furada")).toBe(true);
+    expect(peAllow.state.players[1].yen).toBe(19); // lost ¥1 at start of Bob's turn!
 
-    // Troca Equivalente swaps HP & MP
+    // Troca Equivalente swaps HP & MP (after target allows reaction)
     const sSwap = createGame(
       [
         { id: "p1", name: "Alice" },
@@ -755,9 +793,18 @@ describe("Custom cards pack and Apocalypse Devils", () => {
     sSwap.players[1].hp = 38;
     sSwap.players[1].mp = 2;
     const [swapUid] = setHand(sSwap, "p1", ["custom_troca_equivalente"]);
-    const sw = applyAction(
+    const swStart = applyAction(
       sSwap,
       { type: "play_miracle", playerId: "p1", cardUid: swapUid, targetId: "p2" },
+      fullRegistry,
+      rng
+    );
+    expect(swStart.ok).toBe(true);
+    if (!swStart.ok) return;
+    expect(swStart.state.phase).toBe("awaiting_defense");
+    const sw = applyAction(
+      swStart.state,
+      { type: "defend", playerId: "p2", cardUids: [] },
       fullRegistry,
       rng
     );
@@ -925,9 +972,17 @@ describe("Teams mode, Boss Raid, and match statistics", () => {
     const [swapUid] = setHand(state, "h1", ["custom_troca_equivalente"]);
     state.players[0].hp = 10;
     state.players[0].mp = 10;
-    const swapRes = applyAction(
+    const swapStart = applyAction(
       state,
       { type: "play_miracle", playerId: "h1", cardUid: swapUid, targetId: "boss_1" },
+      fullRegistry,
+      rng
+    );
+    expect(swapStart.ok).toBe(true);
+    if (!swapStart.ok) return;
+    const swapRes = applyAction(
+      swapStart.state,
+      { type: "defend", playerId: "boss_1", cardUids: [] },
       fullRegistry,
       rng
     );
@@ -1068,7 +1123,10 @@ describe("Teams mode, Boss Raid, and match statistics", () => {
     );
     s3.players[1].hp = 20;
     const [potUid] = setHand(s3, "p1", ["off_pocao_cura"]);
-    const eff = applyAction(s3, { type: "play_sundry", playerId: "p1", cardUid: potUid, targetId: "p2" }, registry, rng);
+    const effStart = applyAction(s3, { type: "play_sundry", playerId: "p1", cardUid: potUid, targetId: "p2" }, registry, rng);
+    if (!effStart.ok) throw new Error(effStart.error);
+    expect(effStart.state.phase).toBe("awaiting_defense");
+    const eff = applyAction(effStart.state, { type: "defend", playerId: "p2", cardUids: [] }, registry, rng);
     if (!eff.ok) throw new Error(eff.error);
     expect(eff.state.lastResolution).toMatchObject({
       kind: "sundry",
@@ -1138,7 +1196,9 @@ describe("Teams mode, Boss Raid, and match statistics", () => {
     );
     const [disUid] = setHand(s3, "p1", ["custom_mil_desarme"]);
     setHand(s3, "p2", ["off_espada_ferro", "off_escudo_couro", "off_clava_bronze"]);
-    const r3 = applyAction(s3, { type: "play_miracle", playerId: "p1", cardUid: disUid, targetId: "p2" }, fullRegistry, rng);
+    const r3Start = applyAction(s3, { type: "play_miracle", playerId: "p1", cardUid: disUid, targetId: "p2" }, fullRegistry, rng);
+    if (!r3Start.ok) throw new Error(r3Start.error);
+    const r3 = applyAction(r3Start.state, { type: "defend", playerId: "p2", cardUids: [] }, fullRegistry, rng);
     if (!r3.ok) throw new Error(r3.error);
     expect(r3.state.players[1].hand.length).toBe(1);
 
@@ -1292,5 +1352,165 @@ describe("Teams mode, Boss Raid, and match statistics", () => {
     triggerPhenomenon(pState, fullRegistry, rng, "custom_phen_equilibrio_cosmico");
     expect(pState.players[0].hp).toBe(20);
     expect(pState.players[1].hp).toBe(20);
+  });
+
+  it("supports learned miracles (max 6), Buy/status reflections, block_miracle armor, and discard/offer rules", () => {
+    const rng = createSeededRng(505);
+
+    // 1. Learned Miracles: cast from hand -> learned -> re-cast infinitely with MP + draw 1; cap 6 shifts oldest
+    const mState = createGame(
+      [
+        { id: "p1", name: "Alice" },
+        { id: "p2", name: "Bob" }
+      ],
+      registry,
+      rng
+    );
+    mState.players[0].mp = 30;
+    const [healUid] = setHand(mState, "p1", ["off_milagre_cura"]);
+    const m1 = applyAction(mState, { type: "play_miracle", playerId: "p1", cardUid: healUid }, registry, rng);
+    if (!m1.ok) throw new Error(m1.error);
+    expect(m1.state.players[0].learnedMiracles).toEqual(["off_milagre_cura"]);
+    expect(m1.state.players[0].hand.length).toBe(1); // drew 1 card
+
+    // Pass Bob's turn and re-cast from learnedMiracles
+    const bobPray = applyAction(m1.state, { type: "pray", playerId: "p2" }, registry, rng);
+    if (!bobPray.ok) throw new Error(bobPray.error);
+    const m2 = applyAction(
+      bobPray.state,
+      { type: "play_miracle", playerId: "p1", miracleCardId: "off_milagre_cura" },
+      registry,
+      rng
+    );
+    if (!m2.ok) throw new Error(m2.error);
+    expect(m2.state.players[0].hp).toBe(64); // 40 + 12 + 12
+    expect(m2.state.players[0].hand.length).toBe(2); // re-cast drew another card without losing hand!
+
+    // Cap at 6 (7th shifts oldest)
+    m2.state.players[0].learnedMiracles = [
+      "off_milagre_cura",
+      "off_milagre_purificacao",
+      "off_milagre_chama",
+      "off_milagre_onda",
+      "off_milagre_clarao",
+      "off_milagre_silencio"
+    ];
+    const mCapState = bobPray.state;
+    mCapState.players[0].mp = 20;
+    mCapState.players[0].learnedMiracles = [...m2.state.players[0].learnedMiracles];
+    const [sonhoUid] = setHand(mCapState, "p1", ["off_milagre_sonho"]);
+    const mCap = applyAction(
+      mCapState,
+      { type: "play_miracle", playerId: "p1", cardUid: sonhoUid, targetId: "p2" },
+      registry,
+      rng
+    );
+    if (!mCap.ok) throw new Error(mCap.error);
+    expect(mCap.state.players[0].learnedMiracles.length).toBe(6);
+    expect(mCap.state.players[0].learnedMiracles[0]).toBe("off_milagre_purificacao");
+    expect(mCap.state.players[0].learnedMiracles[5]).toBe("off_milagre_sonho");
+
+    // 2. Super Mirror reflects Buy so reflector becomes the new buyer!
+    const buyRefState = createGame(
+      [
+        { id: "p1", name: "Alice" },
+        { id: "p2", name: "Bob" }
+      ],
+      registry,
+      rng
+    );
+    const [buyUid] = setHand(buyRefState, "p1", ["off_trade_buy"]);
+    const [smUid] = setHand(buyRefState, "p2", ["off_super_espelho"]);
+    const bs = applyAction(
+      buyRefState,
+      { type: "play_trade_buy", playerId: "p1", cardUid: buyUid, targetId: "p2" },
+      registry,
+      rng
+    );
+    if (!bs.ok) throw new Error(bs.error);
+    const br = applyAction(bs.state, { type: "defend", playerId: "p2", cardUids: [smUid] }, registry, rng);
+    if (!br.ok) throw new Error(br.error);
+    expect(br.state.pendingAction?.kind).toBe("buy");
+    expect(br.state.pendingAction?.sourceId).toBe("p2");
+    expect(br.state.pendingAction?.currentDefenderId).toBe("p1");
+    const bAllow = applyAction(br.state, { type: "defend", playerId: "p1", cardUids: [] }, registry, rng);
+    if (!bAllow.ok) throw new Error(bAllow.error);
+    expect(bAllow.state.phase).toBe("awaiting_trade_buy");
+    expect(bAllow.state.pendingTradeBuy?.buyerId).toBe("p2");
+    expect(bAllow.state.pendingTradeBuy?.sellerId).toBe("p1");
+
+    // 3. Escudo do Céu (block_miracle) blocks both status miracle (<Clarão>) and Light offensive miracle (<Raio de Luz>)
+    const bmState = createGame(
+      [
+        { id: "p1", name: "Alice" },
+        { id: "p2", name: "Bob" }
+      ],
+      registry,
+      rng
+    );
+    const [flashUid] = setHand(bmState, "p1", ["off_milagre_clarao"]);
+    const [skyUid] = setHand(bmState, "p2", ["off_escudo_ceu"]);
+    const fAtk = applyAction(
+      bmState,
+      { type: "play_miracle", playerId: "p1", cardUid: flashUid, targetId: "p2" },
+      registry,
+      rng
+    );
+    if (!fAtk.ok) throw new Error(fAtk.error);
+    const fBlk = applyAction(fAtk.state, { type: "defend", playerId: "p2", cardUids: [skyUid] }, registry, rng);
+    if (!fBlk.ok) throw new Error(fBlk.error);
+    expect(fBlk.state.players[1].statuses).not.toContain("flash");
+    expect(fBlk.state.lastResolution?.outcome).toBe("blocked");
+
+    const lightState = createGame(
+      [
+        { id: "p1", name: "Alice" },
+        { id: "p2", name: "Bob" }
+      ],
+      registry,
+      rng
+    );
+    const [lightUid] = setHand(lightState, "p1", ["off_milagre_raio_luz"]);
+    const [skyUid2] = setHand(lightState, "p2", ["off_escudo_ceu"]);
+    const lAtk = applyAction(
+      lightState,
+      { type: "play_miracle", playerId: "p1", cardUid: lightUid, targetId: "p2" },
+      registry,
+      rng
+    );
+    if (!lAtk.ok) throw new Error(lAtk.error);
+    const lBlk = applyAction(lAtk.state, { type: "defend", playerId: "p2", cardUids: [skyUid2] }, registry, rng);
+    if (!lBlk.ok) throw new Error(lBlk.error);
+    expect(lBlk.state.players[1].hp).toBe(40);
+    expect(lBlk.state.lastResolution?.outcome).toBe("blocked");
+
+    // 4. discard_cards: normal removes without drawing; Apocalypse Oferendar redraws same count
+    const dNorm = createGame(
+      [
+        { id: "p1", name: "Alice" },
+        { id: "p2", name: "Bob" }
+      ],
+      registry,
+      rng,
+      { apocalypseTurn: 100 }
+    );
+    const [du1, du2] = setHand(dNorm, "p1", ["off_clava_bronze", "off_escudo_couro", "off_espada_ferro"]);
+    const dnRes = applyAction(dNorm, { type: "discard_cards", playerId: "p1", cardUids: [du1, du2] }, registry, rng);
+    if (!dnRes.ok) throw new Error(dnRes.error);
+    expect(dnRes.state.players[0].hand.length).toBe(1);
+
+    const dApoc = createGame(
+      [
+        { id: "p1", name: "Alice" },
+        { id: "p2", name: "Bob" }
+      ],
+      registry,
+      rng,
+      { apocalypseTurn: 1 }
+    );
+    const [au1, au2] = setHand(dApoc, "p1", ["off_clava_bronze", "off_escudo_couro", "off_espada_ferro"]);
+    const daRes = applyAction(dApoc, { type: "discard_cards", playerId: "p1", cardUids: [au1, au2] }, registry, () => 0.99);
+    if (!daRes.ok) throw new Error(daRes.error);
+    expect(daRes.state.players[0].hand.length).toBe(3);
   });
 });

@@ -15,7 +15,9 @@ import {
   canArmorBlockElement,
   combineAttackElements,
   isAnyReflector,
+  isBlockMiracle,
   isBounceAttack,
+  isCrackedMirror,
   isReflectAll,
   validateDefenseSelection
 } from "../../engine/combat";
@@ -26,11 +28,8 @@ import type { ClientRoomState } from "../hooks/useGameSocket";
 import { BattleVfxLayer, CURSE_MINI_BG, type ActiveVfxPopup } from "./BattleVfxLayer";
 import { DetailCardBox, HandCardTile, PerformedMiracleBadge } from "./CardTile";
 import { DeathCinematicOverlay, WinnerFinaleOverlay } from "./EndgameOverlay";
-import { ExchangeModal } from "./ExchangeModal";
 import { GodFieldChrome } from "./GodFieldChrome";
 import { ElementIcon } from "./Icons";
-import { SellModal } from "./SellModal";
-import { TradeBuyModal } from "./TradeBuyModal";
 
 const PLAYER_COLORS = [
   "var(--gf-self)",
@@ -89,28 +88,17 @@ type PillDeltaChip = {
   kind: "hp-loss" | "hp-gain" | "mp-change" | "yen-change";
 };
 
-function getResolutionVerdict(res: LastResolution): { label: string; cls: string } {
-  switch (res.outcome) {
-    case "blocked":
-      return { label: "🛡 SEGURO!", cls: "safe" };
-    case "miss":
-      return { label: "💨 ERROU!", cls: "miss" };
-    case "reflect":
-      return { label: "🪞 REFLETIDO!", cls: "reflect" };
-    case "dark_ko":
-      return { label: "💀 KO DAS TREVAS!", cls: "dark-ko" };
-    case "sell_paid":
-      return { label: "💰 VENDA PAGA!", cls: "sell" };
-    case "damage":
-      if (res.finalDamage === 0) {
-        return { label: "💸 DÍVIDA!", cls: "sell" };
-      }
-      return { label: `💥 -${res.finalDamage} HP`, cls: "damage" };
-    case "pray":
-      return { label: "🙏 REZOU", cls: "pray" };
-    default:
-      return { label: "✦ EFEITO", cls: "effect" };
+function getPendingActionLabel(
+  pending: NonNullable<PublicGameView["pendingAction"]>,
+  registry: CardRegistry
+): string {
+  if (pending.kind === "sell") return `Venda $${pending.price ?? 0}`;
+  if (pending.kind === "buy") return "Comprar";
+  if (pending.kind === "status_miracle" || pending.kind === "enemy_sundry") {
+    const def = pending.cardIds[0] ? registry.cardsById[pending.cardIds[0]] : undefined;
+    return def ? (def.type === "miracle" ? `<${def.name}>` : def.name) : "Efeito";
   }
+  return `${pending.accuracy < 100 ? `${pending.accuracy}%` : ""}ATK${pending.power}`;
 }
 
 interface GameBoardProps {
@@ -155,39 +143,31 @@ export function GameBoard({
   onSendChat
 }: GameBoardProps) {
   const [selectedUids, setSelectedUids] = useState<string[]>([]);
+  const [selectedLearnedMiracleId, setSelectedLearnedMiracleId] = useState<string | null>(null);
+  const [discardMode, setDiscardMode] = useState(false);
   const [selectedTargetId, setSelectedTargetId] = useState<string | null>(null);
   const [redirectTargetId, setRedirectTargetId] = useState<string | null>(null);
-  const [exchangeCardUid, setExchangeCardUid] = useState<string | null>(null);
-  const [sellCardUid, setSellCardUid] = useState<string | null>(null);
+  const [exHp, setExHp] = useState<number>(40);
+  const [exMp, setExMp] = useState<number>(10);
   const [hoveredCard, setHoveredCard] = useState<CardDefinition | null>(null);
   const [showLogModal, setShowLogModal] = useState(false);
   const [vfxQueue, setVfxQueue] = useState<ActiveVfxPopup[]>([]);
   const [activeClash, setActiveClash] = useState<LastResolution | null>(null);
-  const [clashBeat, setClashBeat] = useState<"cast" | "impact">("impact");
-  const [phaseToast, setPhaseToast] = useState<{
-    id: number;
-    text: string;
-    kind: "turn" | "defense";
-  } | null>(null);
   const [pillDeltas, setPillDeltas] = useState<Record<string, PillDeltaChip[]>>({});
   const [shakeTick, setShakeTick] = useState(0);
   const [pillFlash, setPillFlash] = useState<Record<string, "hit" | "heal">>({});
   const [giftedUids, setGiftedUids] = useState<string[]>([]);
-  const [performedMiracleIds, setPerformedMiracleIds] = useState<string[]>([]);
   const [endgameStage, setEndgameStage] = useState<"none" | "death" | "winner" | "summary">("none");
   const [deathReason, setDeathReason] = useState<string>("");
 
   const lastEventIdRef = useRef<number>(game.log[game.log.length - 1]?.id ?? 0);
   const lastResolutionIdRef = useRef<number>(game.lastResolution?.id ?? 0);
   const prevStatsByPlayerRef = useRef<Record<string, { hp: number; mp: number; yen: number }> | null>(null);
-  const prevTurnRef = useRef<boolean>(false);
-  const prevDefenseRef = useRef<boolean>(false);
   const prevAliveRef = useRef<boolean | null>(null);
   const prevFinishedRef = useRef<boolean>(false);
   const deltaSeqRef = useRef<number>(1);
-  const toastSeqRef = useRef<number>(1);
   const prevHandUidsRef = useRef<Set<string> | null>(null);
-  const miniLogEndRef = useRef<HTMLDivElement | null>(null);
+  const miniLogRef = useRef<HTMLDivElement | null>(null);
 
   const me = game.players.find((p) => p.id === selfId);
   const opponents = game.players.filter((p) => p.id !== selfId);
@@ -227,9 +207,9 @@ export function GameBoard({
 
   useEffect(() => {
     setSelectedUids([]);
+    setSelectedLearnedMiracleId(null);
+    setDiscardMode(false);
     setRedirectTargetId(null);
-    setExchangeCardUid(null);
-    setSellCardUid(null);
   }, [
     game.phase,
     game.turnNumber,
@@ -239,16 +219,19 @@ export function GameBoard({
   ]);
 
   useEffect(() => {
-    miniLogEndRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
+    if (miniLogRef.current) {
+      miniLogRef.current.scrollTop = miniLogRef.current.scrollHeight;
+    }
   }, [game.log.length]);
 
-  // Reset performed miracles & replay refs when a new match starts
+  // Reset replay refs when a new match starts
   useEffect(() => {
-    setPerformedMiracleIds([]);
     setVfxQueue([]);
     setActiveClash(null);
     setPillDeltas({});
-    setPhaseToast(null);
+    setSelectedUids([]);
+    setSelectedLearnedMiracleId(null);
+    setDiscardMode(false);
     setEndgameStage("none");
     setDeathReason("");
     prevAliveRef.current = me?.alive ?? null;
@@ -258,38 +241,42 @@ export function GameBoard({
     lastResolutionIdRef.current = game.lastResolution?.id ?? 0;
   }, [game.id]);
 
-  // 2-beat Clash & Effect Replay tracking
+  // Snappy authentic godfield.net Resolution Replay tracking
   useEffect(() => {
     const res = game.lastResolution;
-    if (!res) {
-      return;
-    }
+    if (!res) return;
     if (res.id === lastResolutionIdRef.current) return;
     lastResolutionIdRef.current = res.id;
 
     setActiveClash(res);
-    setClashBeat("cast");
-
-    const impactDelayMs = res.outcome === "effect" ? 680 : 340;
-    const clearDelayMs = res.kind === "pray" ? 1150 : 2500;
-
-    const impactTimer = window.setTimeout(() => setClashBeat("impact"), impactDelayMs);
+    const clearDelayMs = res.kind === "pray" || res.kind === "discard" ? 950 : 1550;
     const clearTimer = window.setTimeout(() => {
       setActiveClash((cur) => (cur?.id === res.id ? null : cur));
     }, clearDelayMs);
 
     return () => {
-      window.clearTimeout(impactTimer);
       window.clearTimeout(clearTimer);
     };
   }, [game.lastResolution]);
 
   // Clear Clash Replay immediately once player starts acting/defending
   useEffect(() => {
-    if (game.pendingAction !== null || selectedUids.length > 0) {
+    if (
+      game.pendingAction !== null ||
+      game.pendingTradeBuy !== null ||
+      selectedUids.length > 0 ||
+      selectedLearnedMiracleId !== null ||
+      discardMode
+    ) {
       setActiveClash(null);
     }
-  }, [game.pendingAction, selectedUids.length]);
+  }, [
+    game.pendingAction,
+    game.pendingTradeBuy,
+    selectedUids.length,
+    selectedLearnedMiracleId,
+    discardMode
+  ]);
 
   // Floating stat deltas directly on player pills (-8 HP, +10 HP, -3 MP, +$15, etc.)
   useEffect(() => {
@@ -370,32 +357,6 @@ export function GameBoard({
     }
   }, [game.players]);
 
-  // Phase Shift Toast ("⚔ SEU TURNO!" / "🛡 DEFENDA-SE!")
-  useEffect(() => {
-    const enteringTurn = isMyTurn && !prevTurnRef.current;
-    const enteringDefense = isMyDefense && !prevDefenseRef.current;
-    prevTurnRef.current = isMyTurn;
-    prevDefenseRef.current = isMyDefense;
-
-    if (game.phase === "finished") return;
-    if (enteringDefense) {
-      const id = toastSeqRef.current++;
-      setPhaseToast({ id, text: "🛡 DEFENDA-SE!", kind: "defense" });
-      const t = window.setTimeout(() => {
-        setPhaseToast((cur) => (cur?.id === id ? null : cur));
-      }, 1350);
-      return () => window.clearTimeout(t);
-    }
-    if (enteringTurn) {
-      const id = toastSeqRef.current++;
-      setPhaseToast({ id, text: "⚔ SEU TURNO!", kind: "turn" });
-      const t = window.setTimeout(() => {
-        setPhaseToast((cur) => (cur?.id === id ? null : cur));
-      }, 1350);
-      return () => window.clearTimeout(t);
-    }
-  }, [isMyTurn, isMyDefense, game.phase]);
-
   // Track newly drawn ("gifted") cards for slide-in animation
   const rawHand = me?.hand ?? [];
   useEffect(() => {
@@ -446,13 +407,6 @@ export function GameBoard({
       const data = ev.data ?? {};
       switch (ev.type) {
         case "miracle": {
-          const casterId = (data.sourceId ?? data.playerId) as string | undefined;
-          const cardId = data.cardId as string | undefined;
-          if (casterId === selfId && cardId) {
-            setPerformedMiracleIds((prev) =>
-              [cardId, ...prev.filter((id) => id !== cardId)].slice(0, 2)
-            );
-          }
           if (!lastSfx) lastSfx = "attack";
           break;
         }
@@ -721,6 +675,99 @@ export function GameBoard({
   );
 
   const selectedDefs = useMemo(() => selectedCards.map((x) => x.def), [selectedCards]);
+  const selectedLearnedMiracle = useMemo(
+    () => (selectedLearnedMiracleId ? registry.cardsById[selectedLearnedMiracleId] ?? null : null),
+    [selectedLearnedMiracleId, registry]
+  );
+
+  const isSellMode =
+    isMyTurn &&
+    !discardMode &&
+    !selectedLearnedMiracle &&
+    selectedCards[0]?.def.type === "trade" &&
+    selectedCards[0].def.tradeKind === "sell";
+  const isExchangeMode =
+    isMyTurn &&
+    !discardMode &&
+    !selectedLearnedMiracle &&
+    selectedCards[0]?.def.type === "trade" &&
+    selectedCards[0].def.tradeKind === "exchange";
+  const isBuyMode =
+    isMyTurn &&
+    !discardMode &&
+    !selectedLearnedMiracle &&
+    selectedCards[0]?.def.type === "trade" &&
+    selectedCards[0].def.tradeKind === "buy";
+
+  const exchangeCardUid = isExchangeMode ? selectedCards[0]?.inst.uid ?? null : null;
+  useEffect(() => {
+    if (exchangeCardUid && me) {
+      setExHp(Math.max(1, me.hp));
+      setExMp(Math.max(0, me.mp));
+    }
+  }, [exchangeCardUid, me?.hp, me?.mp]);
+
+  const exTotal = me ? me.hp + me.mp + me.yen : 0;
+  const exYen = exTotal - exHp - exMp;
+  const exValid = isExchangeMode && exHp >= 1 && exMp >= 0 && exYen >= 0;
+
+  const adjustExHp = (delta: number) => {
+    const maxHp = Math.max(1, exTotal - exMp);
+    setExHp((cur) => Math.max(1, Math.min(maxHp, cur + delta)));
+  };
+  const adjustExMp = (delta: number) => {
+    const maxMp = Math.max(0, exTotal - exHp);
+    setExMp((cur) => Math.max(0, Math.min(maxMp, cur + delta)));
+  };
+
+  const handleToggleDiscardMode = () => {
+    if (!isMyTurn) return;
+    playSfx("select");
+    if (discardMode) {
+      setDiscardMode(false);
+      setSelectedUids([]);
+    } else {
+      setSelectedLearnedMiracleId(null);
+      setSelectedUids([]);
+      setDiscardMode(true);
+    }
+  };
+
+  const handleSelectLearnedMiracle = (cardId: string) => {
+    if (!isMyTurn) return;
+    const def = registry.cardsById[cardId];
+    if (!def || def.type !== "miracle") return;
+    if (me?.statuses.includes("silence") || (me?.mp ?? 0) < def.mpCost) return;
+    playSfx("select");
+    setDiscardMode(false);
+    setSelectedUids([]);
+    setSelectedLearnedMiracleId((cur) => (cur === cardId ? null : cardId));
+  };
+
+  const unstageHandUid = (uid: string) => {
+    playSfx("select");
+    if (isSellMode) {
+      if (selectedUids[0] === uid) {
+        setSelectedUids([]);
+      } else {
+        setSelectedUids(selectedUids.filter((id) => id !== uid));
+      }
+      return;
+    }
+    const inst = myHand.find((c) => c.uid === uid);
+    const def = inst ? registry.cardsById[inst.cardId] : undefined;
+    if (def?.type === "weapon" && !def.plus) {
+      const remaining = selectedUids.filter((id) => id !== uid);
+      const stillHasPrimary = remaining.some((id) => {
+        const ci = myHand.find((c) => c.uid === id);
+        const cd = ci ? registry.cardsById[ci.cardId] : undefined;
+        return cd?.type === "weapon" && !cd.plus;
+      });
+      setSelectedUids(stillHasPrimary ? remaining : []);
+      return;
+    }
+    setSelectedUids(selectedUids.filter((id) => id !== uid));
+  };
 
   const toggleCard = (uid: string) => {
     const inst = myHand.find((c) => c.uid === uid);
@@ -730,12 +777,16 @@ export function GameBoard({
 
     playSfx("select");
 
-    if (isMyDefense) {
+    if (isMyDefense && game.pendingAction) {
       if (selectedUids.includes(uid)) {
         setSelectedUids(selectedUids.filter((id) => id !== uid));
         return;
       }
-      if (isAnyReflector(def)) {
+      if (
+        isAnyReflector(def) ||
+        game.pendingAction.kind === "status_miracle" ||
+        me?.statuses.includes("flash")
+      ) {
         setSelectedUids([uid]);
         return;
       }
@@ -744,30 +795,55 @@ export function GameBoard({
         const cd = ci ? registry.cardsById[ci.cardId] : undefined;
         return cd && !isAnyReflector(cd);
       });
-      if (me?.statuses.includes("flash")) {
-        setSelectedUids([uid]);
-      } else {
-        setSelectedUids([...next, uid]);
-      }
+      setSelectedUids([...next, uid]);
       return;
     }
 
     if (!isMyTurn) return;
 
+    setSelectedLearnedMiracleId(null);
+
+    if (discardMode) {
+      setSelectedUids((cur) =>
+        cur.includes(uid) ? cur.filter((id) => id !== uid) : [...cur, uid]
+      );
+      return;
+    }
+
+    if (isSellMode) {
+      if (selectedUids[0] === uid) {
+        setSelectedUids([]);
+        return;
+      }
+      if (selectedUids[1] === uid) {
+        setSelectedUids([selectedUids[0]]);
+        return;
+      }
+      setSelectedUids([selectedUids[0], uid]);
+      return;
+    }
+
     if (selectedUids.includes(uid)) {
-      setSelectedUids(selectedUids.filter((id) => id !== uid));
+      unstageHandUid(uid);
       return;
     }
 
     if (def.type === "weapon") {
       const onlyWeapons = selectedCards.every((x) => x.def.type === "weapon");
+      if (def.plus) {
+        if (!onlyWeapons || !selectedCards.some((x) => x.def.type === "weapon" && !x.def.plus)) {
+          return;
+        }
+        setSelectedUids([...selectedUids, uid]);
+        return;
+      }
       if (!onlyWeapons) {
         setSelectedUids([uid]);
         return;
       }
       const primaryCountSelected = selectedCards.filter((x) => !x.def.plus).length;
       const maxPrimary = me?.buffs.includes("adrenaline") ? 2 : 1;
-      if (!def.plus && primaryCountSelected >= maxPrimary) {
+      if (primaryCountSelected >= maxPrimary) {
         const keptPlus = selectedCards.filter((x) => x.def.plus).map((x) => x.inst.uid);
         const keptPrimaries =
           maxPrimary > 1
@@ -787,7 +863,7 @@ export function GameBoard({
   };
 
   const attackPreview = useMemo(() => {
-    if (!isMyTurn || selectedCards.length === 0) return null;
+    if (!isMyTurn || discardMode || selectedLearnedMiracle || selectedCards.length === 0) return null;
     if (!selectedCards.every((x) => x.def.type === "weapon")) return null;
     const power = selectedCards.reduce((sum, x) => sum + x.def.power, 0);
     const mpCost = selectedCards.reduce((sum, x) => sum + x.def.mpCost, 0);
@@ -795,7 +871,7 @@ export function GameBoard({
     const accuracy = Math.min(...selectedCards.map((x) => x.def.accuracy ?? 100));
     const isAoe = selectedCards.some((x) => x.def.target === "all_enemies");
     return { power, mpCost, element, accuracy, isAoe };
-  }, [isMyTurn, selectedCards]);
+  }, [isMyTurn, discardMode, selectedLearnedMiracle, selectedCards]);
 
   const defenseValidation = useMemo(() => {
     if (!isMyDefense || !game.pendingAction || !me) return null;
@@ -812,17 +888,53 @@ export function GameBoard({
     [isMyDefense, selectedCards]
   );
 
+  const selectedWeaponsMp = useMemo(
+    () =>
+      !discardMode && !selectedLearnedMiracle
+        ? selectedCards
+            .filter((x) => x.def.type === "weapon")
+            .reduce((sum, x) => sum + x.def.mpCost, 0)
+        : 0,
+    [discardMode, selectedLearnedMiracle, selectedCards]
+  );
+
+  const hasPrimaryWeaponSelected = useMemo(
+    () =>
+      !discardMode &&
+      !selectedLearnedMiracle &&
+      selectedCards.some((x) => x.def.type === "weapon" && !x.def.plus),
+    [discardMode, selectedLearnedMiracle, selectedCards]
+  );
+
   const getAvailability = (
-    def: CardDefinition
+    def: CardDefinition,
+    uid: string
   ): { enabled: boolean; reason?: string; hint?: "block" | "reflect" | null } => {
     if (isMyDefense && game.pendingAction) {
       if (def.type !== "armor") return { enabled: false };
-      if (game.pendingAction.kind === "sell") {
+      if (
+        game.pendingAction.kind === "sell" ||
+        game.pendingAction.kind === "buy" ||
+        game.pendingAction.kind === "enemy_sundry"
+      ) {
         return isReflectAll(def)
           ? { enabled: true, hint: "reflect" }
           : { enabled: false, reason: "Apenas Super Espelho" };
       }
-      if (game.pendingAction.kind === "miracle" && isBounceAttack(def) && !isReflectAll(def)) {
+      if (game.pendingAction.kind === "status_miracle") {
+        if (isReflectAll(def) || isCrackedMirror(def)) return { enabled: true, hint: "reflect" };
+        if (isBlockMiracle(def)) return { enabled: true, hint: "block" };
+        return { enabled: false, reason: "Use Espelho ou Escudo do Céu" };
+      }
+      if (game.pendingAction.kind === "miracle" && isBlockMiracle(def)) {
+        return { enabled: true, hint: "block" };
+      }
+      if (
+        game.pendingAction.kind === "miracle" &&
+        isBounceAttack(def) &&
+        !isReflectAll(def) &&
+        !isCrackedMirror(def)
+      ) {
         return { enabled: false, reason: "Não reflete milagre" };
       }
       if (!canArmorBlockElement(def, game.pendingAction.element)) {
@@ -830,24 +942,51 @@ export function GameBoard({
       }
       return {
         enabled: true,
-        hint: isAnyReflector(def) ? "reflect" : "block"
+        hint: isAnyReflector(def) ? "reflect" : null
       };
     }
 
     if (isMyTurn) {
+      if (discardMode) return { enabled: true };
+      if (isSellMode) {
+        return {
+          enabled: true,
+          reason: uid === selectedUids[0] ? "Cancelar venda" : "Selecionar p/ vender"
+        };
+      }
       if (def.type === "armor") return { enabled: false, reason: "Apenas na defesa" };
-      if (def.type === "weapon" && def.mpCost > 0 && (me?.mp ?? 0) < def.mpCost) {
-        return { enabled: false, reason: `Falta MP (${def.mpCost})` };
+      if (def.type === "weapon") {
+        if (def.plus) {
+          if (!hasPrimaryWeaponSelected) {
+            return { enabled: false, reason: "Selecione uma arma principal primeiro" };
+          }
+          if (selectedUids.includes(uid)) return { enabled: true };
+          if ((me?.mp ?? 0) < selectedWeaponsMp + def.mpCost) {
+            return { enabled: false, reason: `Falta MP (${def.mpCost})` };
+          }
+          return { enabled: true };
+        }
+        if (def.mpCost > 0 && (me?.mp ?? 0) < def.mpCost) {
+          return { enabled: false, reason: `Falta MP (${def.mpCost})` };
+        }
+        return { enabled: true };
       }
       if (def.type === "miracle") {
         if (me?.statuses.includes("silence")) return { enabled: false, reason: "Silenciado" };
         if ((me?.mp ?? 0) < def.mpCost) return { enabled: false, reason: `Falta MP (${def.mpCost})` };
+        return { enabled: true };
       }
       if (def.type === "sundry") {
         const merc = def.triggers.find((t) => t.effect === "mercenary_guardian");
         const yenCost = merc ? Math.max(0, Number(merc.value ?? 10)) : 0;
         if (yenCost > 0 && (me?.yen ?? 0) < yenCost) {
           return { enabled: false, reason: `Falta ¥${yenCost}` };
+        }
+        return { enabled: true };
+      }
+      if (def.type === "trade" && def.tradeKind === "buy") {
+        if (!aliveOpponents.some((o) => o.handCount > 0)) {
+          return { enabled: false, reason: "Inimigos sem cartas" };
         }
       }
       return { enabled: true };
@@ -857,7 +996,34 @@ export function GameBoard({
   };
 
   const handleConfirmAction = () => {
-    if (!isMyTurn || selectedCards.length === 0) return;
+    if (!isMyTurn) return;
+
+    if (discardMode) {
+      if (selectedUids.length === 0) return;
+      onAction({ type: "discard_cards", cardUids: selectedUids });
+      setSelectedUids([]);
+      setDiscardMode(false);
+      return;
+    }
+
+    if (selectedLearnedMiracle) {
+      onAction({
+        type: "play_miracle",
+        miracleCardId: selectedLearnedMiracle.id,
+        targetId:
+          selectedLearnedMiracle.target === "single_enemy"
+            ? selectedTargetId ?? aliveOpponents[0]?.id
+            : undefined
+      });
+      setSelectedLearnedMiracleId(null);
+      return;
+    }
+
+    if (selectedCards.length === 0) {
+      onAction({ type: "pray" });
+      return;
+    }
+
     const first = selectedCards[0];
 
     if (first.def.type === "weapon") {
@@ -902,17 +1068,38 @@ export function GameBoard({
 
     if (first.def.type === "trade") {
       if (first.def.tradeKind === "buy") {
-        if (!selectedTargetId) return;
+        const targetId =
+          selectedTargetId && aliveOpponents.some((o) => o.id === selectedTargetId && o.handCount > 0)
+            ? selectedTargetId
+            : aliveOpponents.find((o) => o.handCount > 0)?.id;
+        if (!targetId) return;
         onAction({
           type: "play_trade_buy",
           cardUid: first.inst.uid,
-          targetId: selectedTargetId
+          targetId
         });
         setSelectedUids([]);
       } else if (first.def.tradeKind === "sell") {
-        setSellCardUid(first.inst.uid);
+        if (selectedCards.length < 2) return;
+        const targetId = selectedTargetId ?? aliveOpponents[0]?.id;
+        if (!targetId) return;
+        onAction({
+          type: "play_trade_sell",
+          cardUid: selectedCards[0].inst.uid,
+          offeredCardUid: selectedCards[1].inst.uid,
+          targetId
+        });
+        setSelectedUids([]);
       } else if (first.def.tradeKind === "exchange") {
-        setExchangeCardUid(first.inst.uid);
+        if (!exValid) return;
+        onAction({
+          type: "play_trade_exchange",
+          cardUid: first.inst.uid,
+          hp: exHp,
+          mp: exMp,
+          yen: exYen
+        });
+        setSelectedUids([]);
       }
     }
   };
@@ -937,11 +1124,27 @@ export function GameBoard({
   const pendingDefender = pending
     ? game.players.find((p) => p.id === pending.currentDefenderId) ?? null
     : null;
+  const buySeller = game.pendingTradeBuy
+    ? game.players.find((p) => p.id === game.pendingTradeBuy!.sellerId) ?? null
+    : null;
+  const buyBuyer = game.pendingTradeBuy
+    ? game.players.find((p) => p.id === game.pendingTradeBuy!.buyerId) ?? null
+    : null;
+  const revealedBuyCard = game.pendingTradeBuy?.revealedCardId
+    ? registry.cardsById[game.pendingTradeBuy.revealedCardId] ?? null
+    : null;
   const currentTurnPlayer = game.players.find((p) => p.id === game.currentPlayerId) ?? null;
   const winner = game.winnerId ? game.players.find((p) => p.id === game.winnerId) : null;
 
+  const hasStagedAction =
+    isMyTurn && (selectedDefs.length > 0 || selectedLearnedMiracle !== null || discardMode);
+
   const showClashReplay =
-    !pending && selectedDefs.length === 0 && activeClash !== null && game.phase !== "finished";
+    !pending &&
+    !game.pendingTradeBuy &&
+    !hasStagedAction &&
+    activeClash !== null &&
+    game.phase !== "finished";
 
   const clashAttacker = showClashReplay
     ? game.players.find((p) => p.id === activeClash!.attackerId) ?? null
@@ -958,26 +1161,37 @@ export function GameBoard({
     !clashIsMultiTarget &&
     (!activeClash!.defenderId || activeClash!.defenderId === activeClash!.attackerId);
 
-  const clashTargetLabel = clashIsMultiTarget
-    ? "Todos os Profetas"
-    : clashIsSelfTarget
-      ? "Em si mesmo"
-      : clashSingleTarget?.name ?? "Oponente";
+  const activeStagedDef = selectedLearnedMiracle ?? selectedDefs[0] ?? null;
+  const stagedNeedsEnemyTarget = Boolean(
+    isMyTurn &&
+      !discardMode &&
+      activeStagedDef &&
+      (activeStagedDef.target === "single_enemy" ||
+        (activeStagedDef.type === "trade" &&
+          (activeStagedDef.tradeKind === "buy" || activeStagedDef.tradeKind === "sell")))
+  );
+  const stagedNeedsAnyTarget = Boolean(
+    isMyTurn && !discardMode && activeStagedDef?.type === "sundry" && activeStagedDef.target === "any_player"
+  );
 
-  const actorForPill = pending
-    ? pendingSource
-    : showClashReplay
-      ? clashAttacker
-      : currentTurnPlayer;
-  const targetForPill = pending
-    ? pendingDefender
-    : showClashReplay
-      ? !clashIsMultiTarget && !clashIsSelfTarget
-        ? clashSingleTarget
-        : null
-      : isMyTurn && selectedDefs.length > 0 && selectedDefs[0].target === "single_enemy"
-        ? game.players.find((p) => p.id === selectedTargetId) ?? null
-        : null;
+  const actorForPill = game.pendingTradeBuy
+    ? buySeller
+    : pending
+      ? pendingSource
+      : showClashReplay
+        ? clashAttacker
+        : currentTurnPlayer;
+  const targetForPill = game.pendingTradeBuy
+    ? buyBuyer
+    : pending
+      ? pendingDefender
+      : showClashReplay
+        ? !clashIsMultiTarget && !clashIsSelfTarget
+          ? clashSingleTarget
+          : null
+        : stagedNeedsEnemyTarget || (stagedNeedsAnyTarget && selectedTargetId !== selfId)
+          ? game.players.find((p) => p.id === selectedTargetId) ?? null
+          : null;
 
   const clashAttackCards = showClashReplay
     ? activeClash!.attackCardIds.map((id) => registry.cardsById[id]).filter(Boolean)
@@ -993,47 +1207,86 @@ export function GameBoard({
     : [];
 
   const hasBots = room.members.some((m) => m.isBot);
+  const apocalypseActive =
+    game.apocalypseTurn !== null && game.turnNumber >= game.apocalypseTurn;
 
   const sellTargetName =
     aliveOpponents.find((o) => o.id === selectedTargetId)?.name ??
     aliveOpponents[0]?.name ??
     "Oponente";
+  const offeredSellDef = isSellMode && selectedCards[1] ? selectedCards[1].def : null;
+
+  const learnedMiracleCards = useMemo(
+    () =>
+      (me?.learnedMiracles ?? [])
+        .map((id) => registry.cardsById[id])
+        .filter((c): c is CardDefinition => Boolean(c && c.type === "miracle")),
+    [me?.learnedMiracles, registry.cardsById]
+  );
 
   const guideMessage = useMemo(() => {
     if (game.phase === "finished") return "Partida encerrada — veja as estatísticas e o placar acima.";
     if (isSpectator) return "Modo Espectador — acompanhe os duelos e envie mensagens no Oráculo.";
     if (isMyDefense && pending) {
       if (pending.kind === "sell") {
-        return "Venda forçada! Use Super Espelho para refletir ou aceite pagar.";
+        return "Venda forçada! Use Super Espelho à direita ou clique em Pagar.";
+      }
+      if (pending.kind === "buy") {
+        return "Alguém quer Comprar de você! Use Super Espelho ou clique em Perdoar.";
+      }
+      if (pending.kind === "enemy_sundry") {
+        return "Item inimigo! Use Super Espelho para refletir ou clique em Perdoar.";
+      }
+      if (pending.kind === "status_miracle") {
+        return "Milagre de efeito! Bloqueie com Escudo do Céu, reflita com Espelho ou clique em Perdoar.";
       }
       const elHint =
         pending.element !== "none"
           ? ELEMENT_COUNTER_HINT[pending.element]
-          : "Clique em armaduras brilhantes ou Perdoar";
+          : "Clique nas armaduras brilhantes ou em Perdoar à direita";
       const flashNote = me?.statuses.includes("flash") ? " (Clarão: máx 1!)" : "";
       return `Defenda-se! ${elHint}${flashNote}`;
     }
-    if (isMyBuyDecision) {
-      return "Oferta de Compra! Decida no modal se compra a carta revelada.";
+    if (isMyBuyDecision && game.pendingTradeBuy) {
+      return `Carta revelada por $${game.pendingTradeBuy.price}! Escolha Comprar ou Não Comprar abaixo.`;
     }
     if (isMyTurn) {
+      if (discardMode) {
+        return apocalypseActive
+          ? "Oferendar: selecione cartas na mão e confirme (recebe novas cartas!)."
+          : "Descartar: selecione 1+ cartas para descartar sem comprar novas.";
+      }
+      if (isSellMode) {
+        return offeredSellDef
+          ? `Vender ${offeredSellDef.name} ($${offeredSellDef.price}) para ${sellTargetName}! Clique no campo ou no botão.`
+          : "Vender: agora clique em outra carta da mão para oferecer!";
+      }
+      if (isExchangeMode) {
+        return "Trocar: ajuste HP, MP e $ no painel acima e confirme!";
+      }
+      if (selectedLearnedMiracle) {
+        return `Milagre aprendido: <${selectedLearnedMiracle.name}> (${selectedLearnedMiracle.mpCost}MP). Clique no campo p/ lançar!`;
+      }
       if (selectedDefs.length === 0) {
-        return "Seu turno! Clique em uma carta para usar/atacar ou em Rezar para comprar 1 carta.";
+        return "Clique em uma carta (ou no campo/Rezar para comprar 1 carta).";
       }
       const first = selectedDefs[0];
       if (first.type === "weapon") {
-        return "Clique em arma (+) p/ combo, em um alvo à direita, ou em ATK para atacar!";
+        return "Combine com arma (+) ou clique no campo / barra ATK para atacar!";
       }
-      if (first.target === "single_enemy") {
-        return `Alvo: ${sellTargetName}. Clique em outro inimigo à direita ou no botão Usar abaixo!`;
+      if (first.target === "single_enemy" || isBuyMode) {
+        return `Alvo: ${sellTargetName}. Clique no campo à esquerda ou no botão para confirmar!`;
       }
-      return `Carta selecionada: ${first.name}. Clique no botão Usar abaixo para confirmar!`;
+      return `Carta selecionada: ${first.name}. Clique no campo à esquerda ou no botão para usar!`;
     }
     if (showClashReplay && activeClash) {
       return activeClash.summary;
     }
     if (pending && pendingDefender) {
-      return `Aguardando defesa de ${pendingDefender.name}...`;
+      return `Aguardando reação de ${pendingDefender.name}...`;
+    }
+    if (game.pendingTradeBuy && buyBuyer) {
+      return `${buyBuyer.name} está decidindo a compra...`;
     }
     return `Turno de ${currentTurnPlayer?.name ?? "Oponente"}...`;
   }, [
@@ -1041,7 +1294,16 @@ export function GameBoard({
     isSpectator,
     isMyDefense,
     isMyBuyDecision,
+    game.pendingTradeBuy,
+    buyBuyer,
     isMyTurn,
+    discardMode,
+    apocalypseActive,
+    isSellMode,
+    offeredSellDef,
+    isExchangeMode,
+    isBuyMode,
+    selectedLearnedMiracle,
     pending,
     pendingDefender,
     selectedDefs,
@@ -1053,7 +1315,7 @@ export function GameBoard({
   ]);
 
   const activeAttackElement: Element =
-    pending && pending.kind !== "sell"
+    pending && pending.kind !== "sell" && pending.kind !== "buy"
       ? pending.element
       : !pending && isMyTurn && attackPreview
         ? attackPreview.element
@@ -1061,11 +1323,32 @@ export function GameBoard({
 
   const inspectedCard =
     hoveredCard ??
+    selectedLearnedMiracle ??
     selectedDefs[selectedDefs.length - 1] ??
+    revealedBuyCard ??
     attackFieldCards[0] ??
     (myHand[0] ? registry.cardsById[myHand[0].cardId] : null);
 
   const hasReflectSelected = isMyDefense && selectedDefs.some(isAnyReflector);
+  const hasBlockMiracleSelected =
+    isMyDefense &&
+    Boolean(
+      pending &&
+        (pending.kind === "miracle" || pending.kind === "status_miracle") &&
+        selectedDefs.some(isBlockMiracle)
+    );
+  const isGreenDefenseConfirm =
+    isMyDefense &&
+    Boolean(
+      pending &&
+        selectedDefs.length > 0 &&
+        defenseValidation?.ok &&
+        (hasReflectSelected ||
+          hasBlockMiracleSelected ||
+          ((pending.kind === "attack" || pending.kind === "miracle") &&
+            defensePower >= pending.power))
+    );
+
   const modeLabel =
     game.mode === "boss"
       ? "Boss Raid"
@@ -1184,8 +1467,16 @@ export function GameBoard({
 
   const isEliminatedMidMatch =
     !isSpectator && Boolean(me && !me.alive) && game.phase !== "finished" && endgameStage === "none";
-  const apocalypseActive =
-    game.apocalypseTurn !== null && game.turnNumber >= game.apocalypseTurn;
+
+  const canConfirmLeft =
+    isMyTurn &&
+    (discardMode
+      ? selectedUids.length > 0
+      : isSellMode
+        ? selectedCards.length >= 2
+        : isExchangeMode
+          ? exValid
+          : true);
 
   return (
     <GodFieldChrome
@@ -1212,453 +1503,478 @@ export function GameBoard({
       >
         <div className="gf-arena-zone">
           {/* Subtle elemental ambient vignette during active elemental attacks */}
-        {pending && pending.kind !== "sell" && pending.element !== "none" && (
-          <div className={`gf-el-stage-glow el-${pending.element}`} aria-hidden="true" />
-        )}
+          {pending && pending.kind !== "sell" && pending.kind !== "buy" && pending.element !== "none" && (
+            <div className={`gf-el-stage-glow el-${pending.element}`} aria-hidden="true" />
+          )}
 
-        {/* Top-left Actor -> Target Pill Row */}
-        {actorForPill && (
-          <div className="gf-actor-bar">
-            <div className="gf-actor-pill">
-              <span className="gf-status-dot alive-turn" />
-              <span style={{ color: getPlayerColor(actorForPill.id) }}>
-                {actorForPill.name}
-              </span>
-            </div>
-            {targetForPill && (
-              <>
-                <span className="gf-target-arrow">➜</span>
-                <div className="gf-actor-pill">
-                  <span className="gf-status-dot" />
-                  <span style={{ color: getPlayerColor(targetForPill.id) }}>
-                    {targetForPill.name}
-                  </span>
-                </div>
-              </>
-            )}
-            {!targetForPill && showClashReplay && clashIsMultiTarget && (
-              <>
-                <span className="gf-target-arrow">➜</span>
-                <div className="gf-actor-pill">
-                  <span className="gf-status-dot" />
-                  <span>Todos</span>
-                </div>
-              </>
-            )}
-            {!targetForPill &&
-              showClashReplay &&
-              clashIsSelfTarget &&
-              activeClash!.outcome === "effect" &&
-              clashBeat === "impact" && (
+          {/* Top-left Actor -> Target Pill Row */}
+          {actorForPill && (
+            <div className="gf-actor-bar">
+              <div className="gf-actor-pill">
+                <span className="gf-status-dot alive-turn" />
+                <span style={{ color: getPlayerColor(actorForPill.id) }}>
+                  {actorForPill.name}
+                </span>
+              </div>
+              {targetForPill && (
                 <>
-                  <span className="gf-target-arrow self">↻</span>
+                  <span className="gf-target-arrow">➜</span>
                   <div className="gf-actor-pill">
-                    <span>Em si mesmo</span>
+                    <span className="gf-status-dot" />
+                    <span style={{ color: getPlayerColor(targetForPill.id) }}>
+                      {targetForPill.name}
+                    </span>
                   </div>
                 </>
               )}
-          </div>
-        )}
-
-        {/* Phase Shift Toast ("⚔ SEU TURNO!" / "🛡 DEFENDA-SE!") */}
-        {phaseToast && game.phase !== "finished" && (
-          <div key={phaseToast.id} className={`gf-phase-toast ${phaseToast.kind}`} aria-live="polite">
-            {phaseToast.text}
-          </div>
-        )}
-
-        {/* Active / Staged Cards on Battlefield */}
-        {pending && (
-          <div
-            className={`gf-field-left gf-staged-enter ${
-              activeAttackElement !== "none" ? `has-el-aura el-aura-${activeAttackElement}` : ""
-            }`}
-          >
-            {activeAttackElement !== "none" && (
-              <div className={`gf-el-attack-banner el-${activeAttackElement}`}>
-                <span className={`gf-el-square gf-el-sm ${getElementSquareClass(activeAttackElement)}`}>
-                  <ElementIcon element={activeAttackElement} size={12} />
-                </span>
-                <span>{ELEMENT_COUNTER_HINT[activeAttackElement]}</span>
-              </div>
-            )}
-            {pending.bounceCount > 0 && (
-              <span className="gf-bounce-tag">Refletido ×{pending.bounceCount}</span>
-            )}
-            {pending.guardianId && attackFieldCards.length === 0 ? (
-              <div className={`gf-detail-card gf-guardian-atk-card el-${pending.element}`}>
-                <div className="gf-detail-art">
-                  <img
-                    src={getGuardianArtUrl(pending.guardianId)}
-                    alt={registry.guardiansById[pending.guardianId]?.name ?? "Guardião"}
-                    className="gf-card-img"
-                    draggable={false}
-                  />
-                </div>
-                <div className="gf-detail-right">
-                  <div className={`gf-detail-title el-${pending.element}`}>
-                    {registry.guardiansById[pending.guardianId]?.name ?? "Guardião"}
+              {!targetForPill && showClashReplay && clashIsMultiTarget && (
+                <>
+                  <span className="gf-target-arrow">➜</span>
+                  <div className="gf-actor-pill">
+                    <span className="gf-status-dot" />
+                    <span>Todos</span>
                   </div>
-                  <div className="gf-detail-body">
-                    <div className="gf-detail-body-text">
-                      <div className={`gf-detail-stat-row el-${pending.element}`}>
-                        {pending.element !== "none" && (
-                          <span className={`gf-el-square gf-el-sm ${getElementSquareClass(pending.element)}`}>
-                            <ElementIcon element={pending.element} size={12} />
+                </>
+              )}
+            </div>
+          )}
+
+          {/* LEFT 310x292 FIELD ZONE (Interactive confirm zone on your turn; read-only incoming card on defense) */}
+          {pending && (
+            <div className="gf-field-left gf-staged-enter">
+              {pending.bounceCount > 0 && (
+                <span className="gf-bounce-tag">Refletido ×{pending.bounceCount}</span>
+              )}
+              {pending.guardianId && attackFieldCards.length === 0 ? (
+                <div className={`gf-detail-card gf-guardian-atk-card el-${pending.element}`}>
+                  <div className="gf-detail-art">
+                    <img
+                      src={getGuardianArtUrl(pending.guardianId)}
+                      alt={registry.guardiansById[pending.guardianId]?.name ?? "Guardião"}
+                      className="gf-card-img"
+                      draggable={false}
+                    />
+                  </div>
+                  <div className="gf-detail-right">
+                    <div className={`gf-detail-title el-${pending.element}`}>
+                      {registry.guardiansById[pending.guardianId]?.name ?? "Guardião"}
+                    </div>
+                    <div className="gf-detail-body">
+                      <div className="gf-detail-body-text">
+                        <div className={`gf-detail-stat-row el-${pending.element}`}>
+                          {pending.element !== "none" && (
+                            <span className={`gf-el-square gf-el-sm ${getElementSquareClass(pending.element)}`}>
+                              <ElementIcon element={pending.element} size={12} />
+                            </span>
+                          )}
+                          <span>
+                            {pending.accuracy < 100 ? `${pending.accuracy}% ` : ""}ATK{pending.power}
                           </span>
-                        )}
-                        <span>
-                          {pending.accuracy < 100 ? `${pending.accuracy}% ` : ""}ATK{pending.power}
-                        </span>
-                      </div>
-                      <div className="gf-detail-desc">
-                        ✦ {pending.guardianMoveName ?? "Ataque Divino"}
+                        </div>
+                        <div className="gf-detail-desc">
+                          ✦ {pending.guardianMoveName ?? "Ataque Divino"}
+                        </div>
                       </div>
                     </div>
                   </div>
                 </div>
-              </div>
-            ) : (
-              attackFieldCards.slice(0, 3).map((card, i) => (
-                <DetailCardBox
-                  key={`${card.id}_${i}`}
-                  card={card}
-                  priceOverride={pending.kind === "sell" ? pending.price : undefined}
-                  elementTint={activeAttackElement !== "none" ? activeAttackElement : undefined}
-                />
-              ))
-            )}
-          </div>
-        )}
+              ) : (
+                attackFieldCards.slice(0, 3).map((card, i) => (
+                  <DetailCardBox
+                    key={`${card.id}_${i}`}
+                    card={card}
+                    priceOverride={pending.kind === "sell" ? pending.price : undefined}
+                    elementTint={activeAttackElement !== "none" ? activeAttackElement : undefined}
+                  />
+                ))
+              )}
+            </div>
+          )}
 
-        {!pending && isMyTurn && selectedDefs.length > 0 && (
-          <div
-            className={`gf-field-left gf-staged-enter ${
-              activeAttackElement !== "none" ? `has-el-aura el-aura-${activeAttackElement}` : ""
-            }`}
-          >
-            {activeAttackElement !== "none" && (
-              <div className={`gf-el-attack-banner el-${activeAttackElement}`}>
-                <span className={`gf-el-square gf-el-sm ${getElementSquareClass(activeAttackElement)}`}>
-                  <ElementIcon element={activeAttackElement} size={12} />
-                </span>
-                <span>{ELEMENT_COUNTER_HINT[activeAttackElement]}</span>
-              </div>
-            )}
-            {selectedDefs.slice(0, 3).map((card, i) => (
-              <button
-                key={`${card.id}_${i}`}
-                type="button"
-                className="gf-staged-clickable"
-                onClick={handleConfirmAction}
-                title="Clique aqui (ou na barra ATK abaixo) para confirmar"
-              >
-                <DetailCardBox
-                  card={card}
-                  elementTint={activeAttackElement !== "none" ? activeAttackElement : undefined}
-                />
-              </button>
-            ))}
-          </div>
-        )}
-
-        {isMyDefense && selectedDefs.length > 0 && (
-          <div className="gf-field-right gf-staged-enter">
-            {selectedDefs.slice(0, 3).map((card, i) => (
-              <button
-                key={`${card.id}_${i}`}
-                type="button"
-                className="gf-staged-clickable"
-                onClick={() => handleConfirmDefense(false)}
-                title="Clique para confirmar defesa"
-              >
-                <DetailCardBox card={card} />
-              </button>
-            ))}
-          </div>
-        )}
-
-        {/* Redirect picker when reflecting in 3+ player match */}
-        {hasReflectSelected && aliveOpponents.length > 1 && pending && (
-          <div className="gf-redirect-row">
-            <span>Refletir para:</span>
-            {aliveOpponents.map((opp) => (
-              <button
-                key={opp.id}
-                type="button"
-                className={`gf-redirect-btn ${
-                  (redirectTargetId ?? pending.sourceId) === opp.id ? "active" : ""
-                }`}
-                onClick={() => setRedirectTargetId(opp.id)}
-              >
-                {opp.name}
-              </button>
-            ))}
-          </div>
-        )}
-
-        {/* 2-Beat Clash & Effect Replay (shows exact defense cards & cast -> impact!) */}
-        {showClashReplay && activeClash && (
-          <>
-            {activeClash.outcome === "pray" ? (
-              <div key={`pray_${activeClash.id}`} className="gf-pray-replay-pill">
-                <span>🙏</span>
-                <span>{activeClash.summary}</span>
-                {activeClash.effectBadges?.map((b, i) => (
-                  <span key={i} className="gf-effect-badge">
-                    {b}
+          {/* Inline Comprar Reveal (no fullscreen dark modal!) */}
+          {!pending && game.pendingTradeBuy && (
+            <div className="gf-field-left gf-staged-enter">
+              {isMyBuyDecision && revealedBuyCard ? (
+                <DetailCardBox card={revealedBuyCard} priceOverride={game.pendingTradeBuy.price} />
+              ) : (
+                <div className="gf-inline-trade-card">
+                  <strong>Comprar (${game.pendingTradeBuy.price})</strong>
+                  <span>
+                    {buyBuyer?.name ?? "Comprador"} revelou uma carta de {buySeller?.name ?? "Alvo"}.
                   </span>
-                ))}
-              </div>
-            ) : activeClash.outcome === "effect" ? (
-              <>
-                <div
-                  key={`eff_l_${activeClash.id}`}
-                  className="gf-field-left gf-clash-left effect-cast gf-lunge-left"
-                >
-                  <div className="gf-clash-hdr cast">
-                    ✦ {clashAttacker?.name ?? "Profeta"} jogou
-                  </div>
-                  {clashAttackCards.slice(0, 2).map((card, i) => (
-                    <DetailCardBox key={`${card.id}_${i}`} card={card} />
-                  ))}
                 </div>
+              )}
+            </div>
+          )}
 
-                {clashBeat === "cast" ? (
-                  <div key={`eff_wait_${activeClash.id}`} className="gf-effect-cast-arrow">
-                    <span className="gf-effect-arrow-glyph">➜</span>
+          {/* Interactive Left Stage Confirm Zone on your turn (godfield.net step_30 / step_146) */}
+          {!pending && !game.pendingTradeBuy && isMyTurn && (
+            <div
+              role="button"
+              tabIndex={0}
+              className={`gf-stage-zone left ${hasStagedAction ? "has-cards" : "idle-ready"} ${
+                canConfirmLeft ? "confirmable" : ""
+              }`}
+              onClick={() => canConfirmLeft && handleConfirmAction()}
+              onKeyDown={(e) => {
+                if ((e.key === "Enter" || e.key === " ") && canConfirmLeft) {
+                  e.preventDefault();
+                  handleConfirmAction();
+                }
+              }}
+              aria-label={
+                hasStagedAction
+                  ? "Confirmar ação selecionada"
+                  : "Rezar e comprar 1 carta"
+              }
+            >
+              {discardMode && (
+                <>
+                  <div className="gf-inline-trade-card discard-hdr">
+                    <strong>{apocalypseActive ? "Oferendar (Apocalipse)" : "Descartar"}</strong>
                     <span>
-                      {clashIsSelfTarget
-                        ? "Aplicando em si mesmo..."
-                        : `Aplicando em ${clashTargetLabel}...`}
+                      {apocalypseActive
+                        ? "Troca as cartas por novas!"
+                        : "Remove cartas (não compra novas)"}
                     </span>
                   </div>
-                ) : (
-                  <div
-                    key={`eff_imp_${activeClash.id}`}
-                    className="gf-field-right gf-clash-right gf-raise-right"
-                  >
-                    <div className="gf-clash-hdr impact">
-                      ✦ Atingiu: {clashTargetLabel}
+                  {selectedCards.slice(0, 2).map(({ inst, def }) => (
+                    <div key={inst.uid} className="gf-staged-card-wrap">
+                      <DetailCardBox card={def} />
+                      <button
+                        type="button"
+                        className="gf-unstage-btn"
+                        aria-label={`Remover ${def.name}`}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          unstageHandUid(inst.uid);
+                        }}
+                      >
+                        ✕
+                      </button>
                     </div>
-                    <div className="gf-effect-impact-card">
-                      <div className="gf-effect-impact-title">
-                        {clashIsMultiTarget
-                          ? "Todos os Profetas afetados"
-                          : clashIsSelfTarget
-                            ? `${clashAttacker?.name ?? "Profeta"} recebeu o efeito`
-                            : `${clashSingleTarget?.name ?? "Oponente"} recebeu o efeito`}
-                      </div>
-                      {activeClash.effectBadges && activeClash.effectBadges.length > 0 && (
-                        <div className="gf-effect-badge-row">
-                          {activeClash.effectBadges.map((b, i) => (
-                            <span key={i} className="gf-effect-badge big">
-                              {b}
-                            </span>
-                          ))}
-                        </div>
-                      )}
-                      <div className="gf-effect-impact-sub">{activeClash.summary}</div>
-                    </div>
-                  </div>
-                )}
-              </>
-            ) : (
-              <>
+                  ))}
+                  {selectedCards.length > 2 && (
+                    <div className="gf-inline-more-chip">+{selectedCards.length - 2} carta(s)</div>
+                  )}
+                </>
+              )}
+
+              {!discardMode && isExchangeMode && me && selectedCards[0] && (
                 <div
-                  key={`cl_l_${activeClash.id}`}
-                  className="gf-field-left gf-clash-left gf-lunge-left"
+                  className="gf-inline-exchange"
+                  onClick={(e) => e.stopPropagation()}
                 >
-                  <div
-                    className={`gf-clash-hdr ${activeClash.kind === "sell" ? "sell" : "atk"}`}
-                  >
-                    {activeClash.kind === "sell"
-                      ? `💰 Venda · $${activeClash.attackPower}`
-                      : `⚔ Ataque · ATK ${activeClash.attackPower}`}
+                  <div className="gf-inline-exchange-hdr">
+                    <span>Trocar (Total {exTotal})</span>
+                    <button
+                      type="button"
+                      className="gf-unstage-btn static"
+                      aria-label="Cancelar Trocar"
+                      onClick={() => setSelectedUids([])}
+                    >
+                      ✕
+                    </button>
                   </div>
-                  {activeClash.guardianId && clashAttackCards.length === 0 ? (
-                    <div className={`gf-detail-card gf-guardian-atk-card el-${activeClash.attackElement}`}>
-                      <div className="gf-detail-art">
-                        <img
-                          src={getGuardianArtUrl(activeClash.guardianId)}
-                          alt={registry.guardiansById[activeClash.guardianId]?.name ?? "Guardião"}
-                          className="gf-card-img"
-                          draggable={false}
-                        />
-                      </div>
-                      <div className="gf-detail-right">
-                        <div className={`gf-detail-title el-${activeClash.attackElement}`}>
-                          {registry.guardiansById[activeClash.guardianId]?.name ?? "Guardião"}
+                  <div className="gf-ex-line">
+                    <span className="gf-ex-lbl hp">HP</span>
+                    <button type="button" className="gf-ex-step" onClick={() => adjustExHp(-10)}>-10</button>
+                    <button type="button" className="gf-ex-step" onClick={() => adjustExHp(-1)}>-</button>
+                    <strong className="gf-ex-val">{exHp}</strong>
+                    <button type="button" className="gf-ex-step" onClick={() => adjustExHp(1)}>+</button>
+                    <button type="button" className="gf-ex-step" onClick={() => adjustExHp(10)}>+10</button>
+                  </div>
+                  <div className="gf-ex-line">
+                    <span className="gf-ex-lbl mp">MP</span>
+                    <button type="button" className="gf-ex-step" onClick={() => adjustExMp(-10)}>-10</button>
+                    <button type="button" className="gf-ex-step" onClick={() => adjustExMp(-1)}>-</button>
+                    <strong className="gf-ex-val">{exMp}</strong>
+                    <button type="button" className="gf-ex-step" onClick={() => adjustExMp(1)}>+</button>
+                    <button type="button" className="gf-ex-step" onClick={() => adjustExMp(10)}>+10</button>
+                  </div>
+                  <div className="gf-ex-line">
+                    <span className="gf-ex-lbl yen">$</span>
+                    <div className="gf-ex-bar-wrap">
+                      <div
+                        className="gf-ex-bar-fill"
+                        style={{
+                          width: `${Math.max(0, Math.min(100, (exYen / Math.max(1, exTotal)) * 100))}%`
+                        }}
+                      />
+                    </div>
+                    <strong className="gf-ex-val">${exYen}</strong>
+                  </div>
+                  <div className="gf-ex-note">HP mín. 1 · Clique em Confirmar Troca abaixo</div>
+                </div>
+              )}
+
+              {!discardMode && !isExchangeMode && selectedLearnedMiracle && (
+                <div className="gf-staged-card-wrap">
+                  <DetailCardBox card={selectedLearnedMiracle} />
+                  <button
+                    type="button"
+                    className="gf-unstage-btn"
+                    aria-label="Desmarcar milagre"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setSelectedLearnedMiracleId(null);
+                    }}
+                  >
+                    ✕
+                  </button>
+                </div>
+              )}
+
+              {!discardMode && !isExchangeMode && !selectedLearnedMiracle && selectedCards.length > 0 && (
+                <>
+                  {selectedCards.slice(0, 3).map(({ inst, def }) => (
+                    <div key={inst.uid} className="gf-staged-card-wrap">
+                      <DetailCardBox
+                        card={def}
+                        elementTint={activeAttackElement !== "none" ? activeAttackElement : undefined}
+                      />
+                      <button
+                        type="button"
+                        className="gf-unstage-btn"
+                        aria-label={`Desmarcar ${def.name}`}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          unstageHandUid(inst.uid);
+                        }}
+                      >
+                        ✕
+                      </button>
+                    </div>
+                  ))}
+                  {isSellMode && selectedCards.length < 2 && (
+                    <div className="gf-inline-trade-card">
+                      <strong>+ Escolha 1 carta na mão</strong>
+                      <span>Clique na carta que deseja vender para {sellTargetName}.</span>
+                    </div>
+                  )}
+                </>
+              )}
+            </div>
+          )}
+
+          {/* RIGHT 310x292 DEFENSE CONFIRM ZONE (authentic godfield.net step_157!) */}
+          {isMyDefense && pending && (
+            <div
+              role="button"
+              tabIndex={0}
+              className={`gf-stage-zone right ${selectedCards.length > 0 ? "has-cards" : "idle-forgive"} confirmable`}
+              onClick={() => {
+                if (selectedCards.length === 0) {
+                  handleConfirmDefense(true);
+                } else if (!defenseValidation || defenseValidation.ok) {
+                  handleConfirmDefense(false);
+                }
+              }}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" || e.key === " ") {
+                  e.preventDefault();
+                  if (selectedCards.length === 0) {
+                    handleConfirmDefense(true);
+                  } else if (!defenseValidation || defenseValidation.ok) {
+                    handleConfirmDefense(false);
+                  }
+                }
+              }}
+              aria-label={selectedCards.length === 0 ? "Perdoar" : "Confirmar defesa"}
+            >
+              {selectedCards.slice(0, 3).map(({ inst, def }) => (
+                <div key={inst.uid} className="gf-staged-card-wrap">
+                  <DetailCardBox card={def} />
+                  <button
+                    type="button"
+                    className="gf-unstage-btn"
+                    aria-label={`Desmarcar ${def.name}`}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      unstageHandUid(inst.uid);
+                    }}
+                  >
+                    ✕
+                  </button>
+                </div>
+              ))}
+            </div>
+          )}
+
+          {/* Redirect picker when reflecting in 3+ player match */}
+          {hasReflectSelected && aliveOpponents.length > 1 && pending && (
+            <div className="gf-redirect-row">
+              <span>Refletir para:</span>
+              {aliveOpponents.map((opp) => (
+                <button
+                  key={opp.id}
+                  type="button"
+                  className={`gf-redirect-btn ${
+                    (redirectTargetId ?? pending.sourceId) === opp.id ? "active" : ""
+                  }`}
+                  onClick={() => setRedirectTargetId(opp.id)}
+                >
+                  {opp.name}
+                </button>
+              ))}
+            </div>
+          )}
+
+          {/* Authentic crisp Resolution Display (no fake "Sem Defesa" boxes; VFX popups sit directly over cards!) */}
+          {showClashReplay && activeClash && (
+            <>
+              {activeClash.outcome === "pray" || activeClash.kind === "discard" ? (
+                <div key={`pray_${activeClash.id}`} className="gf-pray-replay-pill">
+                  <span>{activeClash.kind === "discard" ? "🗑" : "🙏"}</span>
+                  <span>{activeClash.summary}</span>
+                  {activeClash.effectBadges?.map((b, i) => (
+                    <span key={i} className="gf-effect-badge">
+                      {b}
+                    </span>
+                  ))}
+                </div>
+              ) : (
+                <>
+                  <div key={`cl_l_${activeClash.id}`} className="gf-field-left gf-clash-left">
+                    {activeClash.guardianId && clashAttackCards.length === 0 ? (
+                      <div className={`gf-detail-card gf-guardian-atk-card el-${activeClash.attackElement}`}>
+                        <div className="gf-detail-art">
+                          <img
+                            src={getGuardianArtUrl(activeClash.guardianId)}
+                            alt={registry.guardiansById[activeClash.guardianId]?.name ?? "Guardião"}
+                            className="gf-card-img"
+                            draggable={false}
+                          />
                         </div>
-                        <div className="gf-detail-body">
-                          <div className="gf-detail-body-text">
-                            <div className={`gf-detail-stat-row el-${activeClash.attackElement}`}>
-                              <span>ATK{activeClash.attackPower}</span>
-                            </div>
-                            <div className="gf-detail-desc">
-                              ✦ {activeClash.guardianMoveName ?? "Ataque Divino"}
+                        <div className="gf-detail-right">
+                          <div className={`gf-detail-title el-${activeClash.attackElement}`}>
+                            {registry.guardiansById[activeClash.guardianId]?.name ?? "Guardião"}
+                          </div>
+                          <div className="gf-detail-body">
+                            <div className="gf-detail-body-text">
+                              <div className={`gf-detail-stat-row el-${activeClash.attackElement}`}>
+                                <span>ATK{activeClash.attackPower}</span>
+                              </div>
+                              <div className="gf-detail-desc">
+                                ✦ {activeClash.guardianMoveName ?? "Ataque Divino"}
+                              </div>
                             </div>
                           </div>
                         </div>
                       </div>
-                    </div>
-                  ) : (
-                    clashAttackCards.slice(0, 2).map((card, i) => (
-                      <DetailCardBox
-                        key={`${card.id}_${i}`}
-                        card={card}
-                        priceOverride={
-                          activeClash.kind === "sell" ? activeClash.attackPower : undefined
-                        }
-                        elementTint={
-                          activeClash.attackElement !== "none"
-                            ? activeClash.attackElement
-                            : undefined
-                        }
-                      />
-                    ))
-                  )}
-                </div>
-
-                <div
-                  key={`cl_r_${activeClash.id}`}
-                  className="gf-field-right gf-clash-right gf-raise-right"
-                >
-                  <div
-                    className={`gf-clash-hdr ${
-                      clashDefenseCards.length > 0 ? "def" : "no-def"
-                    }`}
-                  >
-                    {clashDefenseCards.length > 0
-                      ? `🛡 ${clashSingleTarget?.name ?? "Defensor"} defendeu · DEF ${activeClash.defensePower}`
-                      : `🛡 ${clashSingleTarget?.name ?? "Defensor"} · Sem Defesa`}
+                    ) : (
+                      clashAttackCards.slice(0, 3).map((card, i) => (
+                        <DetailCardBox
+                          key={`${card.id}_${i}`}
+                          card={card}
+                          priceOverride={
+                            activeClash.kind === "sell" || activeClash.kind === "buy"
+                              ? activeClash.attackPower
+                              : undefined
+                          }
+                          elementTint={
+                            activeClash.attackElement !== "none" && activeClash.attackPower > 0
+                              ? activeClash.attackElement
+                              : undefined
+                          }
+                        />
+                      ))
+                    )}
                   </div>
-                  {clashDefenseCards.length > 0 ? (
-                    clashDefenseCards.slice(0, 2).map((card, i) => (
-                      <DetailCardBox key={`${card.id}_${i}`} card={card} />
-                    ))
-                  ) : (
-                    <div className="gf-no-def-card">
-                      <strong>
-                        {activeClash.outcome === "sell_paid"
-                          ? "💰 Pagou a Venda"
-                          : "Sem Carta de Defesa"}
-                      </strong>
-                      <span>
-                        {activeClash.outcome === "sell_paid"
-                          ? "Não usou Super Espelho"
-                          : activeClash.outcome === "miss"
-                            ? "O ataque errou!"
-                            : "Recebeu o golpe aberto"}
-                      </span>
+
+                  {clashDefenseCards.length > 0 && (
+                    <div key={`cl_r_${activeClash.id}`} className="gf-field-right gf-clash-right">
+                      {clashDefenseCards.slice(0, 3).map((card, i) => (
+                        <DetailCardBox key={`${card.id}_${i}`} card={card} />
+                      ))}
                     </div>
                   )}
-                </div>
-
-                {clashBeat === "impact" && (
-                  <div key={`cl_v_${activeClash.id}`} className="gf-clash-verdict">
-                    {(() => {
-                      const v = getResolutionVerdict(activeClash);
-                      return <span className={`gf-verdict-pill ${v.cls}`}>{v.label}</span>;
-                    })()}
-                    <span className="gf-verdict-math">
-                      {activeClash.kind === "sell"
-                        ? activeClash.summary
-                        : `ATK ${activeClash.attackPower} vs DEF ${activeClash.defensePower}`}
-                    </span>
-                    {activeClash.effectBadges?.slice(0, 2).map((b, i) => (
-                      <span key={i} className="gf-effect-badge">
-                        {b}
-                      </span>
-                    ))}
-                  </div>
-                )}
-              </>
-            )}
-          </>
-        )}
-
-        {/* Combat VFX & Popups Layer */}
-        {game.phase !== "finished" && endgameStage !== "death" && endgameStage !== "winner" && (
-          <BattleVfxLayer popup={currentVfx} compactClash={showClashReplay} />
-        )}
-
-        {/* Victory & Match Stats Summary */}
-        {game.phase === "finished" && endgameStage === "summary" && (
-          <div className="gf-victory-box wide">
-            <h2>{victoryTitle}</h2>
-            <div className="gf-victory-meta">
-              <span>Encerrada em G.F.{game.turnNumber}</span>
-              {mvpPlayer && <span className="gf-mvp-badge">★ MVP: {mvpPlayer.name}</span>}
-            </div>
-
-            <div className="gf-stats-table-wrap">
-              <table className="gf-stats-table">
-                <thead>
-                  <tr>
-                    <th>Profeta</th>
-                    <th>Dano</th>
-                    <th>Maior</th>
-                    <th>Curas</th>
-                    <th>Refl.</th>
-                    <th>KOs</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {game.players.map((p) => {
-                    const st = game.stats[p.id];
-                    return (
-                      <tr key={p.id}>
-                        <td style={{ fontWeight: 800, color: p.isBoss ? "#991b1b" : getPlayerColor(p.id) }}>
-                          {p.isBoss ? "👑 " : ""}
-                          {p.name}
-                        </td>
-                        <td>{st?.damageDealt ?? 0}</td>
-                        <td>{st?.biggestHit ?? 0}</td>
-                        <td>{st?.healingDone ?? 0}</td>
-                        <td>{st?.reflections ?? 0}</td>
-                        <td>{st?.kills ?? 0}</td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
-
-            {room.scoreboard.length > 0 && (
-              <div className="gf-scoreboard-strip" style={{ marginBottom: 12 }}>
-                <strong>Placar:</strong>
-                {room.scoreboard.slice(0, 4).map((e) => (
-                  <span key={e.name} className="gf-score-chip">
-                    {e.name}: {e.wins}V/{e.gamesPlayed}J
-                  </span>
-                ))}
-              </div>
-            )}
-
-            <div style={{ display: "flex", gap: 10, justifyContent: "center", flexWrap: "wrap" }}>
-              {isHost && (
-                <>
-                  <button type="button" className="gf-btn gf-btn-primary" onClick={onRestart}>
-                    Revanche Rápida
-                  </button>
-                  <button type="button" className="gf-btn" onClick={onReturnToLobby}>
-                    Voltar ao Lobby
-                  </button>
                 </>
               )}
-              <button type="button" className="gf-btn" onClick={() => setEndgameStage("winner")}>
-                🎬 Rever Coroação
-              </button>
-              <button type="button" className="gf-btn" onClick={onLeave}>
-                Sair
-              </button>
+            </>
+          )}
+
+          {/* Combat VFX & Authentic God Field Popups Layer (never suppressed!) */}
+          {game.phase !== "finished" && endgameStage !== "death" && endgameStage !== "winner" && (
+            <BattleVfxLayer popup={currentVfx} />
+          )}
+
+          {/* Victory & Match Stats Summary */}
+          {game.phase === "finished" && endgameStage === "summary" && (
+            <div className="gf-victory-box wide">
+              <h2>{victoryTitle}</h2>
+              <div className="gf-victory-meta">
+                <span>Encerrada em G.F.{game.turnNumber}</span>
+                {mvpPlayer && <span className="gf-mvp-badge">★ MVP: {mvpPlayer.name}</span>}
+              </div>
+
+              <div className="gf-stats-table-wrap">
+                <table className="gf-stats-table">
+                  <thead>
+                    <tr>
+                      <th>Profeta</th>
+                      <th>Dano</th>
+                      <th>Maior</th>
+                      <th>Curas</th>
+                      <th>Refl.</th>
+                      <th>KOs</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {game.players.map((p) => {
+                      const st = game.stats[p.id];
+                      return (
+                        <tr key={p.id}>
+                          <td style={{ fontWeight: 800, color: p.isBoss ? "#991b1b" : getPlayerColor(p.id) }}>
+                            {p.isBoss ? "👑 " : ""}
+                            {p.name}
+                          </td>
+                          <td>{st?.damageDealt ?? 0}</td>
+                          <td>{st?.biggestHit ?? 0}</td>
+                          <td>{st?.healingDone ?? 0}</td>
+                          <td>{st?.reflections ?? 0}</td>
+                          <td>{st?.kills ?? 0}</td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+
+              {room.scoreboard.length > 0 && (
+                <div className="gf-scoreboard-strip" style={{ marginBottom: 12 }}>
+                  <strong>Placar:</strong>
+                  {room.scoreboard.slice(0, 4).map((e) => (
+                    <span key={e.name} className="gf-score-chip">
+                      {e.name}: {e.wins}V/{e.gamesPlayed}J
+                    </span>
+                  ))}
+                </div>
+              )}
+
+              <div style={{ display: "flex", gap: 10, justifyContent: "center", flexWrap: "wrap" }}>
+                {isHost && (
+                  <>
+                    <button type="button" className="gf-btn gf-btn-primary" onClick={onRestart}>
+                      Revanche Rápida
+                    </button>
+                    <button type="button" className="gf-btn" onClick={onReturnToLobby}>
+                      Voltar ao Lobby
+                    </button>
+                  </>
+                )}
+                <button type="button" className="gf-btn" onClick={() => setEndgameStage("winner")}>
+                  🎬 Rever Coroação
+                </button>
+                <button type="button" className="gf-btn" onClick={onLeave}>
+                  Sair
+                </button>
+              </div>
             </div>
-          </div>
-        )}
+          )}
         </div>
 
-        {/* Contextual Guide Strip + Live Host Speed Toggle (y=322, strictly above y=358 action pills) */}
+        {/* Contextual Guide Strip + Live Host Speed Toggle */}
         {game.phase !== "finished" && endgameStage !== "death" && endgameStage !== "winner" && (
           <div className="gf-guide-strip">
             <span className="gf-guide-text">{guideMessage}</span>
@@ -1680,127 +1996,197 @@ export function GameBoard({
           </div>
         )}
 
-        {/* Action Row at y=358 above hand divider */}
-        <div className="gf-action-row">
-        {game.phase === "turn_action" && isMyTurn && selectedDefs.length === 0 && (
+        {/* Official God Field Discard / Offer Tile (sits above slot 9 of the hand on PC) */}
+        {isMyTurn && !isSpectator && me && myHand.length > 0 && game.phase === "turn_action" && (
           <button
             type="button"
-            className={`gf-pray-btn ${apocalypseActive ? "apocalypse" : ""}`}
-            onClick={() => onAction({ type: "pray" })}
+            className={`gf-discard-tile ${discardMode ? "active" : ""} ${
+              apocalypseActive ? "apocalypse" : ""
+            }`}
+            onClick={handleToggleDiscardMode}
+            title={
+              apocalypseActive
+                ? "Oferendar: descarte cartas e compre novas no Apocalipse!"
+                : "Descartar: descarte cartas indesejadas sem comprar novas"
+            }
           >
-            {apocalypseActive ? "Rezar (⚠ Demônios!)" : "Rezar"}
-          </button>
-        )}
-
-        {game.phase === "turn_action" && isMyTurn && selectedDefs.length > 0 && (
-          <>
-            <button
-              type="button"
-              className={`gf-power-pill interactive ${
-                attackPreview
-                  ? attackPreview.element !== "none"
-                    ? `el-${attackPreview.element}`
-                    : ""
-                  : "use-label"
-              }`}
-              title={
-                attackPreview
-                  ? `${attackPreview.accuracy < 100 ? `${attackPreview.accuracy}% ` : ""}ATK${attackPreview.power}${attackPreview.mpCost > 0 ? ` (${attackPreview.mpCost}MP)` : ""}`
-                  : `Usar ${selectedDefs[0].name}`
-              }
-              onClick={handleConfirmAction}
-            >
-              {attackPreview ? (
-                <>
-                  {attackPreview.element !== "none" && (
-                    <span className={`gf-el-square gf-el-sm ${getElementSquareClass(attackPreview.element)}`}>
-                      <ElementIcon element={attackPreview.element} size={12} />
-                    </span>
-                  )}
-                  <span className="gf-pill-text">
-                    {attackPreview.accuracy < 100 ? `${attackPreview.accuracy}%` : ""}
-                    ATK{attackPreview.power}
-                    {attackPreview.mpCost > 0 ? ` (${attackPreview.mpCost}MP)` : ""}
-                  </span>
-                </>
-              ) : (
-                <span className="gf-pill-text">{`Usar ${selectedDefs[0].name}`}</span>
-              )}
-            </button>
-            {selectedDefs[0].type === "sundry" && selectedDefs[0].target === "any_player" && alivePlayers.length > 1 && (
-              <button
-                type="button"
-                className="gf-target-toggle-btn"
-                onClick={() => {
-                  const idx = alivePlayers.findIndex((p) => p.id === selectedTargetId);
-                  const next = alivePlayers[(idx + 1) % alivePlayers.length];
-                  setSelectedTargetId(next.id);
-                }}
-                title="Alternar alvo do item"
-              >
-                Alvo: {selectedTargetId === selfId ? "Eu" : selectedAnyTargetName}
-              </button>
-            )}
-            <button
-              type="button"
-              className={`gf-cancel-btn ${
-                selectedDefs[0].type === "sundry" &&
-                selectedDefs[0].target === "any_player" &&
-                alivePlayers.length > 1
-                  ? "has-target-toggle"
-                  : ""
-              }`}
-              onClick={() => setSelectedUids([])}
-            >
-              Cancelar
-            </button>
-          </>
-        )}
-
-        {isMyDefense && pending && selectedDefs.length === 0 && (
-          <button
-            type="button"
-            className="gf-power-pill forgive interactive"
-            title={pending.kind === "sell" ? `Pagar $${pending.price}` : "Perdoar"}
-            onClick={() => handleConfirmDefense(true)}
-          >
-            <span className="gf-pill-text">
-              {pending.kind === "sell" ? `Pagar $${pending.price}` : "Perdoar"}
+            <span className="gf-discard-icon" aria-hidden="true">
+              <span />
+              <span />
+            </span>
+            <span className="gf-discard-lbl">
+              {apocalypseActive ? "Oferendar" : "Descartar"}
             </span>
           </button>
         )}
 
-        {isMyDefense && pending && selectedDefs.length > 0 && (
-          <>
+        {/* Action Row at y=358 above hand divider */}
+        <div className="gf-action-row">
+          {/* Your turn: Pray */}
+          {game.phase === "turn_action" && isMyTurn && !hasStagedAction && (
             <button
               type="button"
-              className={`gf-power-pill interactive ${
-                pending.element !== "none" ? `el-${pending.element}` : ""
+              className={`gf-pray-btn ${apocalypseActive ? "apocalypse" : ""}`}
+              onClick={() => onAction({ type: "pray" })}
+            >
+              {apocalypseActive ? "Rezar (⚠ Demônios!)" : "Rezar"}
+            </button>
+          )}
+
+          {/* Your turn: Discard / Offer / Attack / Miracle / Sundry / Trade */}
+          {game.phase === "turn_action" && isMyTurn && hasStagedAction && (
+            <>
+              <button
+                type="button"
+                className={`gf-power-pill interactive ${
+                  discardMode
+                    ? "danger"
+                    : attackPreview
+                      ? attackPreview.element !== "none"
+                        ? `el-${attackPreview.element}`
+                        : ""
+                      : "use-label"
+                }`}
+                disabled={!canConfirmLeft}
+                onClick={handleConfirmAction}
+              >
+                {discardMode ? (
+                  <span className="gf-pill-text">
+                    {apocalypseActive
+                      ? `Oferendar (${selectedUids.length})`
+                      : `Descartar (${selectedUids.length})`}
+                  </span>
+                ) : attackPreview ? (
+                  <>
+                    {attackPreview.element !== "none" && (
+                      <span className={`gf-el-square gf-el-sm ${getElementSquareClass(attackPreview.element)}`}>
+                        <ElementIcon element={attackPreview.element} size={12} />
+                      </span>
+                    )}
+                    <span className="gf-pill-text">
+                      {attackPreview.accuracy < 100 ? `${attackPreview.accuracy}%` : ""}
+                      ATK{attackPreview.power}
+                      {attackPreview.mpCost > 0 ? ` (${attackPreview.mpCost}MP)` : ""}
+                    </span>
+                  </>
+                ) : isSellMode ? (
+                  <span className="gf-pill-text">
+                    {offeredSellDef
+                      ? `Vender ($${offeredSellDef.price})`
+                      : "Escolha 2ª carta"}
+                  </span>
+                ) : isExchangeMode ? (
+                  <span className="gf-pill-text">Confirmar Troca</span>
+                ) : selectedLearnedMiracle ? (
+                  <span className="gf-pill-text">{`Usar <${selectedLearnedMiracle.name}>`}</span>
+                ) : (
+                  <span className="gf-pill-text">{`Usar ${selectedDefs[0]?.name ?? ""}`}</span>
+                )}
+              </button>
+              {!discardMode &&
+                !selectedLearnedMiracle &&
+                selectedDefs[0]?.type === "sundry" &&
+                selectedDefs[0].target === "any_player" &&
+                alivePlayers.length > 1 && (
+                  <button
+                    type="button"
+                    className="gf-target-toggle-btn"
+                    onClick={() => {
+                      const idx = alivePlayers.findIndex((p) => p.id === selectedTargetId);
+                      const next = alivePlayers[(idx + 1) % alivePlayers.length];
+                      setSelectedTargetId(next.id);
+                    }}
+                    title="Alternar alvo do item"
+                  >
+                    Alvo: {selectedTargetId === selfId ? "Eu" : selectedAnyTargetName}
+                  </button>
+                )}
+              <button
+                type="button"
+                className={`gf-cancel-btn ${
+                  !discardMode &&
+                  !selectedLearnedMiracle &&
+                  selectedDefs[0]?.type === "sundry" &&
+                  selectedDefs[0].target === "any_player" &&
+                  alivePlayers.length > 1
+                    ? "has-target-toggle"
+                    : ""
+                }`}
+                onClick={() => {
+                  setSelectedUids([]);
+                  setSelectedLearnedMiracleId(null);
+                  setDiscardMode(false);
+                }}
+              >
+                Cancelar
+              </button>
+            </>
+          )}
+
+          {/* Inline Comprar Decision Buttons (replaces TradeBuyModal!) */}
+          {isMyBuyDecision && game.pendingTradeBuy && me && (
+            <>
+              <button
+                type="button"
+                className="gf-power-pill green-confirm interactive"
+                disabled={me.yen < game.pendingTradeBuy.price}
+                onClick={() => onAction({ type: "resolve_trade_buy", accept: true })}
+              >
+                <span className="gf-pill-text">
+                  {`Comprar ($${game.pendingTradeBuy.price})`}
+                </span>
+              </button>
+              <button
+                type="button"
+                className="gf-power-pill right forgive interactive"
+                onClick={() => onAction({ type: "resolve_trade_buy", accept: false })}
+              >
+                <span className="gf-pill-text">Não Comprar</span>
+              </button>
+            </>
+          )}
+
+          {/* Defense Phase: Left pill is ALWAYS read-only incoming card stat! Right pill is Forgive (red) or DEF / Block / Reflect */}
+          {pending && (
+            <div
+              className={`gf-power-pill read-only ${
+                pending.element !== "none" && pending.kind !== "sell" && pending.kind !== "buy"
+                  ? `el-${pending.element}`
+                  : ""
               }`}
-              title={
-                pending.kind === "sell"
-                  ? `Pagar $${pending.price}`
-                  : `ATK${pending.power} (Aceitar)`
-              }
+            >
+              {pending.element !== "none" && pending.kind !== "sell" && pending.kind !== "buy" && (
+                <span className={`gf-el-square gf-el-sm ${getElementSquareClass(pending.element)}`}>
+                  <ElementIcon element={pending.element} size={12} />
+                </span>
+              )}
+              <span className="gf-pill-text">{getPendingActionLabel(pending, registry)}</span>
+            </div>
+          )}
+
+          {isMyDefense && pending && selectedDefs.length === 0 && (
+            <button
+              type="button"
+              className="gf-power-pill right forgive interactive"
               onClick={() => handleConfirmDefense(true)}
             >
               <span className="gf-pill-text">
-                {pending.kind === "sell" ? `Pagar $${pending.price}` : `ATK${pending.power} (Aceitar)`}
+                {pending.kind === "sell" ? `Pagar $${pending.price}` : "Perdoar"}
               </span>
             </button>
+          )}
+
+          {isMyDefense && pending && selectedDefs.length > 0 && (
             <button
               type="button"
               className={`gf-power-pill right interactive ${
-                defenseValidation && !defenseValidation.ok ? "disabled-hint" : ""
+                defenseValidation && !defenseValidation.ok
+                  ? "disabled-hint"
+                  : isGreenDefenseConfirm
+                    ? "green-confirm"
+                    : ""
               }`}
               disabled={Boolean(defenseValidation && !defenseValidation.ok)}
-              title={
-                defenseValidation && !defenseValidation.ok
-                  ? defenseValidation.error
-                  : hasReflectSelected
-                    ? "Refletir!"
-                    : `DEF${defensePower} — Defender`
-              }
               onClick={() => handleConfirmDefense(false)}
             >
               <span className="gf-pill-text">
@@ -1808,32 +2194,56 @@ export function GameBoard({
                   ? defenseValidation.error
                   : hasReflectSelected
                     ? "Refletir!"
-                    : `DEF${defensePower} — Defender`}
+                    : hasBlockMiracleSelected
+                      ? "Bloquear"
+                      : isGreenDefenseConfirm
+                        ? `Bloquear · DEF${defensePower}`
+                        : `DEF${defensePower}`}
               </span>
             </button>
-          </>
-        )}
+          )}
 
-        {!isMyDefense && pending && (
-          <div
-            className={`gf-power-pill ${
-              pending.element !== "none" ? `el-${pending.element}` : ""
-            }`}
-          >
-            {pending.kind === "sell" ? (
-              <span className="gf-pill-text">{`Venda $${pending.price}`}</span>
-            ) : (
-              <>
-                {pending.element !== "none" && (
-                  <span className={`gf-el-square gf-el-sm ${getElementSquareClass(pending.element)}`}>
-                    <ElementIcon element={pending.element} size={12} />
+          {/* Resolution replay read-only ATK / DEF pills (authentic godfield.net step_200!) */}
+          {showClashReplay && activeClash && activeClash.outcome !== "pray" && activeClash.kind !== "discard" && (
+            <>
+              {activeClash.attackPower > 0 && (
+                <div
+                  className={`gf-power-pill read-only ${
+                    activeClash.attackElement !== "none" ? `el-${activeClash.attackElement}` : ""
+                  }`}
+                >
+                  <span className="gf-pill-text">
+                    {activeClash.kind === "sell"
+                      ? `Venda $${activeClash.attackPower}`
+                      : activeClash.kind === "buy"
+                        ? `Compra $${activeClash.attackPower}`
+                        : `ATK${activeClash.attackPower}`}
                   </span>
-                )}
-                <span className="gf-pill-text">{`ATK${pending.power}`}</span>
-              </>
-            )}
-          </div>
-        )}
+                </div>
+              )}
+              {clashDefenseCards.length > 0 && (
+                <div className="gf-power-pill right read-only">
+                  <span className="gf-pill-text">
+                    {activeClash.outcome === "reflect"
+                      ? "Refletido!"
+                      : `DEF${activeClash.defensePower}`}
+                  </span>
+                </div>
+              )}
+            </>
+          )}
+
+          {/* Mobile compact Discard button (PC uses the authentic 80x80 floating tile) */}
+          {isMyTurn && !isSpectator && me && myHand.length > 0 && game.phase === "turn_action" && (
+            <button
+              type="button"
+              className={`gf-mobile-discard-btn ${discardMode ? "active" : ""}`}
+              onClick={handleToggleDiscardMode}
+              title={apocalypseActive ? "Oferendar" : "Descartar"}
+            >
+              {apocalypseActive ? "✦ Ofer." : "🗑 Desc."}
+            </button>
+          )}
 
           {/* Performed Miracles / Chronicle Button */}
           <button
@@ -1856,12 +2266,15 @@ export function GameBoard({
             const isSelf = p.id === selfId;
             const isAlly = Boolean(me && areAllies(game, me, p));
             const selectedIsAnySundry =
-              selectedDefs[0]?.type === "sundry" && selectedDefs[0]?.target === "any_player";
+              !discardMode &&
+              !selectedLearnedMiracle &&
+              selectedDefs[0]?.type === "sundry" &&
+              selectedDefs[0]?.target === "any_player";
             const clickable =
-              isMyTurn && p.alive && (selectedIsAnySundry ? true : !isAlly);
+              isMyTurn && !discardMode && p.alive && (selectedIsAnySundry ? true : !isAlly);
             const maskedByFog = amFogged && !isAlly && p.alive;
             const isTargeted =
-              (p.id === selectedTargetId && isMyTurn && (!isSelf || selectedIsAnySundry)) ||
+              (p.id === selectedTargetId && isMyTurn && !discardMode && (!isSelf || selectedIsAnySundry)) ||
               pending?.currentDefenderId === p.id;
             const guardian = p.guardianId ? registry.guardiansById[p.guardianId] : null;
             const flash = pillFlash[p.id];
@@ -1967,52 +2380,52 @@ export function GameBoard({
                         </span>
                       )}
                       {!isSelf && <span className="gf-mini-tag">{p.handCount} cartas</span>}
-                    {guardian && (
-                      <span className="gf-mini-tag guardian" title={guardian.description}>
-                        <img
-                          className="gf-guardian-mini-avatar"
-                          src={getGuardianArtUrl(guardian.id)}
-                          alt=""
-                          draggable={false}
-                        />
-                        {guardian.name}
-                      </span>
-                    )}
-                    {p.buffs.includes("adrenaline") && (
-                      <span className="gf-mini-tag buff">Adrenalina</span>
-                    )}
-                    {p.disease && (
-                      <span className="gf-mini-tag disease" style={{ display: "inline-flex", alignItems: "center", gap: 4 }}>
-                        <span
-                          className="gf-pill-curse-mini"
-                          style={{ background: CURSE_MINI_BG[p.disease] }}
-                        />
-                        {DISEASE_LABELS[p.disease]}
-                      </span>
-                    )}
-                    {p.statuses.map((s) => (
-                      <span key={s} className="gf-mini-tag status" style={{ display: "inline-flex", alignItems: "center", gap: 4 }}>
-                        <span
-                          className="gf-pill-curse-mini"
-                          style={{ background: CURSE_MINI_BG[s] }}
-                        />
-                        {STATUS_LABELS[s]}
-                      </span>
-                    ))}
-                  </div>
-                )}
+                      {guardian && (
+                        <span className="gf-mini-tag guardian" title={guardian.description}>
+                          <img
+                            className="gf-guardian-mini-avatar"
+                            src={getGuardianArtUrl(guardian.id)}
+                            alt=""
+                            draggable={false}
+                          />
+                          {guardian.name}
+                        </span>
+                      )}
+                      {p.buffs.includes("adrenaline") && (
+                        <span className="gf-mini-tag buff">Adrenalina</span>
+                      )}
+                      {p.disease && (
+                        <span className="gf-mini-tag disease" style={{ display: "inline-flex", alignItems: "center", gap: 4 }}>
+                          <span
+                            className="gf-pill-curse-mini"
+                            style={{ background: CURSE_MINI_BG[p.disease] }}
+                          />
+                          {DISEASE_LABELS[p.disease]}
+                        </span>
+                      )}
+                      {p.statuses.map((s) => (
+                        <span key={s} className="gf-mini-tag status" style={{ display: "inline-flex", alignItems: "center", gap: 4 }}>
+                          <span
+                            className="gf-pill-curse-mini"
+                            style={{ background: CURSE_MINI_BG[s] }}
+                          />
+                          {STATUS_LABELS[s]}
+                        </span>
+                      ))}
+                    </div>
+                  )}
               </div>
             );
           })}
         </div>
 
-        {/* Bottom-Right Card Detail Box + Compact Combat Log (auto-flex column, zero overlap) */}
+        {/* Bottom-Right Card Detail Box + Permanent Learned Miracles Tray + Compact Combat Log */}
         <div className="gf-right-bottom-panel">
           <div className="gf-inspector-slot">
             {inspectedCard && (
               <>
                 <DetailCardBox card={inspectedCard} />
-                {selectedUids.length === 0 && (
+                {selectedUids.length === 0 && !selectedLearnedMiracle && (
                   <button
                     type="button"
                     className="gf-mobile-inspect-close"
@@ -2026,32 +2439,45 @@ export function GameBoard({
             )}
           </div>
 
-          <div className="gf-mini-log">
+          {!isSpectator && learnedMiracleCards.length > 0 && (
+            <div className="gf-performed-tray" aria-label="Milagres Realizados">
+              <div className="gf-performed-tray-lbl">✦ Milagres ({learnedMiracleCards.length}/6)</div>
+              <div className="gf-performed-tray-row">
+                {learnedMiracleCards.map((card) => {
+                  const silenced = Boolean(me?.statuses.includes("silence"));
+                  const lowMp = (me?.mp ?? 0) < card.mpCost;
+                  const canCast = isMyTurn && !silenced && !lowMp;
+                  const reason = !isMyTurn
+                    ? "Aguarde seu turno"
+                    : silenced
+                      ? "Silenciado"
+                      : lowMp
+                        ? `Falta MP (${card.mpCost})`
+                        : undefined;
+                  return (
+                    <PerformedMiracleBadge
+                      key={card.id}
+                      card={card}
+                      selected={selectedLearnedMiracleId === card.id}
+                      disabled={!canCast}
+                      disabledReason={reason}
+                      onClick={() => handleSelectLearnedMiracle(card.id)}
+                      onHover={setHoveredCard}
+                    />
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
+          <div className="gf-mini-log" ref={miniLogRef}>
             {game.log.slice(-14).map((ev) => (
               <div key={ev.id} className={`gf-mini-log-entry ${ev.type}`}>
                 <strong>{ev.turn}:</strong> {ev.message}
               </div>
             ))}
-            <div ref={miniLogEndRef} />
           </div>
         </div>
-
-        {/* Performed Miracles Tray (matches step_148_shot_3 & final_step_227 when row 2 is free) */}
-        {performedMiracleIds.length > 0 && myHand.length <= 8 && (
-          <div className="gf-performed-tray">
-            {performedMiracleIds.slice(0, 1).map((id) => {
-              const card = registry.cardsById[id];
-              if (!card) return null;
-              return (
-                <PerformedMiracleBadge
-                  key={id}
-                  card={card}
-                  onHover={setHoveredCard}
-                />
-              );
-            })}
-          </div>
-        )}
 
         {/* Bottom-Left Hand Grid (or Spectator / Eliminated Bar) */}
         {isSpectator ? (
@@ -2065,11 +2491,11 @@ export function GameBoard({
             <small>Aguarde o desfecho ou use o Oráculo abaixo para conversar.</small>
           </div>
         ) : (
-          <div className={`gf-hand-grid ${isMyDefense ? "is-defense" : ""}`}>
+          <div className={`gf-hand-grid ${isMyDefense ? "is-defense" : ""} ${discardMode ? "is-discard" : ""}`}>
             {myHand.map((inst) => {
               const def = registry.cardsById[inst.cardId];
               if (!def) return null;
-              const avail = getAvailability(def);
+              const avail = getAvailability(def, inst.uid);
               return (
                 <HandCardTile
                   key={inst.uid}
@@ -2093,18 +2519,16 @@ export function GameBoard({
           </div>
         )}
 
-        {/* Modals */}
+        {/* Chronicle Modal */}
         {showLogModal && (
           <div className="gf-modal-backdrop" onClick={() => setShowLogModal(false)}>
             <div className="gf-modal-card" onClick={(e) => e.stopPropagation()}>
               <h3>Milagres & Crônica da Batalha</h3>
-              {performedMiracleIds.length > 0 && (
+              {learnedMiracleCards.length > 0 && (
                 <div style={{ display: "flex", gap: 8, marginBottom: 12, flexWrap: "wrap" }}>
-                  {performedMiracleIds.map((id) => {
-                    const card = registry.cardsById[id];
-                    if (!card) return null;
-                    return <PerformedMiracleBadge key={id} card={card} onHover={setHoveredCard} />;
-                  })}
+                  {learnedMiracleCards.map((card) => (
+                    <PerformedMiracleBadge key={card.id} card={card} onHover={setHoveredCard} />
+                  ))}
                 </div>
               )}
               <div style={{ maxHeight: 360, overflowY: "auto", fontSize: 14, lineHeight: 1.45 }}>
@@ -2123,59 +2547,6 @@ export function GameBoard({
           </div>
         )}
 
-        {isMyBuyDecision && game.pendingTradeBuy && me && (
-          <TradeBuyModal
-            trade={game.pendingTradeBuy}
-            sellerName={
-              game.players.find((p) => p.id === game.pendingTradeBuy!.sellerId)?.name ?? "Oponente"
-            }
-            myYen={me.yen}
-            registry={registry}
-            onDecide={(accept) => onAction({ type: "resolve_trade_buy", accept })}
-          />
-        )}
-
-        {exchangeCardUid && me && (
-          <ExchangeModal
-            initialHp={me.hp}
-            initialMp={me.mp}
-            initialYen={me.yen}
-            onCancel={() => setExchangeCardUid(null)}
-            onConfirm={(hp, mp, yen) => {
-              onAction({
-                type: "play_trade_exchange",
-                cardUid: exchangeCardUid,
-                hp,
-                mp,
-                yen
-              });
-              setExchangeCardUid(null);
-              setSelectedUids([]);
-            }}
-          />
-        )}
-
-        {sellCardUid && me && (
-          <SellModal
-            targetName={sellTargetName}
-            sellCardUid={sellCardUid}
-            hand={myHand}
-            registry={registry}
-            onCancel={() => setSellCardUid(null)}
-            onConfirm={(offeredCardUid) => {
-              const targetId = selectedTargetId ?? aliveOpponents[0]?.id;
-              if (!targetId) return;
-              onAction({
-                type: "play_trade_sell",
-                cardUid: sellCardUid,
-                offeredCardUid,
-                targetId
-              });
-              setSellCardUid(null);
-              setSelectedUids([]);
-            }}
-          />
-        )}
         {/* Death Cinematic ("VOCÊ CAIU!") */}
         {endgameStage === "death" && me && (
           <DeathCinematicOverlay

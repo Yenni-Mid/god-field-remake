@@ -59,9 +59,9 @@
     "target": "self",
     "price": 16,
     "weight": 4,
-    "tags": ["defense"],
+    "tags": ["defense", "block_miracle"],
     "triggers": [],
-    "description": "Defesa celestial sem elemento."
+    "description": "Defesa celestial. Bloqueia milagres!"
   },
   {
     "id": "off_manto_fogo",

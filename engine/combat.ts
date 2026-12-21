@@ -80,6 +80,10 @@ export function isAnyReflector(card: CardDefinition): boolean {
   return isReflectAll(card) || isBounceAttack(card) || isCrackedMirror(card);
 }
 
+export function isBlockMiracle(card: CardDefinition): boolean {
+  return card.tags.includes("block_miracle");
+}
+
 export function canArmorBlockElement(armor: CardDefinition, attackElement: Element): boolean {
   if (armor.type !== "armor") return false;
   if (isReflectAll(armor)) return true;
@@ -175,6 +179,13 @@ export function validateAttackSelection(
     elements.push(def.element);
   }
 
+  if (primaryCount === 0) {
+    return {
+      ok: false,
+      error: "Armas adicionais (+) só podem ser usadas junto com uma arma principal."
+    };
+  }
+
   const maxPrimary = player.buffs.includes("adrenaline") ? 2 : 1;
   if (primaryCount > maxPrimary) {
     return {
@@ -227,9 +238,32 @@ export function validateDefenseSelection(
     return { ok: false, error: "Cartas de reflexão devem ser usadas sozinhas." };
   }
 
-  if (pendingAction.kind === "sell") {
+  if (pendingAction.kind === "sell" || pendingAction.kind === "buy" || pendingAction.kind === "enemy_sundry") {
     if (!res.defs.every(isReflectAll)) {
-      return { ok: false, error: "Apenas o Super Espelho pode refletir Vender (Sell)." };
+      const label =
+        pendingAction.kind === "sell"
+          ? "Vender (Sell)"
+          : pendingAction.kind === "buy"
+            ? "Comprar (Buy)"
+            : "itens inimigos";
+      return { ok: false, error: `Apenas o Super Espelho pode refletir ${label}.` };
+    }
+    return { ok: true, defs: res.defs };
+  }
+
+  if (pendingAction.kind === "status_miracle") {
+    if (res.defs.length > 1) {
+      return { ok: false, error: "Use apenas 1 carta para bloquear ou refletir este milagre." };
+    }
+    const def = res.defs[0];
+    if (def.type !== "armor") {
+      return { ok: false, error: `${def.name} não é uma armadura.` };
+    }
+    if (!isReflectAll(def) && !isCrackedMirror(def) && !isBlockMiracle(def)) {
+      return {
+        ok: false,
+        error: "Use Super Espelho, Escudo Rachado ou Escudo do Céu contra este milagre."
+      };
     }
     return { ok: true, defs: res.defs };
   }
@@ -237,6 +271,9 @@ export function validateDefenseSelection(
   for (const def of res.defs) {
     if (def.type !== "armor") {
       return { ok: false, error: `${def.name} não é uma armadura.` };
+    }
+    if (pendingAction.kind === "miracle" && isBlockMiracle(def)) {
+      continue;
     }
     if (pendingAction.kind === "miracle" && isBounceAttack(def) && !isReflectAll(def) && !isCrackedMirror(def)) {
       return {
@@ -812,7 +849,7 @@ export function resolveDefenseInternal(
   redirectTargetId: string | undefined,
   registry: CardRegistry,
   rng: Rng
-): { ok: true; bounced: boolean } | { ok: false; error: string } {
+): { ok: true; bounced: boolean; awaitingBuy?: boolean } | { ok: false; error: string } {
   const pending = state.pendingAction;
   if (!pending) {
     return { ok: false, error: "Não há ação aguardando defesa." };
@@ -826,6 +863,12 @@ export function resolveDefenseInternal(
   }
 
   const logStartIdx = state.log.length;
+  const resolutionKind =
+    pending.kind === "status_miracle"
+      ? "miracle"
+      : pending.kind === "enemy_sundry"
+        ? "sundry"
+        : pending.kind;
 
   // Consume selected armor cards from defender's hand
   const usedArmors = validation.defs;
@@ -852,8 +895,8 @@ export function resolveDefenseInternal(
           "bounce_limit",
           `O ataque se dissipou após ${MAX_BOUNCE_COUNT} reflexões consecutivas!`
         );
-        if (defender.alive) {
-          drawCard(state, defender, registry, rng);
+        if (usedArmors.length > 0 && defender.alive) {
+          drawCards(state, defender, usedArmors.length, registry, rng);
         }
         return { ok: true, bounced: false };
       }
@@ -867,7 +910,14 @@ export function resolveDefenseInternal(
             ? source.id
             : state.players.find((p) => p.alive && !areAllies(state, defender, p))?.id ??
               state.players.find((p) => p.alive && p.id !== defender.id)?.id ??
-              source.id;
+              null;
+
+      if (!validRedirect) {
+        if (usedArmors.length > 0 && defender.alive) {
+          drawCards(state, defender, usedArmors.length, registry, rng);
+        }
+        return { ok: true, bounced: false };
+      }
 
       const newTarget = state.players.find((p) => p.id === validRedirect)!;
       if (state.stats[defender.id]) {
@@ -886,13 +936,13 @@ export function resolveDefenseInternal(
         }
       );
 
-      if (defender.alive) {
-        drawCard(state, defender, registry, rng);
+      if (usedArmors.length > 0 && defender.alive) {
+        drawCards(state, defender, usedArmors.length, registry, rng);
       }
 
       state.lastResolution = {
         id: state.nextUid++,
-        kind: pending.kind,
+        kind: resolutionKind,
         attackerId: source.id,
         defenderId: defender.id,
         attackCardIds: pending.kind === "sell" && pending.offeredCardId ? [pending.offeredCardId] : [...pending.cardIds],
@@ -990,9 +1040,161 @@ export function resolveDefenseInternal(
     return { ok: true, bounced: false };
   }
 
-  // Normal attack / offensive miracle resolution
+  // Handle Buy (if not reflected): reveal a random card from defender for current buyer
+  if (pending.kind === "buy") {
+    const buyer = state.players.find((p) => p.id === pending.sourceId);
+    if (!buyer || !buyer.alive || defender.hand.length === 0) {
+      appendLog(
+        state,
+        "trade_buy",
+        `${defender.name} não tinha cartas para Comprar.`
+      );
+      state.lastResolution = {
+        id: state.nextUid++,
+        kind: "buy",
+        attackerId: pending.sourceId,
+        defenderId: defender.id,
+        attackCardIds: [...pending.cardIds],
+        defenseCardIds: [],
+        attackElement: "none",
+        attackPower: pending.price ?? 5,
+        defensePower: 0,
+        outcome: "effect",
+        finalDamage: 0,
+        summary: `${defender.name} não tinha cartas para Comprar.`,
+        targetIds: [defender.id]
+      };
+      return { ok: true, bounced: false };
+    }
+
+    const revealIdx = Math.floor(rng() * defender.hand.length);
+    const revealed = defender.hand[revealIdx];
+    const revealedDef = registry.cardsById[revealed.cardId];
+    const price = revealedDef?.price ?? 5;
+
+    appendLog(
+      state,
+      "trade_buy_reveal",
+      `${buyer.name} revelou uma carta de ${defender.name} (¥${price}).`,
+      { buyerId: buyer.id, sellerId: defender.id, price }
+    );
+
+    state.pendingTradeBuy = {
+      buyerId: buyer.id,
+      sellerId: defender.id,
+      revealedCardUid: revealed.uid,
+      revealedCardId: revealed.cardId,
+      price
+    };
+    state.pendingAction = null;
+    state.phase = "awaiting_trade_buy";
+    return { ok: true, bounced: false, awaitingBuy: true };
+  }
+
+  // Handle Miracle-blocking armor (Escudo do Céu) against offensive or status miracles
   const originSource =
     state.players.find((p) => p.id === pending.originSourceId) ?? source;
+  if (
+    (pending.kind === "miracle" || pending.kind === "status_miracle") &&
+    usedArmors.some(isBlockMiracle)
+  ) {
+    const armorNames = usedArmors.map((a) => a.name).join(" + ");
+    appendLog(
+      state,
+      "blocked",
+      `${defender.name} bloqueou o milagre com ${armorNames}!`,
+      { defenderId: defender.id, sourceId: source.id }
+    );
+    state.lastResolution = {
+      id: state.nextUid++,
+      kind: "miracle",
+      attackerId: source.id,
+      defenderId: defender.id,
+      attackCardIds: [...pending.cardIds],
+      defenseCardIds: usedArmors.map((a) => a.id),
+      attackElement: pending.element,
+      attackPower: pending.power,
+      defensePower: usedArmors.reduce((sum, a) => sum + a.power, 0),
+      outcome: "blocked",
+      finalDamage: 0,
+      summary: `${defender.name} bloqueou o milagre com ${armorNames}!`,
+      targetIds: [defender.id],
+      ...(pending.guardianId
+        ? { guardianId: pending.guardianId, guardianMoveName: pending.guardianMoveName }
+        : {})
+    };
+    executeTriggers(state, pending.triggers, "on_blocked", originSource, defender, 0, registry, rng, {
+      mpSpent: pending.mpSpent
+    });
+    if (usedArmors.length > 0 && defender.alive) {
+      drawCards(state, defender, usedArmors.length, registry, rng);
+    }
+    return { ok: true, bounced: false };
+  }
+
+  // Handle status miracles & enemy-targeted sundries (not reflected / not blocked)
+  if (pending.kind === "status_miracle" || pending.kind === "enemy_sundry") {
+    const effectiveAccuracy =
+      pending.kind === "status_miracle" && source.statuses.includes("fog")
+        ? Math.max(25, pending.accuracy - 25)
+        : pending.accuracy;
+
+    const hitRoll = rng() * 100;
+    if (effectiveAccuracy < 100 && hitRoll >= effectiveAccuracy) {
+      appendLog(
+        state,
+        "miss",
+        `O efeito de ${source.name} contra ${defender.name} errou! (${effectiveAccuracy}% de precisão)`,
+        { sourceId: source.id, defenderId: defender.id, accuracy: effectiveAccuracy }
+      );
+      state.lastResolution = {
+        id: state.nextUid++,
+        kind: pending.kind === "enemy_sundry" ? "sundry" : "miracle",
+        attackerId: source.id,
+        defenderId: defender.id,
+        attackCardIds: [...pending.cardIds],
+        defenseCardIds: [],
+        attackElement: pending.element,
+        attackPower: 0,
+        defensePower: 0,
+        outcome: "miss",
+        finalDamage: 0,
+        summary: `${source.name} errou o efeito em ${defender.name}!`,
+        targetIds: [defender.id],
+        effectBadges: extractEffectBadges(state.log.slice(logStartIdx)),
+        ...(pending.guardianId
+          ? { guardianId: pending.guardianId, guardianMoveName: pending.guardianMoveName }
+          : {})
+      };
+      return { ok: true, bounced: false };
+    }
+
+    const actor = state.players.find((p) => p.id === pending.sourceId) ?? originSource;
+    const cardDef = pending.cardIds[0] ? registry.cardsById[pending.cardIds[0]] : undefined;
+    executeTriggers(state, pending.triggers, "on_play", actor, defender, 0, registry, rng);
+    state.lastResolution = {
+      id: state.nextUid++,
+      kind: pending.kind === "enemy_sundry" ? "sundry" : "miracle",
+      attackerId: actor.id,
+      defenderId: defender.id,
+      attackCardIds: [...pending.cardIds],
+      defenseCardIds: [],
+      attackElement: pending.element,
+      attackPower: 0,
+      defensePower: 0,
+      outcome: "effect",
+      finalDamage: 0,
+      summary: `${actor.name} aplicou ${cardDef?.name ?? "efeito"} em ${defender.name}!`,
+      targetIds: [defender.id],
+      effectBadges: extractEffectBadges(state.log.slice(logStartIdx)),
+      ...(pending.guardianId
+        ? { guardianId: pending.guardianId, guardianMoveName: pending.guardianMoveName }
+        : {})
+    };
+    return { ok: true, bounced: false };
+  }
+
+  // Normal attack / offensive miracle resolution
   const effectiveAccuracy = source.statuses.includes("fog")
     ? Math.max(25, pending.accuracy - 25)
     : pending.accuracy;
@@ -1007,7 +1209,7 @@ export function resolveDefenseInternal(
     );
     state.lastResolution = {
       id: state.nextUid++,
-      kind: pending.kind,
+      kind: resolutionKind,
       attackerId: source.id,
       defenderId: defender.id,
       attackCardIds: [...pending.cardIds],
@@ -1025,7 +1227,7 @@ export function resolveDefenseInternal(
         : {})
     };
     if (usedArmors.length > 0 && defender.alive) {
-      drawCard(state, defender, registry, rng);
+      drawCards(state, defender, usedArmors.length, registry, rng);
     }
     return { ok: true, bounced: false };
   }
@@ -1065,7 +1267,7 @@ export function resolveDefenseInternal(
     );
     state.lastResolution = {
       id: state.nextUid++,
-      kind: pending.kind,
+      kind: resolutionKind,
       attackerId: source.id,
       defenderId: defender.id,
       attackCardIds: [...pending.cardIds],
@@ -1111,7 +1313,7 @@ export function resolveDefenseInternal(
       );
       state.lastResolution = {
         id: state.nextUid++,
-        kind: pending.kind,
+        kind: resolutionKind,
         attackerId: source.id,
         defenderId: defender.id,
         attackCardIds: [...pending.cardIds],
@@ -1142,7 +1344,7 @@ export function resolveDefenseInternal(
       );
       state.lastResolution = {
         id: state.nextUid++,
-        kind: pending.kind,
+        kind: resolutionKind,
         attackerId: source.id,
         defenderId: defender.id,
         attackCardIds: [...pending.cardIds],
@@ -1182,7 +1384,7 @@ export function resolveDefenseInternal(
     });
     state.lastResolution = {
       id: state.nextUid++,
-      kind: pending.kind,
+      kind: resolutionKind,
       attackerId: source.id,
       defenderId: defender.id,
       attackCardIds: [...pending.cardIds],
@@ -1229,7 +1431,7 @@ export function resolveDefenseInternal(
     );
     state.lastResolution = {
       id: state.nextUid++,
-      kind: pending.kind,
+      kind: resolutionKind,
       attackerId: source.id,
       defenderId: defender.id,
       attackCardIds: [...pending.cardIds],
@@ -1279,7 +1481,7 @@ export function resolveDefenseInternal(
   }
 
   if (usedArmors.length > 0 && defender.alive) {
-    drawCard(state, defender, registry, rng);
+    drawCards(state, defender, usedArmors.length, registry, rng);
   }
 
   if (state.lastResolution) {

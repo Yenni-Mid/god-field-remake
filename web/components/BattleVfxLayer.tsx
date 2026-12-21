@@ -148,11 +148,9 @@ function ElementalImpactBurst({ element }: { element: Element }) {
 }
 
 export function BattleVfxLayer({
-  popup,
-  compactClash = false
+  popup
 }: {
   popup: ActiveVfxPopup | null;
-  compactClash?: boolean;
 }) {
   if (!popup) return null;
 
@@ -335,35 +333,10 @@ export function BattleVfxLayer({
         ? "pos-right"
         : "pos-center";
 
-  const isSuppressedDuringClash =
-    compactClash &&
-    (popup.kind === "safe" ||
-      popup.kind === "miss" ||
-      popup.kind === "damage" ||
-      popup.kind === "dark_ko" ||
-      popup.kind === "heal_hp" ||
-      popup.kind === "heal_mp" ||
-      popup.kind === "gain_yen" ||
-      popup.kind === "cleanse" ||
-      popup.kind === "curse");
-
   const showBurst =
     popup.kind === "damage" ||
     popup.kind === "dark_ko" ||
     popup.kind === "safe";
-
-  if (isSuppressedDuringClash) {
-    if (!showBurst) return null;
-    return (
-      <div
-        key={popup.id}
-        className="gf-vfx-layer compact-clash-burst"
-        aria-hidden="true"
-      >
-        <ElementalImpactBurst element={popup.element ?? "none"} />
-      </div>
-    );
-  }
 
   return (
     <div key={popup.id} className={`gf-vfx-layer ${posClass}`} aria-live="polite">

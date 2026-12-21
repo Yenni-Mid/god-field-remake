@@ -59,7 +59,7 @@ button:disabled {
 
 /* Scaling viewport shell */
 .gf-outer-shell {
-  width: 100vw;
+  width: 100%;
   height: 100vh;
   height: 100dvh;
   display: flex;
@@ -68,6 +68,7 @@ button:disabled {
   background: var(--gf-outer-bg);
   position: relative;
   overflow: hidden;
+  overflow: clip;
 }
 
 .gf-viewport {
@@ -6479,4 +6480,509 @@ button:disabled {
   max-width: calc(100% - 20px);
   width: 100%;
   padding: 16px 14px;
+}
+
+/* =========================================================
+   AUTHENTIC GOD FIELD GAMEPLAY & CONTROLS (PC + MOBILE)
+   Matches godfield.net staging zones, strips, Discard & inline trades
+   ========================================================= */
+
+/* Defense strip overrides (never cover card artwork!) */
+.gf-hand-strip.defense-special {
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 900;
+  letter-spacing: 0.01em;
+}
+.gf-hand-strip.defense-special.block {
+  background: #00aa00;
+}
+.gf-hand-strip.defense-special.reflect {
+  background: #1d64dd;
+}
+
+/* Field Confirm Zones (left: 15..325, right: 340..650) */
+.gf-stage-zone {
+  position: absolute;
+  top: 52px;
+  width: 310px;
+  min-height: 262px;
+  max-height: 268px;
+  border-radius: 12px;
+  padding: 6px 8px 6px 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  overflow-x: hidden;
+  overflow-y: auto;
+  z-index: 12;
+  transition: background 0.14s ease, box-shadow 0.14s ease;
+}
+.gf-stage-zone.left {
+  left: 15px;
+}
+.gf-stage-zone.right {
+  left: 340px;
+}
+.gf-stage-zone.confirmable {
+  cursor: pointer;
+}
+.gf-stage-zone.idle-ready:hover,
+.gf-stage-zone.idle-forgive:hover {
+  background: rgba(238, 255, 238, 0.28);
+  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.68);
+}
+.gf-stage-zone.has-cards.confirmable:hover {
+  background: rgba(255, 255, 185, 0.22);
+  box-shadow: inset 0 0 0 2px rgba(255, 255, 136, 0.85);
+}
+
+/* Staged card wrapper with corner unstage button */
+.gf-staged-card-wrap {
+  position: relative;
+  width: fit-content;
+}
+.gf-unstage-btn {
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 1.5px solid #ffffff;
+  background: rgba(51, 65, 85, 0.92);
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 900;
+  line-height: 1;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 3;
+}
+.gf-unstage-btn:hover {
+  background: #dc2626;
+}
+.gf-unstage-btn.static {
+  position: static;
+  flex-shrink: 0;
+}
+
+/* Inline Trade & Discard cards on battlefield */
+.gf-inline-trade-card {
+  width: 300px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: rgba(221, 255, 204, 0.96);
+  border: 3px solid var(--gf-card-frame);
+  color: #1f3d33;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  box-shadow: 0 4px 12px rgba(0, 60, 48, 0.16);
+}
+.gf-inline-trade-card strong {
+  font-size: 14px;
+  font-weight: 900;
+  color: var(--gf-bar);
+}
+.gf-inline-trade-card span {
+  font-size: 11.5px;
+  line-height: 1.25;
+}
+.gf-inline-trade-card.discard-hdr {
+  background: rgba(235, 238, 240, 0.96);
+  border-color: #6b7280;
+}
+.gf-inline-trade-card.discard-hdr strong {
+  color: #374151;
+}
+.gf-inline-more-chip {
+  font-size: 11.5px;
+  font-weight: 800;
+  color: #374151;
+  background: rgba(255, 255, 255, 0.9);
+  border: 1.5px solid #9ca3af;
+  border-radius: 999px;
+  padding: 2px 10px;
+  width: fit-content;
+}
+
+/* Inline Trocar (Exchange) adjuster directly on playfield */
+.gf-inline-exchange {
+  width: 300px;
+  padding: 9px 10px;
+  border-radius: 8px;
+  background: rgba(221, 255, 204, 0.97);
+  border: 3px solid var(--gf-bar);
+  box-shadow: 0 6px 18px rgba(0, 60, 48, 0.22);
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  cursor: default;
+}
+.gf-inline-exchange-hdr {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 14px;
+  font-weight: 900;
+  color: var(--gf-bar);
+  border-bottom: 1.5px solid rgba(0, 143, 111, 0.25);
+  padding-bottom: 4px;
+}
+.gf-ex-line {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.gf-ex-lbl {
+  width: 28px;
+  font-size: 13px;
+  font-weight: 900;
+  flex-shrink: 0;
+}
+.gf-ex-lbl.hp { color: #cc2222; }
+.gf-ex-lbl.mp { color: #3355cc; }
+.gf-ex-lbl.yen { color: #997700; }
+.gf-ex-step {
+  min-width: 32px;
+  height: 26px;
+  border-radius: 6px;
+  border: 1.5px solid var(--gf-bar);
+  background: #ffffff;
+  color: var(--gf-bar);
+  font-size: 12px;
+  font-weight: 800;
+  padding: 0 5px;
+}
+.gf-ex-step:hover {
+  background: #ffffaa;
+}
+.gf-ex-val {
+  flex: 1;
+  text-align: center;
+  font-size: 16px;
+  font-weight: 900;
+  color: #1f2937;
+  font-variant-numeric: tabular-nums;
+}
+.gf-ex-bar-wrap {
+  flex: 1;
+  height: 10px;
+  border-radius: 99px;
+  background: #d1e7d1;
+  border: 1px solid #9ca3af;
+  overflow: hidden;
+}
+.gf-ex-bar-fill {
+  height: 100%;
+  background: #eab308;
+}
+.gf-ex-note {
+  font-size: 10.5px;
+  font-weight: 700;
+  color: #365347;
+  text-align: center;
+}
+
+/* Official godfield.net Discard / Offer Tile (right above slot 9 of the hand) */
+.gf-discard-tile {
+  position: absolute;
+  left: 666px;
+  top: 340px;
+  width: 80px;
+  height: 80px;
+  border-radius: 4px;
+  background: #c4c4c4;
+  border: 4px solid #8c8c8c;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  padding: 4px;
+  z-index: 16;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.22);
+}
+.gf-discard-tile:hover {
+  background: #d6d6d6;
+  border-color: #666666;
+}
+.gf-discard-tile.active {
+  background: #fef9c3;
+  border-color: #ca8a04;
+  box-shadow: 0 0 0 2px #facc15;
+}
+.gf-discard-tile.apocalypse {
+  border-color: #991b1b;
+  background: #e5d5d5;
+}
+.gf-discard-icon {
+  width: 34px;
+  height: 36px;
+  border: 2px solid #555555;
+  background: #e8e8e8;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-evenly;
+  padding: 3px;
+}
+.gf-discard-icon span {
+  display: block;
+  height: 8px;
+  border: 1.5px solid #666666;
+  background: #d4d4d4;
+}
+.gf-discard-lbl {
+  font-size: 11px;
+  font-weight: 900;
+  color: #333333;
+  line-height: 1;
+}
+.gf-mobile-discard-btn {
+  display: none;
+}
+
+/* Action pill overrides: Right Forgive, Green Block/Reflect, Read-only ATK/DEF */
+.gf-power-pill.right {
+  left: 350px;
+}
+.gf-power-pill.right.forgive {
+  left: 350px;
+  background: #aa4444;
+  border: none;
+  color: #ffeedd;
+  font-size: 24px;
+}
+.gf-power-pill.right.forgive:hover:not(:disabled) {
+  background: #c14e4e;
+}
+.gf-power-pill.green-confirm {
+  background: #00aa00;
+  border-color: #006600;
+  color: #eeffee;
+  font-size: 19px;
+}
+.gf-power-pill.green-confirm:hover:not(:disabled) {
+  background: #00c400;
+}
+.gf-power-pill.read-only {
+  cursor: default;
+  pointer-events: none;
+}
+
+/* Trim guide strip slightly on desktop so it never touches the Discard tile at x=666 */
+.gf-guide-strip {
+  width: 634px;
+}
+
+/* Permanent Learned Miracles Tray (inside right panel on PC; horizontal row on Mobile) */
+.gf-performed-tray {
+  position: static;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex-shrink: 0;
+}
+.gf-performed-tray-lbl {
+  font-size: 10px;
+  font-weight: 900;
+  color: var(--gf-bar);
+  letter-spacing: 0.02em;
+  line-height: 1;
+}
+.gf-performed-tray-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 4px;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+.gf-performed-tile {
+  position: relative;
+  width: 46px;
+  height: 58px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  flex-shrink: 0;
+  cursor: default;
+}
+.gf-performed-tile.interactive {
+  cursor: pointer;
+}
+.gf-performed-tile.interactive:hover .gf-hand-art {
+  box-shadow: inset 0 0 0 2px #ffffaa;
+}
+.gf-performed-tile .gf-hand-art {
+  width: 46px;
+  height: 46px;
+}
+.gf-performed-tile .gf-hand-art img,
+.gf-performed-tile .gf-hand-art svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+}
+.gf-performed-tile .gf-hand-strip {
+  top: 44px;
+  width: 46px;
+  height: 14px;
+  font-size: 8.5px;
+  border-radius: 0 0 5px 5px;
+}
+.gf-performed-star {
+  top: 1px;
+  right: 1px;
+  width: 13px;
+  height: 13px;
+  font-size: 9px;
+}
+
+/* Hand grid visual cue during discard mode */
+.gf-hand-grid.is-discard {
+  box-shadow: inset 0 0 0 2px rgba(202, 138, 4, 0.55);
+  border-radius: 6px;
+}
+
+/* Mobile Portrait overrides for new gameplay controls */
+.gf-mobile-portrait .gf-discard-tile {
+  display: none;
+}
+.gf-mobile-portrait .gf-mobile-discard-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 38px;
+  padding: 0 9px;
+  border-radius: 10px;
+  border: 2px solid #6b7280;
+  background: #e5e7eb;
+  color: #374151;
+  font-size: 11.5px;
+  font-weight: 800;
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+.gf-mobile-portrait .gf-mobile-discard-btn.active {
+  background: #fef9c3;
+  border-color: #ca8a04;
+  color: #713f12;
+}
+.gf-mobile-portrait .gf-stage-zone {
+  top: 34px;
+  min-height: 120px;
+  max-height: calc(100% - 40px);
+  padding: 2px;
+  gap: 3px;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+.gf-mobile-portrait .gf-unstage-btn {
+  top: 2px;
+  right: 2px;
+  width: 20px;
+  height: 20px;
+  font-size: 10px;
+}
+.gf-mobile-portrait .gf-stage-zone.left {
+  left: 6px;
+  width: calc(50% - 8px);
+}
+.gf-mobile-portrait .gf-stage-zone.right {
+  left: auto;
+  right: 6px;
+  width: calc(50% - 8px);
+}
+.gf-mobile-portrait .gf-staged-card-wrap {
+  width: 100%;
+}
+.gf-mobile-portrait .gf-staged-card-wrap .gf-detail-title {
+  padding-right: 22px;
+}
+.gf-mobile-portrait .gf-inline-trade-card,
+.gf-mobile-portrait .gf-inline-exchange {
+  width: 100%;
+  padding: 6px 7px;
+  gap: 4px;
+}
+.gf-mobile-portrait .gf-inline-trade-card strong,
+.gf-mobile-portrait .gf-inline-exchange-hdr {
+  font-size: 11px;
+}
+.gf-mobile-portrait .gf-inline-trade-card span,
+.gf-mobile-portrait .gf-ex-note {
+  font-size: 9.5px;
+}
+.gf-mobile-portrait .gf-ex-lbl {
+  width: 20px;
+  font-size: 10px;
+}
+.gf-mobile-portrait .gf-ex-step {
+  min-width: 22px;
+  height: 22px;
+  font-size: 9.5px;
+  padding: 0 3px;
+}
+.gf-mobile-portrait .gf-ex-val {
+  font-size: 12px;
+}
+.gf-mobile-portrait .gf-power-pill.right.forgive,
+.gf-mobile-portrait .gf-power-pill.green-confirm {
+  left: auto;
+  font-size: 13.5px;
+}
+.gf-mobile-portrait .gf-guide-strip {
+  width: auto;
+}
+.gf-mobile-portrait .gf-inspector-slot {
+  height: 74px;
+  overflow: hidden;
+}
+.gf-mobile-portrait .gf-inspector-slot .gf-detail-card {
+  height: 74px;
+  min-height: 74px;
+  padding: 3px 6px 3px 4px;
+}
+.gf-mobile-portrait .gf-inspector-slot .gf-detail-desc {
+  font-size: 10px;
+  line-height: 1.15;
+}
+.gf-mobile-portrait .gf-performed-tray {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 6px;
+  padding: 2px;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+.gf-mobile-portrait .gf-performed-tray-lbl {
+  font-size: 9.5px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.gf-mobile-portrait .gf-performed-tile {
+  width: 40px;
+  height: 52px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.gf-mobile-portrait .gf-performed-tile .gf-hand-art {
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+}
+.gf-mobile-portrait .gf-performed-tile .gf-hand-strip {
+  position: static;
+  width: 40px;
+  height: 12px;
+  font-size: 7.5px;
+  flex-shrink: 0;
 }

@@ -101,15 +101,17 @@ export function FloatingOracleMessages({ messages }: { messages: ChatMessage[] }
 }
 
 export function OracleLogDrawer({ messages }: { messages: ChatMessage[] }) {
-  const bottomRef = useRef<HTMLDivElement | null>(null);
+  const scrollRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
-    bottomRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
+    if (scrollRef.current) {
+      scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
+    }
   }, [messages.length]);
 
   return (
     <aside className="gf-oracle-drawer" aria-label="Histórico do Oráculo">
-      <div className="gf-oracle-drawer-scroll">
+      <div className="gf-oracle-drawer-scroll" ref={scrollRef}>
         {messages.length === 0 ? (
           <div className="gf-oracle-empty">Nenhuma mensagem ainda.</div>
         ) : (
@@ -125,7 +127,6 @@ export function OracleLogDrawer({ messages }: { messages: ChatMessage[] }) {
             </div>
           ))
         )}
-        <div ref={bottomRef} />
       </div>
     </aside>
   );

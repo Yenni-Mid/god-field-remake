@@ -30,7 +30,7 @@ export type BotSpeed = "calm" | "normal" | "fast";
 
 export interface LastResolution {
   id: number;
-  kind: "attack" | "miracle" | "sell" | "sundry" | "trade" | "pray";
+  kind: "attack" | "miracle" | "sell" | "buy" | "sundry" | "trade" | "pray" | "discard";
   attackerId: string;
   defenderId?: string;
   attackCardIds: string[];
@@ -230,6 +230,7 @@ export interface PlayerState {
   statuses: TacticalStatus[];
   buffs: PlayerBuff[];
   guardianId: string | null;
+  learnedMiracles: string[];
   team: TeamId | null;
   isBoss?: boolean;
   bossPhase?: 1 | 2;
@@ -237,7 +238,7 @@ export interface PlayerState {
 }
 
 export interface PendingAction {
-  kind: "attack" | "miracle" | "sell";
+  kind: "attack" | "miracle" | "status_miracle" | "buy" | "sell" | "enemy_sundry";
   sourceId: string;
   originSourceId: string;
   cardIds: string[];
@@ -325,7 +326,13 @@ export interface GameState {
 
 export type GameAction =
   | { type: "play_attack"; playerId: string; cardUids: string[]; targetId?: string }
-  | { type: "play_miracle"; playerId: string; cardUid: string; targetId?: string }
+  | {
+      type: "play_miracle";
+      playerId: string;
+      cardUid?: string;
+      miracleCardId?: string;
+      targetId?: string;
+    }
   | { type: "play_sundry"; playerId: string; cardUid: string; targetId?: string }
   | { type: "play_trade_buy"; playerId: string; cardUid: string; targetId: string }
   | { type: "resolve_trade_buy"; playerId: string; accept: boolean }
@@ -344,6 +351,7 @@ export type GameAction =
       mp: number;
       yen: number;
     }
+  | { type: "discard_cards"; playerId: string; cardUids: string[] }
   | { type: "pray"; playerId: string }
   | {
       type: "defend";
@@ -372,6 +380,7 @@ export interface PublicPlayerView {
   statuses: TacticalStatus[];
   buffs: PlayerBuff[];
   guardianId: string | null;
+  learnedMiracles: string[];
   team: TeamId | null;
   isBoss?: boolean;
   bossPhase?: 1 | 2;
@@ -408,6 +417,7 @@ export interface PublicGameView {
 export type Rng = () => number;
 
 export const MAX_HAND_SIZE = 18;
+export const MAX_LEARNED_MIRACLES = 6;
 export const STARTING_HAND_SIZE = 9;
 export const STARTING_HP = 40;
 export const STARTING_MP = 10;

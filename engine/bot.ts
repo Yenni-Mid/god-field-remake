@@ -1,6 +1,12 @@
 import { areAllies, type CardRegistry, type GameAction, type GameState, type Rng } from "./types";
 import { defaultRng, pickRandom } from "./rng";
-import { canArmorBlockElement, isBounceAttack, isCrackedMirror, isReflectAll } from "./combat";
+import {
+  canArmorBlockElement,
+  isBlockMiracle,
+  isBounceAttack,
+  isCrackedMirror,
+  isReflectAll
+} from "./combat";
 
 export function chooseBotAction(
   state: GameState,
@@ -31,9 +37,14 @@ export function chooseBotAction(
       .map((inst) => ({ inst, def: registry.cardsById[inst.cardId] }))
       .filter((x) => x.def && x.def.type === "armor");
 
-    if (pending.kind === "sell") {
+    if (pending.kind === "sell" || pending.kind === "buy" || pending.kind === "enemy_sundry") {
       const superMirror = armors.find((x) => isReflectAll(x.def));
-      if (superMirror && (pending.price ?? 0) >= 8) {
+      const shouldReflect =
+        superMirror &&
+        (pending.kind === "buy" ||
+          (pending.kind === "sell" && (pending.price ?? 0) >= 8) ||
+          (pending.kind === "enemy_sundry" && rng() < 0.6));
+      if (shouldReflect && superMirror) {
         return {
           type: "defend",
           playerId: botId,
@@ -44,7 +55,37 @@ export function chooseBotAction(
       return { type: "defend", playerId: botId, cardUids: [] };
     }
 
-    // Use reflector on lethal / Dark / high power / Light attacks
+    if (pending.kind === "status_miracle") {
+      const blockMir = armors.find((x) => isBlockMiracle(x.def));
+      if (blockMir) {
+        return { type: "defend", playerId: botId, cardUids: [blockMir.inst.uid] };
+      }
+      const cracked = armors.find((x) => isCrackedMirror(x.def));
+      if (cracked) {
+        return {
+          type: "defend",
+          playerId: botId,
+          cardUids: [cracked.inst.uid],
+          redirectTargetId: pending.sourceId
+        };
+      }
+      const superMir = armors.find((x) => isReflectAll(x.def));
+      if (superMir && rng() < 0.7) {
+        return {
+          type: "defend",
+          playerId: botId,
+          cardUids: [superMir.inst.uid],
+          redirectTargetId: pending.sourceId
+        };
+      }
+      return { type: "defend", playerId: botId, cardUids: [] };
+    }
+
+    // Use Escudo do Céu (block_miracle) or reflector on lethal / Dark / high power / Light attacks
+    const blockMiracleArmor = pending.kind === "miracle" ? armors.find((x) => isBlockMiracle(x.def)) : undefined;
+    if (blockMiracleArmor) {
+      return { type: "defend", playerId: botId, cardUids: [blockMiracleArmor.inst.uid] };
+    }
     const superMirror = armors.find((x) => isReflectAll(x.def));
     const mirror = armors.find((x) => isBounceAttack(x.def));
     const crackedMirror = armors.find((x) => isCrackedMirror(x.def));
@@ -193,10 +234,30 @@ export function chooseBotAction(
           targetId: botId
         };
       }
+      const learnedHealId = bot.learnedMiracles.find((id) => {
+        const d = registry.cardsById[id];
+        return (
+          d?.type === "miracle" &&
+          bot.mp >= d.mpCost &&
+          d.triggers.some(
+            (t) =>
+              (bot.hp <= 16 && t.effect === "heal_hp") ||
+              (bot.disease !== null && t.effect === "cure_all")
+          )
+        );
+      });
+      if (learnedHealId) {
+        return {
+          type: "play_miracle",
+          playerId: botId,
+          miracleCardId: learnedHealId,
+          targetId: botId
+        };
+      }
     }
   }
 
-  // Play offensive miracle occasionally when affordable
+  // Play offensive/status miracle occasionally when affordable (hand or learned)
   if (!bot.statuses.includes("silence") && rng() < 0.35) {
     const miracle = bot.hand.find((inst) => {
       const d = registry.cardsById[inst.cardId];
@@ -210,44 +271,54 @@ export function chooseBotAction(
         targetId: target.id
       };
     }
+    if (bot.hand.length < 16) {
+      const learnedId = bot.learnedMiracles.find((id) => {
+        const d = registry.cardsById[id];
+        return d?.type === "miracle" && bot.mp >= d.mpCost && d.target !== "self";
+      });
+      if (learnedId) {
+        return {
+          type: "play_miracle",
+          playerId: botId,
+          miracleCardId: learnedId,
+          targetId: target.id
+        };
+      }
+    }
   }
 
-  // Play weapons (primary + up to 2 plus cards, respecting mpCost)
+  // Play weapons (primary + up to 2 plus cards, respecting mpCost; plus cannot be played alone)
   const weapons = bot.hand
     .map((inst) => ({ inst, def: registry.cardsById[inst.cardId] }))
     .filter((x) => x.def?.type === "weapon" && x.def.mpCost <= bot.mp);
+  const primaries = weapons
+    .filter((x) => !x.def.plus)
+    .sort((a, b) => b.def.power - a.def.power);
 
-  if (weapons.length > 0) {
-    const primaries = weapons
-      .filter((x) => !x.def.plus)
-      .sort((a, b) => b.def.power - a.def.power);
+  if (primaries.length > 0) {
     const plusCards = weapons
       .filter((x) => x.def.plus)
       .sort((a, b) => b.def.power - a.def.power);
 
     const selected: string[] = [];
     let mpRemaining = bot.mp;
-    if (primaries.length > 0) {
-      const chosenPrimary = primaries[0];
-      selected.push(chosenPrimary.inst.uid);
-      mpRemaining -= chosenPrimary.def.mpCost;
-      if (
-        bot.buffs.includes("adrenaline") &&
-        primaries.length >= 2 &&
-        primaries[1].def.mpCost <= mpRemaining
-      ) {
-        selected.push(primaries[1].inst.uid);
-        mpRemaining -= primaries[1].def.mpCost;
-      }
-      if (
-        chosenPrimary.def.target !== "all_enemies" &&
-        plusCards.length > 0 &&
-        plusCards[0].def.mpCost <= mpRemaining &&
-        rng() < 0.5
-      ) {
-        selected.push(plusCards[0].inst.uid);
-      }
-    } else {
+    const chosenPrimary = primaries[0];
+    selected.push(chosenPrimary.inst.uid);
+    mpRemaining -= chosenPrimary.def.mpCost;
+    if (
+      bot.buffs.includes("adrenaline") &&
+      primaries.length >= 2 &&
+      primaries[1].def.mpCost <= mpRemaining
+    ) {
+      selected.push(primaries[1].inst.uid);
+      mpRemaining -= primaries[1].def.mpCost;
+    }
+    if (
+      chosenPrimary.def.target !== "all_enemies" &&
+      plusCards.length > 0 &&
+      plusCards[0].def.mpCost <= mpRemaining &&
+      rng() < 0.5
+    ) {
       selected.push(plusCards[0].inst.uid);
     }
 

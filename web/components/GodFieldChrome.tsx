@@ -58,8 +58,15 @@ export function GodFieldChrome({
   useEffect(() => {
     const updateLayout = () => {
       const vv = window.visualViewport;
-      const vw = vv ? vv.width : window.innerWidth;
-      const vh = vv ? vv.height : window.innerHeight;
+      const docEl = document.documentElement;
+      const candidatesW = [window.innerWidth, docEl.clientWidth, vv?.width].filter(
+        (n): n is number => typeof n === "number" && n > 0
+      );
+      const candidatesH = [window.innerHeight, docEl.clientHeight, vv?.height].filter(
+        (n): n is number => typeof n === "number" && n > 0
+      );
+      const vw = candidatesW.length > 0 ? Math.min(...candidatesW) : window.innerWidth;
+      const vh = candidatesH.length > 0 ? Math.min(...candidatesH) : window.innerHeight;
       const isInputFocused =
         document.activeElement?.tagName === "INPUT" ||
         document.activeElement?.tagName === "TEXTAREA";
@@ -73,10 +80,14 @@ export function GodFieldChrome({
       }
     };
     updateLayout();
+    const resizeObserver =
+      typeof ResizeObserver !== "undefined" ? new ResizeObserver(updateLayout) : null;
+    resizeObserver?.observe(document.documentElement);
     window.addEventListener("resize", updateLayout);
     window.addEventListener("orientationchange", updateLayout);
     window.visualViewport?.addEventListener("resize", updateLayout);
     return () => {
+      resizeObserver?.disconnect();
       window.removeEventListener("resize", updateLayout);
       window.removeEventListener("orientationchange", updateLayout);
       window.visualViewport?.removeEventListener("resize", updateLayout);
