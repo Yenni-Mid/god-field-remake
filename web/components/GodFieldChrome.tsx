@@ -49,19 +49,38 @@ export function GodFieldChrome({
   children
 }: GodFieldChromeProps) {
   const [scale, setScale] = useState(1);
+  const [isPortraitMobile, setIsPortraitMobile] = useState(false);
   const [volume, setVolume] = useState(() => getSfxVolume());
   const [bgmVol, setBgmVol] = useState(() => getBgmVolume());
   const [isOracleLogOpen, setIsOracleLogOpen] = useState(false);
   const [nowMs, setNowMs] = useState(() => Date.now());
 
   useEffect(() => {
-    const updateScale = () => {
-      const s = Math.min(window.innerWidth / 1080, window.innerHeight / 720);
-      setScale(Math.max(0.45, Math.min(1.4, s)));
+    const updateLayout = () => {
+      const vv = window.visualViewport;
+      const vw = vv ? vv.width : window.innerWidth;
+      const vh = vv ? vv.height : window.innerHeight;
+      const isInputFocused =
+        document.activeElement?.tagName === "INPUT" ||
+        document.activeElement?.tagName === "TEXTAREA";
+      const orientationPortrait =
+        window.matchMedia?.("(orientation: portrait)").matches ?? vh > vw;
+      const portrait = vw <= 820 && (isInputFocused ? orientationPortrait : vh > vw);
+      setIsPortraitMobile(portrait);
+      if (!portrait) {
+        const s = Math.min(vw / 1080, vh / 720);
+        setScale(Math.max(0.25, Math.min(1.4, s)));
+      }
     };
-    updateScale();
-    window.addEventListener("resize", updateScale);
-    return () => window.removeEventListener("resize", updateScale);
+    updateLayout();
+    window.addEventListener("resize", updateLayout);
+    window.addEventListener("orientationchange", updateLayout);
+    window.visualViewport?.addEventListener("resize", updateLayout);
+    return () => {
+      window.removeEventListener("resize", updateLayout);
+      window.removeEventListener("orientationchange", updateLayout);
+      window.visualViewport?.removeEventListener("resize", updateLayout);
+    };
   }, []);
 
   useEffect(() => {
@@ -107,10 +126,10 @@ export function GodFieldChrome({
   const displayLabel = isBibleOpen ? "Bíblia" : modeLabel;
 
   return (
-    <div className="gf-outer-shell">
+    <div className={`gf-outer-shell ${isPortraitMobile ? "gf-mobile-portrait" : ""}`}>
       <div
         className="gf-viewport"
-        style={{ transform: `scale(${scale})`, transformOrigin: "center center" }}
+        style={isPortraitMobile ? undefined : { transform: `scale(${scale})`, transformOrigin: "center center" }}
       >
         {/* Top Bar (#008f6f, 30px) */}
         <header className="gf-topbar">

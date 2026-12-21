@@ -38,10 +38,14 @@ body,
   padding: 0;
   width: 100%;
   height: 100%;
+  height: 100dvh;
   background: var(--gf-outer-bg);
   color: var(--gf-ink);
   font-family: var(--gf-font);
   overflow: hidden;
+  overscroll-behavior: none;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
 }
 
 button {
@@ -57,6 +61,7 @@ button:disabled {
 .gf-outer-shell {
   width: 100vw;
   height: 100vh;
+  height: 100dvh;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -5079,4 +5084,1252 @@ button:disabled {
 
 .gf-victory-box.wide {
   animation: gfPopupBounce 0.28s ease-out;
+}
+
+/* ==================================================
+   MOBILE RESPONSIVE SUPPORT (DESKTOP-NEUTRAL HELPERS)
+   ================================================== */
+.gf-arena-zone,
+.gf-action-row {
+  display: contents;
+}
+
+.gf-cancel-btn.has-target-toggle {
+  left: 458px;
+}
+
+.gf-hand-tile.is-disabled {
+  cursor: not-allowed;
+}
+
+.gf-mobile-inspect-close {
+  display: none;
+}
+
+/* ==================================================
+   DEDICATED PORTRAIT MOBILE LAYOUT (<= 820px, portrait)
+   ================================================== */
+.gf-outer-shell.gf-mobile-portrait {
+  align-items: stretch;
+  justify-content: stretch;
+  padding: 0;
+}
+
+.gf-mobile-portrait .gf-viewport {
+  width: 100%;
+  height: 100%;
+  box-shadow: none;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* Chrome Bars (Top & Bottom) */
+.gf-mobile-portrait .gf-topbar {
+  position: relative;
+  top: auto;
+  left: auto;
+  width: 100%;
+  height: calc(42px + env(safe-area-inset-top));
+  padding: env(safe-area-inset-top) 8px 0;
+  gap: 6px;
+  justify-content: space-between;
+  flex-shrink: 0;
+  z-index: 40;
+}
+
+.gf-mobile-portrait .gf-back-btn {
+  position: static;
+  width: 38px;
+  height: 30px;
+  flex-shrink: 0;
+}
+
+.gf-mobile-portrait .gf-mode-label {
+  position: static;
+  font-size: 13.5px;
+  line-height: 1.1;
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.gf-mobile-portrait .gf-turn-pill {
+  position: static;
+  transform: none;
+  min-width: 0;
+  height: 26px;
+  padding: 0 8px;
+  font-size: 12.5px;
+  flex-shrink: 0;
+  gap: 3px;
+}
+
+.gf-mobile-portrait .gf-apoc-tag {
+  font-size: 8.5px;
+  padding: 1px 4px;
+}
+
+.gf-mobile-portrait .gf-timer-tag {
+  font-size: 11px;
+}
+
+.gf-mobile-portrait .gf-bible-btn {
+  position: static;
+  width: auto;
+  height: 30px;
+  padding: 0 10px;
+  font-size: 13px;
+  gap: 5px;
+  flex-shrink: 0;
+}
+
+.gf-mobile-portrait .gf-bottombar {
+  position: relative;
+  bottom: auto;
+  left: auto;
+  width: 100%;
+  height: calc(46px + env(safe-area-inset-bottom));
+  padding: 0 8px env(safe-area-inset-bottom);
+  gap: 8px;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  z-index: 40;
+}
+
+.gf-mobile-portrait .gf-bottom-name {
+  display: none;
+}
+
+.gf-mobile-portrait .gf-bottom-center-btn {
+  position: static;
+  transform: none;
+  min-width: 120px;
+  height: 32px;
+  padding: 0 14px;
+  font-size: 14px;
+}
+
+.gf-mobile-portrait .gf-oracle-bar {
+  position: static;
+  height: 34px;
+  flex: 1;
+  min-width: 0;
+  gap: 5px;
+}
+
+.gf-mobile-portrait .gf-oracle-input {
+  flex: 1;
+  min-width: 0;
+  width: auto;
+  height: 32px;
+  font-size: 16px;
+  padding: 2px 8px;
+}
+
+.gf-mobile-portrait .gf-oracle-btn {
+  min-width: 0;
+  height: 32px;
+  padding: 0 9px;
+  font-size: 12px;
+  gap: 3px;
+  flex-shrink: 0;
+}
+
+.gf-mobile-portrait .gf-oracle-btn span {
+  display: none;
+}
+
+.gf-mobile-portrait .gf-audio-controls {
+  position: static;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.gf-mobile-portrait .gf-audio-controls .gf-volume-bars {
+  display: none;
+}
+
+.gf-mobile-portrait .gf-volume-icon-btn {
+  width: 30px;
+  height: 30px;
+  justify-content: center;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.14);
+}
+
+/* Title & Lobby Screens */
+.gf-mobile-portrait .gf-title-bg,
+.gf-mobile-portrait .gf-lobby-bg {
+  position: relative;
+  top: auto;
+  left: auto;
+  width: 100%;
+  flex: 1;
+  min-height: 0;
+  height: auto;
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  padding: 18px 14px 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+}
+
+.gf-mobile-portrait .gf-lobby-bg {
+  justify-content: flex-start;
+  padding: 10px 10px 28px;
+}
+
+.gf-mobile-portrait .gf-logo-wrap {
+  position: static;
+  width: 100%;
+  display: flex;
+  justify-content: center;
+}
+
+.gf-mobile-portrait .gf-logo-wrap svg {
+  width: 92%;
+  max-width: 340px;
+  height: auto;
+}
+
+.gf-mobile-portrait .gf-title-bg form {
+  width: 100%;
+  max-width: 340px;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 14px;
+}
+
+.gf-mobile-portrait .gf-prophet-form {
+  position: static;
+  width: 100%;
+}
+
+.gf-mobile-portrait .gf-prophet-label {
+  font-size: 16px;
+}
+
+.gf-mobile-portrait .gf-prophet-input {
+  width: 100% !important;
+  height: 44px !important;
+  font-size: 16px !important;
+}
+
+.gf-mobile-portrait .gf-genesis-btn {
+  position: static;
+  width: 100%;
+  height: 68px;
+  font-size: 36px;
+  border-radius: 16px;
+}
+
+.gf-mobile-portrait .gf-modes-stack {
+  position: static;
+  width: 100%;
+  max-width: 380px;
+  gap: 14px;
+  margin: auto 0;
+}
+
+.gf-mobile-portrait .gf-mode-card {
+  width: 100%;
+  height: 132px;
+  border-radius: 20px;
+}
+
+.gf-mobile-portrait .gf-mode-card-title {
+  font-size: 30px;
+  padding-top: 14px;
+}
+
+.gf-mobile-portrait .gf-mode-card-band {
+  height: 36px;
+  font-size: 17px;
+  justify-content: center;
+  padding: 0 12px;
+}
+
+.gf-mobile-portrait .gf-mode-card-sub {
+  font-size: 15px;
+  padding-bottom: 10px;
+}
+
+.gf-mobile-portrait .gf-setup-box,
+.gf-mobile-portrait .gf-setup-panel {
+  position: static;
+  width: 100%;
+  max-width: 480px;
+  padding: 12px 10px 14px;
+  border-radius: 18px;
+  gap: 8px;
+}
+
+.gf-mobile-portrait .gf-setup-box.wide {
+  max-height: none;
+  width: 100%;
+}
+
+.gf-mobile-portrait .gf-setup-title {
+  font-size: 24px;
+}
+
+.gf-mobile-portrait .gf-panel-header {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+  padding-bottom: 8px;
+}
+
+.gf-mobile-portrait .gf-panel-title-wrap {
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+
+.gf-mobile-portrait .gf-panel-title {
+  font-size: 21px;
+}
+
+.gf-mobile-portrait .gf-panel-header-actions {
+  flex-wrap: wrap;
+  width: 100%;
+}
+
+.gf-mobile-portrait .gf-panel-header-actions .gf-btn {
+  flex: 1;
+  min-width: 120px;
+  font-size: 13px;
+  padding: 7px 10px;
+}
+
+.gf-mobile-portrait .gf-summary-pill {
+  white-space: normal;
+  text-align: center;
+  font-size: 11.5px;
+  padding: 4px 10px;
+}
+
+.gf-mobile-portrait .gf-mode-tabs {
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+
+.gf-mobile-portrait .gf-mode-tab-card {
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 9px 5px;
+  gap: 4px;
+  border-radius: 12px;
+  border-width: 2px;
+}
+
+.gf-mobile-portrait .gf-mode-tab-icon {
+  font-size: 20px;
+}
+
+.gf-mobile-portrait .gf-mode-tab-text strong {
+  font-size: 12px;
+  line-height: 1.1;
+}
+
+.gf-mobile-portrait .gf-mode-tab-text small {
+  display: none;
+}
+
+.gf-mobile-portrait .gf-setup-cols,
+.gf-mobile-portrait .gf-lobby-cols {
+  grid-template-columns: 1fr;
+  gap: 10px;
+}
+
+.gf-mobile-portrait .gf-setup-card {
+  padding: 10px 10px;
+  gap: 8px;
+}
+
+.gf-mobile-portrait .gf-opt-row {
+  grid-template-columns: 1fr;
+  gap: 3px;
+}
+
+.gf-mobile-portrait .gf-opt-lbl {
+  text-align: left;
+}
+
+.gf-mobile-portrait .gf-seg-group {
+  flex-wrap: wrap;
+}
+
+.gf-mobile-portrait .gf-seg-btn {
+  min-height: 34px;
+  font-size: 12px;
+  padding: 4px 8px;
+}
+
+.gf-mobile-portrait .gf-start-gold-btn,
+.gf-mobile-portrait .gf-start-gold-btn.sm {
+  width: 100%;
+  min-height: 44px;
+  font-size: 18px;
+}
+
+.gf-mobile-portrait .gf-lobby-member-list {
+  max-height: 200px;
+}
+
+/* Active Battle Playfield */
+.gf-mobile-portrait .gf-playfield {
+  position: relative;
+  top: auto;
+  left: auto;
+  width: 100%;
+  flex: 1;
+  min-height: 0;
+  height: auto;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* 1. Players Grid at Top */
+.gf-mobile-portrait .gf-players-col {
+  order: 1;
+  position: static;
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 5px;
+  padding: 6px 6px 4px;
+  align-items: start;
+  flex-shrink: 0;
+  z-index: 12;
+}
+
+.gf-mobile-portrait .gf-player-slot {
+  width: 100%;
+  align-items: stretch;
+  gap: 2px;
+}
+
+.gf-mobile-portrait .gf-player-pill {
+  width: 100%;
+  min-height: 34px;
+  padding: 3px 6px;
+  border-radius: 10px;
+  border: 1.5px solid var(--gf-pill-border);
+  gap: 4px;
+  flex-wrap: wrap;
+}
+
+.gf-mobile-portrait .gf-status-dot {
+  width: 8px;
+  height: 8px;
+  flex-shrink: 0;
+}
+
+.gf-mobile-portrait .gf-pill-name {
+  font-size: 12.5px;
+  flex: 1 1 55%;
+}
+
+.gf-mobile-portrait .gf-pill-stats {
+  width: 100%;
+  justify-content: space-between;
+  gap: 4px;
+  padding-left: 12px;
+}
+
+.gf-mobile-portrait .gf-stat-lbl {
+  font-size: 9px;
+}
+
+.gf-mobile-portrait .gf-stat-val {
+  font-size: 12.5px;
+}
+
+.gf-mobile-portrait .gf-pill-tags {
+  padding-right: 0;
+  justify-content: flex-start;
+  gap: 2px;
+}
+
+.gf-mobile-portrait .gf-mini-tag {
+  font-size: 9px;
+  padding: 0 4px;
+}
+
+.gf-mobile-portrait .gf-guardian-mini-avatar {
+  width: 13px;
+  height: 13px;
+}
+
+.gf-mobile-portrait .gf-boss-hp-bar {
+  width: 100%;
+  height: 6px;
+}
+
+.gf-mobile-portrait .gf-pill-deltas {
+  right: 4px;
+  left: auto;
+  top: -10px;
+  flex-direction: row;
+  gap: 3px;
+}
+
+.gf-mobile-portrait .gf-pill-delta {
+  font-size: 10px;
+  padding: 1px 5px;
+}
+
+/* 2. Arena Zone (Staged Cards / 2-Beat Clash / VFX / Victory Box) */
+.gf-mobile-portrait .gf-arena-zone {
+  order: 2;
+  display: block;
+  position: relative;
+  flex: 1 1 0;
+  min-height: 146px;
+  width: 100%;
+  overflow: hidden;
+  border-top: 1px solid rgba(0, 143, 111, 0.16);
+}
+
+.gf-mobile-portrait .gf-actor-bar {
+  position: absolute;
+  left: 6px;
+  right: 6px;
+  top: 5px;
+  gap: 5px;
+  justify-content: center;
+  flex-wrap: nowrap;
+}
+
+.gf-mobile-portrait .gf-actor-pill {
+  min-width: 0;
+  height: 24px;
+  font-size: 11.5px;
+  padding: 0 9px 0 6px;
+  gap: 5px;
+  max-width: 44%;
+  flex: 0 1 auto;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.gf-mobile-portrait .gf-phase-toast {
+  top: 34px;
+  right: 50%;
+  left: auto;
+  transform: translateX(50%);
+  font-size: 13px;
+  padding: 4px 12px;
+  white-space: nowrap;
+}
+
+.gf-mobile-portrait .gf-field-left,
+.gf-mobile-portrait .gf-field-left.has-el-aura,
+.gf-mobile-portrait .gf-field-left.gf-clash-left {
+  left: 6px;
+  top: 34px;
+  width: calc(50% - 9px);
+  max-height: calc(100% - 72px);
+  overflow-y: auto;
+  gap: 3px;
+}
+
+.gf-mobile-portrait .gf-field-right,
+.gf-mobile-portrait .gf-field-right.gf-clash-right {
+  left: auto;
+  right: 6px;
+  top: 34px;
+  width: calc(50% - 9px);
+  max-height: calc(100% - 72px);
+  overflow-y: auto;
+  gap: 3px;
+}
+
+.gf-mobile-portrait .gf-el-attack-banner,
+.gf-mobile-portrait .gf-clash-hdr,
+.gf-mobile-portrait .gf-no-def-card,
+.gf-mobile-portrait .gf-effect-impact-card {
+  width: 100%;
+  font-size: 10px;
+  padding: 2px 6px;
+}
+
+.gf-mobile-portrait .gf-no-def-card,
+.gf-mobile-portrait .gf-effect-impact-card {
+  min-height: 54px;
+}
+
+.gf-mobile-portrait .gf-no-def-card strong,
+.gf-mobile-portrait .gf-effect-impact-title {
+  font-size: 11.5px;
+}
+
+.gf-mobile-portrait .gf-no-def-card span,
+.gf-mobile-portrait .gf-effect-impact-sub {
+  font-size: 9.5px;
+}
+
+.gf-mobile-portrait .gf-effect-cast-arrow {
+  left: auto;
+  right: 6px;
+  top: 34px;
+  width: calc(50% - 9px);
+  min-height: 58px;
+  padding: 6px 8px;
+  font-size: 11.5px;
+  gap: 5px;
+}
+
+.gf-mobile-portrait .gf-effect-arrow-glyph {
+  font-size: 18px;
+}
+
+.gf-mobile-portrait .gf-arena-zone .gf-detail-card {
+  width: 100%;
+  min-height: 56px;
+  padding: 3px;
+  gap: 4px;
+}
+
+.gf-mobile-portrait .gf-arena-zone .gf-detail-art,
+.gf-mobile-portrait .gf-arena-zone .gf-detail-art svg {
+  width: 44px;
+  height: 44px;
+}
+
+.gf-mobile-portrait .gf-arena-zone .gf-detail-title {
+  min-height: 18px;
+  font-size: 10.5px;
+  padding: 1px 4px;
+}
+
+.gf-mobile-portrait .gf-arena-zone .gf-detail-body {
+  min-height: 30px;
+  padding: 2px 4px;
+}
+
+.gf-mobile-portrait .gf-arena-zone .gf-detail-stat-row {
+  font-size: 10.5px;
+}
+
+.gf-mobile-portrait .gf-arena-zone .gf-detail-desc {
+  font-size: 9px;
+  line-height: 1.15;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.gf-mobile-portrait .gf-arena-zone .gf-price-circle {
+  width: 26px;
+  height: 26px;
+  font-size: 9.5px;
+}
+
+.gf-mobile-portrait .gf-arena-zone .gf-mp-cost-box {
+  padding: 2px 3px;
+  font-size: 8.5px;
+  min-width: 30px;
+}
+
+.gf-mobile-portrait .gf-arena-zone .gf-mp-cost-box strong {
+  font-size: 10px;
+}
+
+.gf-mobile-portrait .gf-redirect-row {
+  left: 6px;
+  right: 6px;
+  top: auto;
+  bottom: 4px;
+  flex-wrap: wrap;
+  justify-content: center;
+  font-size: 11px;
+  padding: 3px 6px;
+}
+
+.gf-mobile-portrait .gf-pray-replay-pill {
+  left: 50%;
+  top: 48%;
+  transform: translate(-50%, -50%);
+  max-width: calc(100% - 16px);
+  font-size: 12.5px;
+  padding: 6px 12px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.gf-mobile-portrait .gf-clash-verdict {
+  left: 6px;
+  right: 6px;
+  top: auto;
+  bottom: 4px;
+  width: auto;
+  min-height: 28px;
+  padding: 2px 8px;
+  gap: 6px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.gf-mobile-portrait .gf-verdict-pill {
+  font-size: 11px;
+  padding: 2px 7px;
+}
+
+.gf-mobile-portrait .gf-verdict-math {
+  font-size: 11px;
+}
+
+.gf-mobile-portrait .gf-effect-badge {
+  font-size: 10px;
+  padding: 1px 6px;
+}
+
+.gf-mobile-portrait .gf-vfx-layer,
+.gf-mobile-portrait .gf-vfx-layer.compact-clash-burst {
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.gf-mobile-portrait .gf-result-banner {
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  min-width: 160px;
+  max-width: calc(100% - 20px);
+  font-size: 24px;
+  padding: 10px 14px;
+}
+
+.gf-mobile-portrait .gf-victory-box,
+.gf-mobile-portrait .gf-victory-box.wide {
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  top: 6px;
+  bottom: 6px;
+  width: auto;
+  max-height: calc(100% - 12px);
+  overflow-y: auto;
+  padding: 14px 10px;
+  border-radius: 16px;
+}
+
+.gf-mobile-portrait .gf-victory-box h2 {
+  font-size: 22px;
+}
+
+.gf-mobile-portrait .gf-stats-table-wrap {
+  overflow-x: auto;
+}
+
+.gf-mobile-portrait .gf-stats-table {
+  font-size: 11.5px;
+}
+
+/* 3. Contextual Guide Strip */
+.gf-mobile-portrait .gf-guide-strip {
+  order: 3;
+  position: static;
+  width: auto;
+  height: auto;
+  min-height: 26px;
+  margin: 4px 6px;
+  padding: 3px 8px;
+  border-radius: 10px;
+  flex-shrink: 0;
+}
+
+.gf-mobile-portrait .gf-guide-text {
+  font-size: 11px;
+  white-space: normal;
+  line-height: 1.25;
+}
+
+/* 4. Action Row (Touch buttons + Chronicle trigger) */
+.gf-mobile-portrait .gf-action-row {
+  order: 4;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 0 6px 5px;
+  width: 100%;
+  flex-wrap: wrap;
+  flex-shrink: 0;
+  z-index: 15;
+}
+
+.gf-mobile-portrait .gf-pray-btn,
+.gf-mobile-portrait .gf-power-pill,
+.gf-mobile-portrait .gf-power-pill.right,
+.gf-mobile-portrait .gf-cancel-btn,
+.gf-mobile-portrait .gf-cancel-btn.has-target-toggle,
+.gf-mobile-portrait .gf-target-toggle-btn {
+  position: static;
+  left: auto;
+  top: auto;
+  width: auto;
+  height: 38px;
+  margin: 0;
+  font-size: 14px;
+  border-radius: 10px;
+}
+
+.gf-mobile-portrait .gf-pray-btn,
+.gf-mobile-portrait .gf-power-pill,
+.gf-mobile-portrait .gf-power-pill.right {
+  flex: 1 1 110px;
+  min-width: 0;
+  padding: 0 8px;
+}
+
+.gf-mobile-portrait .gf-cancel-btn,
+.gf-mobile-portrait .gf-target-toggle-btn {
+  flex: 0 1 auto;
+  padding: 0 10px;
+  font-size: 12px;
+}
+
+.gf-mobile-portrait .gf-power-pill.use-label,
+.gf-mobile-portrait .gf-power-pill.disabled-hint {
+  font-size: 12px;
+}
+
+.gf-mobile-portrait .gf-history-btn {
+  position: static;
+  width: 40px;
+  height: 38px;
+  padding: 0;
+  font-size: 18px;
+  border-radius: 10px;
+  flex-shrink: 0;
+  margin-left: auto;
+}
+
+.gf-mobile-portrait .gf-history-btn span:last-child {
+  display: none;
+}
+
+/* 5. Compact Card Inspector (mini log hidden, open via ☼ button) */
+.gf-mobile-portrait .gf-right-bottom-panel {
+  order: 5;
+  position: static;
+  width: 100%;
+  height: auto;
+  padding: 0 6px 4px;
+  flex-shrink: 0;
+}
+
+.gf-mobile-portrait .gf-mini-log {
+  display: none;
+}
+
+.gf-mobile-portrait .gf-inspector-slot {
+  position: relative;
+}
+
+.gf-mobile-portrait .gf-inspector-slot .gf-detail-card {
+  width: 100%;
+  min-height: 64px;
+  padding: 4px 28px 4px 4px;
+  gap: 6px;
+}
+
+.gf-mobile-portrait .gf-inspector-slot .gf-detail-art,
+.gf-mobile-portrait .gf-inspector-slot .gf-detail-art svg {
+  width: 54px;
+  height: 54px;
+}
+
+.gf-mobile-portrait .gf-inspector-slot .gf-detail-title {
+  min-height: 20px;
+  font-size: 13px;
+}
+
+.gf-mobile-portrait .gf-inspector-slot .gf-detail-body {
+  min-height: 36px;
+  padding: 3px 5px;
+}
+
+.gf-mobile-portrait .gf-inspector-slot .gf-detail-desc {
+  font-size: 11px;
+  line-height: 1.22;
+}
+
+.gf-mobile-portrait .gf-mobile-inspect-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 1px solid rgba(0, 143, 111, 0.45);
+  background: rgba(255, 255, 255, 0.92);
+  color: var(--gf-bar);
+  font-size: 12px;
+  font-weight: 900;
+  padding: 0;
+  z-index: 3;
+}
+
+/* 6. Hand Grid (5-column touch scroll) */
+.gf-mobile-portrait .gf-hand-divider,
+.gf-mobile-portrait .gf-empty-slot,
+.gf-mobile-portrait .gf-performed-tray {
+  display: none;
+}
+
+.gf-mobile-portrait .gf-hand-grid {
+  order: 6;
+  position: static;
+  width: 100%;
+  height: auto;
+  max-height: 224px;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-auto-rows: auto;
+  gap: 6px;
+  padding: 6px 8px 8px;
+  background: rgba(0, 143, 111, 0.14);
+  border-top: 3px solid var(--gf-bar);
+  flex-shrink: 0;
+}
+
+.gf-mobile-portrait .gf-hand-tile {
+  width: 100%;
+  height: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  border-radius: 6px;
+  overflow: hidden;
+  box-shadow: 0 2px 5px rgba(0, 50, 40, 0.18);
+}
+
+.gf-mobile-portrait .gf-hand-art {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1 / 1;
+}
+
+.gf-mobile-portrait .gf-hand-art img,
+.gf-mobile-portrait .gf-hand-art svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+}
+
+.gf-mobile-portrait .gf-hand-strip {
+  position: static;
+  width: 100%;
+  height: 16px;
+  font-size: 9.5px;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.gf-mobile-portrait .gf-block-hint {
+  font-size: 9.5px;
+  padding: 1px 4px;
+}
+
+/* Spectator & Eliminated Banners */
+.gf-mobile-portrait .gf-spectator-bar,
+.gf-mobile-portrait .gf-eliminated-bar {
+  order: 6;
+  position: static;
+  width: calc(100% - 16px);
+  margin: 4px 8px 8px;
+  padding: 12px 14px;
+  font-size: 14px;
+  text-align: center;
+  border-width: 3px;
+}
+
+.gf-mobile-portrait .gf-spectator-bar small,
+.gf-mobile-portrait .gf-eliminated-bar small {
+  font-size: 11.5px;
+}
+
+/* Bible Overlay */
+.gf-mobile-portrait .gf-bible-overlay {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(42px + env(safe-area-inset-top));
+  bottom: calc(46px + env(safe-area-inset-bottom));
+  width: 100%;
+  height: auto;
+  border-left: 4px solid #008f6f;
+  border-right: 4px solid #008f6f;
+  display: flex;
+  flex-direction: column;
+}
+
+.gf-mobile-portrait .gf-bible-sidebar {
+  position: static;
+  width: 100%;
+  flex-direction: row;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  gap: 5px;
+  padding: 6px 8px;
+  border-bottom: 2px solid #008f6f;
+  flex-shrink: 0;
+}
+
+.gf-mobile-portrait .gf-bible-nav-btn,
+.gf-mobile-portrait .gf-bible-nav-btn.large {
+  width: auto;
+  height: 36px;
+  font-size: 13px;
+  padding: 0 12px;
+  margin: 0;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.gf-mobile-portrait .gf-bible-nav-btn.group-gap {
+  margin-top: 0;
+}
+
+.gf-mobile-portrait .gf-bible-content {
+  position: static;
+  width: 100%;
+  height: auto;
+  flex: 1;
+  min-height: 0;
+  padding: 8px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+}
+
+.gf-mobile-portrait .gf-bible-inspector {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+  min-height: 0;
+  margin-bottom: 8px;
+}
+
+.gf-mobile-portrait .gf-bible-inspector .gf-detail-card {
+  width: 100%;
+  max-width: none;
+  min-width: 0;
+}
+
+.gf-mobile-portrait .gf-bible-rate-bar {
+  width: 100%;
+  font-size: 12px;
+}
+
+.gf-mobile-portrait .gf-bible-filters {
+  width: 100%;
+}
+
+.gf-mobile-portrait .gf-bible-search {
+  min-width: 120px;
+  font-size: 15px;
+  height: 32px;
+}
+
+.gf-mobile-portrait .gf-bible-icon-grid {
+  width: 100%;
+  flex: none;
+  overflow: visible;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-auto-rows: 64px;
+  gap: 5px;
+  padding-bottom: 16px;
+}
+
+.gf-mobile-portrait .gf-bible-icon-btn {
+  width: 100%;
+  height: 64px;
+  overflow: hidden;
+  display: block;
+}
+
+.gf-mobile-portrait .gf-bible-icon-btn img,
+.gf-mobile-portrait .gf-bible-icon-btn svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+}
+
+.gf-mobile-portrait .gf-devils-row {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-auto-rows: 64px;
+  gap: 5px;
+  width: 100%;
+}
+
+.gf-mobile-portrait .gf-devils-row .gf-bible-icon-btn {
+  height: 64px;
+}
+
+.gf-mobile-portrait .gf-guardians-split {
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.gf-mobile-portrait .gf-guardian-grid {
+  width: 100%;
+  max-height: none;
+  overflow: visible;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-auto-rows: 78px;
+  gap: 6px;
+  padding: 2px 0 8px;
+}
+
+.gf-mobile-portrait .gf-guardian-tile {
+  width: 100%;
+  height: 78px;
+  overflow: hidden;
+  display: block;
+}
+
+.gf-mobile-portrait .gf-guardian-tile img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+}
+
+.gf-mobile-portrait .gf-guardian-showcase {
+  width: 100%;
+}
+
+.gf-mobile-portrait .gf-guardian-portrait-frame {
+  width: 180px;
+  height: 180px;
+}
+
+.gf-mobile-portrait .gf-phenomena-grid {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-auto-rows: 78px;
+  gap: 6px;
+  max-height: none;
+  overflow: visible;
+  width: 100%;
+}
+
+.gf-mobile-portrait .gf-phenomenon-tile {
+  width: 100%;
+  height: 78px;
+  overflow: hidden;
+  display: block;
+}
+
+.gf-mobile-portrait .gf-bible-rule-table,
+.gf-mobile-portrait .gf-bible-rule-solo {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.gf-mobile-portrait .gf-curses-table {
+  width: 100%;
+  overflow-x: auto;
+}
+
+/* Oracle Drawer, Floating Chats & Modals */
+.gf-mobile-portrait .gf-oracle-drawer {
+  left: 0;
+  right: 0;
+  top: calc(42px + env(safe-area-inset-top));
+  bottom: calc(46px + env(safe-area-inset-bottom));
+  width: 100%;
+  height: auto;
+  border-left: 4px solid #008f6f;
+  border-right: 4px solid #008f6f;
+}
+
+.gf-mobile-portrait .gf-oracle-drawer-row {
+  font-size: 15px;
+  line-height: 1.35;
+}
+
+.gf-mobile-portrait .gf-floating-chats {
+  left: 8px;
+  right: 8px;
+  width: auto;
+  top: calc(42px + env(safe-area-inset-top));
+  bottom: calc(46px + env(safe-area-inset-bottom));
+  height: auto;
+}
+
+.gf-mobile-portrait .gf-floating-chat-item {
+  font-size: 20px;
+  line-height: 26px;
+  white-space: normal;
+}
+
+.gf-mobile-portrait .gf-modal-card {
+  width: calc(100% - 20px);
+  max-width: 440px;
+  max-height: 85%;
+  overflow-y: auto;
+  padding: 16px 14px;
+}
+
+/* Endgame Cinematics (Death & Winner Finale) */
+.gf-mobile-portrait .gf-death-stage,
+.gf-mobile-portrait .gf-winner-stage {
+  padding: 14px;
+}
+
+.gf-mobile-portrait .gf-death-emblem svg {
+  width: 160px;
+  height: auto;
+}
+
+.gf-mobile-portrait .gf-death-title {
+  font-size: clamp(32px, 10vw, 52px);
+}
+
+.gf-mobile-portrait .gf-winner-title {
+  font-size: clamp(26px, 8vw, 44px);
+}
+
+.gf-mobile-portrait .gf-winner-name {
+  font-size: clamp(22px, 7vw, 38px);
+}
+
+.gf-mobile-portrait .gf-winner-trophy svg {
+  width: 140px;
+  height: auto;
+}
+
+.gf-mobile-portrait .gf-winner-card {
+  min-width: 0;
+  max-width: calc(100% - 20px);
+  width: 100%;
+  padding: 16px 14px;
 }

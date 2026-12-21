@@ -71,9 +71,14 @@ export function HandCardTile({
   return (
     <button
       type="button"
-      className={`gf-hand-tile ${animState === "gift-enter" ? "gf-card-gift-enter" : ""}`}
-      disabled={disabled || !onClick}
-      onClick={onClick}
+      className={`gf-hand-tile ${disabled ? "is-disabled" : ""} ${
+        animState === "gift-enter" ? "gf-card-gift-enter" : ""
+      }`}
+      aria-disabled={disabled || !onClick}
+      onClick={() => {
+        onHover?.(card);
+        if (!disabled) onClick?.();
+      }}
       onMouseEnter={() => onHover?.(card)}
       onMouseLeave={() => onHover?.(null)}
       onFocus={() => onHover?.(card)}

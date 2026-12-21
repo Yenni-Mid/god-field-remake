@@ -1192,7 +1192,8 @@ export function GameBoard({
         key={shakeTick > 0 ? `shake_${shakeTick}` : "playfield"}
         className={`gf-playfield ${amFogged ? "foggy" : ""} ${shakeTick > 0 ? "gf-shake" : ""}`}
       >
-        {/* Subtle elemental ambient vignette during active elemental attacks */}
+        <div className="gf-arena-zone">
+          {/* Subtle elemental ambient vignette during active elemental attacks */}
         {pending && pending.kind !== "sell" && pending.element !== "none" && (
           <div className={`gf-el-stage-glow el-${pending.element}`} aria-hidden="true" />
         )}
@@ -1501,33 +1502,6 @@ export function GameBoard({
           <BattleVfxLayer popup={currentVfx} compactClash={showClashReplay} />
         )}
 
-        {/* Death Cinematic ("VOCÊ CAIU!") */}
-        {endgameStage === "death" && me && (
-          <DeathCinematicOverlay
-            playerName={me.name}
-            reason={deathReason}
-            onSkip={() => setEndgameStage(game.phase === "finished" ? "winner" : "none")}
-          />
-        )}
-
-        {/* Final Winner Coronation Cinematic */}
-        {game.phase === "finished" && endgameStage === "winner" && (
-          <WinnerFinaleOverlay
-            mode={game.mode}
-            victoryTitle={victoryTitle}
-            winnerName={winner?.name ?? null}
-            winnerColor={winner ? (winner.isBoss ? "#991b1b" : getPlayerColor(winner.id)) : "#f59e0b"}
-            winnerTeam={game.winnerTeam}
-            winningTeamNames={winningTeamNames}
-            isSelfWinner={isSelfWinner}
-            isDraw={isDraw}
-            isBossWin={isBossWin}
-            turnNumber={game.turnNumber}
-            mvpName={mvpPlayer?.name ?? null}
-            onContinue={() => setEndgameStage("summary")}
-          />
-        )}
-
         {/* Victory & Match Stats Summary */}
         {game.phase === "finished" && endgameStage === "summary" && (
           <div className="gf-victory-box wide">
@@ -1601,6 +1575,7 @@ export function GameBoard({
             </div>
           </div>
         )}
+        </div>
 
         {/* Contextual Guide Strip + Live Host Speed Toggle (y=322, strictly above y=358 action pills) */}
         {game.phase !== "finished" && endgameStage !== "death" && endgameStage !== "winner" && (
@@ -1625,6 +1600,7 @@ export function GameBoard({
         )}
 
         {/* Action Row at y=358 above hand divider */}
+        <div className="gf-action-row">
         {game.phase === "turn_action" && isMyTurn && selectedDefs.length === 0 && (
           <button
             type="button"
@@ -1686,14 +1662,13 @@ export function GameBoard({
             )}
             <button
               type="button"
-              className="gf-cancel-btn"
-              style={
+              className={`gf-cancel-btn ${
                 selectedDefs[0].type === "sundry" &&
                 selectedDefs[0].target === "any_player" &&
                 alivePlayers.length > 1
-                  ? { left: 458 }
-                  : undefined
-              }
+                  ? "has-target-toggle"
+                  : ""
+              }`}
               onClick={() => setSelectedUids([])}
             >
               Cancelar
@@ -1778,6 +1753,18 @@ export function GameBoard({
             )}
           </div>
         )}
+
+          {/* Performed Miracles / Chronicle Button */}
+          <button
+            type="button"
+            className="gf-history-btn"
+            onClick={() => setShowLogModal(true)}
+            title="Milagres & Crônica"
+          >
+            <span>☼</span>
+            <span>Milagres & Crônica</span>
+          </button>
+        </div>
 
         {/* Horizontal #008f6f Divider above hand */}
         <div className="gf-hand-divider" />
@@ -1938,20 +1925,24 @@ export function GameBoard({
           })}
         </div>
 
-        {/* Performed Miracles / Chronicle Button */}
-        <button
-          type="button"
-          className="gf-history-btn"
-          onClick={() => setShowLogModal(true)}
-        >
-          <span>☼</span>
-          <span>Milagres & Crônica</span>
-        </button>
-
         {/* Bottom-Right Card Detail Box + Compact Combat Log (auto-flex column, zero overlap) */}
         <div className="gf-right-bottom-panel">
           <div className="gf-inspector-slot">
-            {inspectedCard && <DetailCardBox card={inspectedCard} />}
+            {inspectedCard && (
+              <>
+                <DetailCardBox card={inspectedCard} />
+                {selectedUids.length === 0 && (
+                  <button
+                    type="button"
+                    className="gf-mobile-inspect-close"
+                    onClick={() => setHoveredCard(null)}
+                    aria-label="Fechar detalhes da carta"
+                  >
+                    ✕
+                  </button>
+                )}
+              </>
+            )}
           </div>
 
           <div className="gf-mini-log">
@@ -2102,6 +2093,32 @@ export function GameBoard({
               setSellCardUid(null);
               setSelectedUids([]);
             }}
+          />
+        )}
+        {/* Death Cinematic ("VOCÊ CAIU!") */}
+        {endgameStage === "death" && me && (
+          <DeathCinematicOverlay
+            playerName={me.name}
+            reason={deathReason}
+            onSkip={() => setEndgameStage(game.phase === "finished" ? "winner" : "none")}
+          />
+        )}
+
+        {/* Final Winner Coronation Cinematic */}
+        {game.phase === "finished" && endgameStage === "winner" && (
+          <WinnerFinaleOverlay
+            mode={game.mode}
+            victoryTitle={victoryTitle}
+            winnerName={winner?.name ?? null}
+            winnerColor={winner ? (winner.isBoss ? "#991b1b" : getPlayerColor(winner.id)) : "#f59e0b"}
+            winnerTeam={game.winnerTeam}
+            winningTeamNames={winningTeamNames}
+            isSelfWinner={isSelfWinner}
+            isDraw={isDraw}
+            isBossWin={isBossWin}
+            turnNumber={game.turnNumber}
+            mvpName={mvpPlayer?.name ?? null}
+            onContinue={() => setEndgameStage("summary")}
           />
         )}
       </div>
