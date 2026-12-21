@@ -200,10 +200,13 @@ export function GameBoard({
   };
 
   useEffect(() => {
-    if (aliveOpponents.length > 0 && !aliveOpponents.some((o) => o.id === selectedTargetId)) {
+    if (selectedTargetId && alivePlayers.some((p) => p.id === selectedTargetId)) {
+      return;
+    }
+    if (aliveOpponents.length > 0) {
       setSelectedTargetId(aliveOpponents[0].id);
     }
-  }, [aliveOpponents, selectedTargetId]);
+  }, [aliveOpponents, alivePlayers, selectedTargetId]);
 
   useEffect(() => {
     setSelectedUids([]);
@@ -1019,7 +1022,9 @@ export function GameBoard({
         miracleCardId: selectedLearnedMiracle.id,
         targetId:
           selectedLearnedMiracle.target === "single_enemy"
-            ? selectedTargetId ?? aliveOpponents[0]?.id
+            ? selectedTargetId && aliveOpponents.some((o) => o.id === selectedTargetId)
+              ? selectedTargetId
+              : aliveOpponents[0]?.id
             : undefined
       });
       setSelectedLearnedMiracleId(null);
@@ -1036,7 +1041,9 @@ export function GameBoard({
     if (first.def.type === "weapon") {
       const targetId = selectedCards.some((x) => x.def.target === "all_enemies")
         ? undefined
-        : selectedTargetId ?? aliveOpponents[0]?.id;
+        : selectedTargetId && aliveOpponents.some((o) => o.id === selectedTargetId)
+          ? selectedTargetId
+          : aliveOpponents[0]?.id;
       onAction({ type: "play_attack", cardUids: selectedUids, targetId });
       setSelectedUids([]);
       return;
@@ -1048,7 +1055,9 @@ export function GameBoard({
         cardUid: first.inst.uid,
         targetId:
           first.def.target === "single_enemy"
-            ? selectedTargetId ?? aliveOpponents[0]?.id
+            ? selectedTargetId && aliveOpponents.some((o) => o.id === selectedTargetId)
+              ? selectedTargetId
+              : aliveOpponents[0]?.id
             : undefined
       });
       setSelectedUids([]);
@@ -1058,7 +1067,9 @@ export function GameBoard({
     if (first.def.type === "sundry") {
       const targetId =
         first.def.target === "single_enemy"
-          ? selectedTargetId ?? aliveOpponents[0]?.id
+          ? selectedTargetId && aliveOpponents.some((o) => o.id === selectedTargetId)
+            ? selectedTargetId
+            : aliveOpponents[0]?.id
           : first.def.target === "any_player"
             ? selectedTargetId && alivePlayers.some((p) => p.id === selectedTargetId)
               ? selectedTargetId
