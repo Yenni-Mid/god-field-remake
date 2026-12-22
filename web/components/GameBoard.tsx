@@ -98,7 +98,7 @@ function getPendingActionLabel(
     const def = pending.cardIds[0] ? registry.cardsById[pending.cardIds[0]] : undefined;
     return def ? (def.type === "miracle" ? `<${def.name}>` : def.name) : "Efeito";
   }
-  return `${pending.accuracy < 100 ? `${pending.accuracy}%` : ""}ATK${pending.power}`;
+  return `${pending.accuracy < 100 && !pending.accuracyConfirmed ? `${pending.accuracy}%` : ""}ATK${pending.power}`;
 }
 
 interface GameBoardProps {
@@ -427,6 +427,10 @@ export function GameBoard({
         case "miss":
           lastSfx = "block";
           queued.push({ id: ev.id, kind: "miss", side: "right" });
+          break;
+        case "hit_confirmed":
+          if (!lastSfx) lastSfx = "attack";
+          queued.push({ id: ev.id, kind: "hit", side: "right" });
           break;
         case "damage": {
           lastSfx = "damage";

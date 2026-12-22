@@ -6,6 +6,7 @@ export type VfxPopupKind =
   | "dark_ko"
   | "safe"
   | "miss"
+  | "hit"
   | "heal_hp"
   | "heal_mp"
   | "gain_yen"
@@ -358,6 +359,7 @@ export function BattleVfxLayer({
 
       {popup.kind === "safe" && <div className="gf-popup-safe">Seguro</div>}
       {popup.kind === "miss" && <div className="gf-popup-miss">Errou</div>}
+      {popup.kind === "hit" && <div className="gf-popup-miss gf-popup-hit">Acertou!</div>}
       {popup.kind === "ko" && <div className="gf-popup-ko">KO!</div>}
       {popup.kind === "heal_hp" && <div className="gf-popup-heal">{popup.value ?? 0}HP</div>}
       {popup.kind === "heal_mp" && <div className="gf-popup-mp">+{popup.value ?? 0}MP</div>}

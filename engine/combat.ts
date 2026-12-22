@@ -1139,8 +1139,8 @@ export function resolveDefenseInternal(
         ? Math.max(25, pending.accuracy - 25)
         : pending.accuracy;
 
-    const hitRoll = rng() * 100;
-    if (effectiveAccuracy < 100 && hitRoll >= effectiveAccuracy) {
+    const hitRoll = pending.accuracyConfirmed ? 0 : rng() * 100;
+    if (!pending.accuracyConfirmed && effectiveAccuracy < 100 && hitRoll >= effectiveAccuracy) {
       appendLog(
         state,
         "miss",
@@ -1199,8 +1199,8 @@ export function resolveDefenseInternal(
     ? Math.max(25, pending.accuracy - 25)
     : pending.accuracy;
 
-  const hitRoll = rng() * 100;
-  if (effectiveAccuracy < 100 && hitRoll >= effectiveAccuracy) {
+  const hitRoll = pending.accuracyConfirmed ? 0 : rng() * 100;
+  if (!pending.accuracyConfirmed && effectiveAccuracy < 100 && hitRoll >= effectiveAccuracy) {
     appendLog(
       state,
       "miss",

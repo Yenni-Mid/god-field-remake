@@ -285,6 +285,7 @@ function advanceDefenseQueueOrFinishTurn(
       pending.currentDefenderId = nextPlayer.id;
       pending.sourceId = pending.originSourceId;
       pending.bounceCount = 0;
+      pending.accuracyConfirmed = false;
       state.phase = "awaiting_defense";
       return;
     }
@@ -306,7 +307,90 @@ function getEnemies(state: GameState, playerId: string): PlayerState[] {
   return state.players.filter((p) => p.alive && !areAllies(state, self, p));
 }
 
+/**
+ * godfield.net flow: an attack with accuracy < 100% is rolled BEFORE the defender reacts.
+ * The field shows the incoming card + "Acertou!" / "Errou"; only on a hit does the defender
+ * get to choose armor. A miss resolves immediately and moves on (next target / next turn).
+ */
+function resolvePendingAccuracy(state: GameState, registry: CardRegistry, rng: Rng): void {
+  for (let guard = 0; guard < 32; guard++) {
+    if (state.phase !== "awaiting_defense") return;
+    const pending = state.pendingAction;
+    if (!pending || pending.accuracyConfirmed) return;
+    if (pending.kind === "buy" || pending.kind === "sell") return;
+
+    const source = findPlayer(state, pending.sourceId);
+    const defender = findPlayer(state, pending.currentDefenderId);
+    if (!defender) return;
+
+    const usesFog = pending.kind !== "enemy_sundry" && Boolean(source?.statuses.includes("fog"));
+    const effectiveAccuracy = usesFog ? Math.max(25, pending.accuracy - 25) : pending.accuracy;
+
+    if (effectiveAccuracy >= 100) {
+      pending.accuracyConfirmed = true;
+      return;
+    }
+
+    const sourceName = source?.name ?? "Guardião";
+    if (rng() * 100 < effectiveAccuracy) {
+      pending.accuracyConfirmed = true;
+      appendLog(
+        state,
+        "hit_confirmed",
+        `${sourceName} acertou ${defender.name}! (${effectiveAccuracy}% de precisão) Defenda-se!`,
+        { sourceId: pending.sourceId, defenderId: defender.id, accuracy: effectiveAccuracy }
+      );
+      return;
+    }
+
+    const isEffect = pending.kind === "status_miracle" || pending.kind === "enemy_sundry";
+    appendLog(
+      state,
+      "miss",
+      `${isEffect ? "O efeito" : "O ataque"} de ${sourceName} contra ${defender.name} errou! (${effectiveAccuracy}% de precisão)`,
+      { sourceId: pending.sourceId, defenderId: defender.id, accuracy: effectiveAccuracy }
+    );
+    state.lastResolution = {
+      id: state.nextUid++,
+      kind:
+        pending.kind === "enemy_sundry"
+          ? "sundry"
+          : pending.kind === "attack"
+            ? "attack"
+            : "miracle",
+      attackerId: pending.sourceId,
+      defenderId: defender.id,
+      attackCardIds: [...pending.cardIds],
+      defenseCardIds: [],
+      attackElement: pending.element,
+      attackPower: isEffect ? 0 : pending.power,
+      defensePower: 0,
+      outcome: "miss",
+      finalDamage: 0,
+      summary: `${sourceName} errou ${isEffect ? "o efeito" : "o ataque"} em ${defender.name}!`,
+      targetIds: [defender.id],
+      ...(pending.guardianId
+        ? { guardianId: pending.guardianId, guardianMoveName: pending.guardianMoveName }
+        : {})
+    };
+    advanceDefenseQueueOrFinishTurn(state, registry, rng);
+  }
+}
+
 export function applyAction(
+  originalState: GameState,
+  action: GameAction,
+  registry: CardRegistry,
+  rng: Rng = defaultRng
+): ActionResult {
+  const result = applyActionCore(originalState, action, registry, rng);
+  if (result.ok && result.state.phase === "awaiting_defense") {
+    resolvePendingAccuracy(result.state, registry, rng);
+  }
+  return result;
+}
+
+function applyActionCore(
   originalState: GameState,
   action: GameAction,
   registry: CardRegistry,

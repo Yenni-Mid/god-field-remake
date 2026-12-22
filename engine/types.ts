@@ -248,6 +248,8 @@ export interface PendingAction {
   power: number;
   element: Element;
   accuracy: number;
+  /** Accuracy already rolled & hit for the current defender (godfield.net: Hit/Miss shown before defending) */
+  accuracyConfirmed?: boolean;
   triggers: TriggerDefinition[];
   defenderQueue: string[];
   currentDefenderId: string;

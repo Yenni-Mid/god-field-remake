@@ -2543,6 +2543,12 @@ button:disabled {
   animation: gfPopupBounce 0.2s ease-out;
 }
 
+.gf-popup-hit {
+  background: #ffeedd;
+  border-color: #cc3322;
+  color: #cc3322;
+}
+
 .gf-popup-reflect {
   position: relative;
   min-width: 264px;
